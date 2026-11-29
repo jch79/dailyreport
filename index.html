@@ -1031,8 +1031,9 @@ textarea{resize:vertical;min-height:55px;}
 .task-block.etc    .task-row:nth-child(even){background:#f5f5f2;}
 /* 모바일: 섹션별로 가장 긴 내용(+여백)에 맞춘 칸 폭 — taskFitCols()가 --tk-cols/--tk-minw 지정 */
 @media (max-width:768px){
-  .task-block.tk-fit .task-col-hdr,.task-block.tk-fit .task-row{grid-template-columns:var(--tk-cols) !important;min-width:var(--tk-minw) !important;}
 }
+/* 항목 칸 폭 맞춤 (PC·모바일 공통) — taskFitCols()가 --tk-cols/--tk-minw 지정 */
+.task-block.tk-fit .task-col-hdr,.task-block.tk-fit .task-row{grid-template-columns:var(--tk-cols) !important;min-width:var(--tk-minw) !important;}
 
 .task-cell{padding:4px;border-right:1.5px solid #d8d8d8;display:flex;align-items:center;}
 .task-cell:last-child{border-right:none;justify-content:center;}
@@ -1896,6 +1897,8 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
         <span class="sec-title">경과일 기록</span>
         <button onclick="openElapsedCalendar()" title="달력으로 보기"
           style="border:1.3px solid #B8690A;background:#fff;color:#B8690A;border-radius:100px;padding:2px 9px;font-size:11px;font-weight:700;cursor:pointer;">📅 달력</button>
+        <button onclick="openElapsedHistory()" title="종료된 기록까지 전체 이력 보기·수정"
+          style="border:1.3px solid #B8690A;background:#fff;color:#B8690A;border-radius:100px;padding:2px 9px;font-size:11px;font-weight:700;cursor:pointer;">📋 전체 기록</button>
         <button class="btn btn-sm" onclick="addElapsedItem()"
           style="margin-left:auto;background:rgba(184,105,10,0.12);color:#B8690A;border-color:#f0c080;">＋ 항목 추가</button>
       </div>
@@ -2647,18 +2650,39 @@ const _TK_LIM={ work:{name:[70,192],detail:[120,316],equip:[70,140],workers:[120
                 other:{name:[70,155],detail:[120,210],equip:[70,140],workers:[120,350],remark:[60,90]} };
 let _tkCtx=null;
 function _tkTextW(txt,font){ if(!_tkCtx) _tkCtx=document.createElement('canvas').getContext('2d'); _tkCtx.font=font; let m=0; String(txt||'').split('\n').forEach(l=>{ const w=_tkCtx.measureText(l).width; if(w>m) m=w; }); return m; }
+/* 항목 칸에 필요한 폭: 실제 화면의 ▲▼·📅·여백 폭(기기마다 그림문자 크기가 달라 직접 잼) + 가장 긴 항목명 */
+function _tkNameNeed(block,wN){
+  const cell=block.querySelector('.task-row .task-name-cell'), inp=cell&&cell.querySelector('input[type=text]');   /* 📅 체크박스(input)와 구분 */
+  let extra=74;
+  if(cell&&inp&&cell.clientWidth>0){ const cs=getComputedStyle(inp); extra=(cell.clientWidth-inp.clientWidth)+parseFloat(cs.paddingLeft||0)+parseFloat(cs.paddingRight||0); }
+  return Math.ceil(wN+extra+8);
+}
+const _TK_PC={ work:[192,34,34,34,316,140,380,30,90], other:[155,34,34,34,210,140,350,30,90] };
 function taskFitCols(){
   const mobile=window.matchMedia('(max-width:768px)').matches;
   document.querySelectorAll('#tasks-container .task-block, .task-block').forEach(block=>{
-    if(!mobile){ block.classList.remove('tk-fit'); return; }
     const L=block.classList.contains('work')?_TK_LIM.work:_TK_LIM.other, M=12;   /* M: 오른쪽 여백 */
     const rows=[...block.querySelectorAll('.task-row')]; if(!rows.length){ block.classList.remove('tk-fit'); return; }
+    if(!mobile){
+      /* PC: 표 전체 폭은 그대로, 항목 칸만 가장 긴 항목명에 맞추고 늘어난(줄어든) 만큼 작업내용 칸에서 조정 */
+      const def=_TK_PC[block.classList.contains('work')?'work':'other'];
+      const nmF=(block.querySelector('.task-name-cell input[type=text]')&&getComputedStyle(block.querySelector('.task-name-cell input[type=text]')).font)||'bold 12px sans-serif';
+      let wn=0; rows.forEach(r=>{ const nm=r.querySelector('.task-name-cell input[type=text]'); if(nm) wn=Math.max(wn,_tkTextW(nm.value||nm.placeholder,nmF)); });
+      const need=_tkNameNeed(block,wn); if(!(block.querySelector('.task-name-cell')||{}).clientWidth){ return; }   /* 숨겨진 상태면 다음에 */
+      const name=Math.max(110,Math.min(300,need)), detail=Math.max(140,def[4]-(name-def[0]));
+      const cols=[name,def[1],def[2],def[3],detail,def[5],def[6],def[7],def[8]], sum=cols.reduce((a,b)=>a+b,0);
+      const v=cols.map(x=>x+'px').join(' ');
+      if(!block.dataset.tkPcMin){ const r0=block.querySelector('.task-row'); const was=block.classList.contains('tk-fit'); if(was) block.classList.remove('tk-fit'); block.dataset.tkPcMin=parseFloat(getComputedStyle(r0).minWidth)||sum; if(was) block.classList.add('tk-fit'); }
+      const minw=Math.max(sum,+block.dataset.tkPcMin||0);   /* 표 전체 폭은 예전 그대로 */
+      if(block.style.getPropertyValue('--tk-cols')!==v){ block.style.setProperty('--tk-cols',v); block.style.setProperty('--tk-minw',minw+'px'); requestAnimationFrame(()=>taskTaFitAll(block)); }
+      block.classList.add('tk-fit'); return;
+    }
     const anyTa=block.querySelector('textarea.task-ta'), taFont=anyTa?getComputedStyle(anyTa).font:'11px sans-serif';
-    const anyNm=block.querySelector('.task-name-cell input'), nmFont=anyNm?getComputedStyle(anyNm).font:'bold 12px sans-serif';
+    const anyNm=block.querySelector('.task-name-cell input[type=text]'), nmFont=anyNm?getComputedStyle(anyNm).font:'bold 12px sans-serif';
     const anyTag=block.querySelector('.worker-tag input'), tagFont=anyTag?getComputedStyle(anyTag).font:'12px sans-serif';
     let wN=_tkTextW('항목',nmFont), wD=_tkTextW('약품명, 수량 등',taFont), wE=_tkTextW('장비/자재',taFont), wR=_tkTextW('비고',taFont), wW=0;
     rows.forEach(r=>{
-      const nm=r.querySelector('.task-name-cell input'); if(nm) wN=Math.max(wN,_tkTextW(nm.value||nm.placeholder,nmFont));
+      const nm=r.querySelector('.task-name-cell input[type=text]'); if(nm) wN=Math.max(wN,_tkTextW(nm.value||nm.placeholder,nmFont));
       const tas=r.querySelectorAll('textarea.task-ta');   /* 작업내용 · 장비 · 비고 순 */
       if(tas[0]) wD=Math.max(wD,_tkTextW(tas[0].value,taFont));
       if(tas[1]) wE=Math.max(wE,_tkTextW(tas[1].value,taFont));
@@ -2669,7 +2693,11 @@ function taskFitCols(){
       wW=Math.max(wW,w);
     });
     const cl=(v,[a,b])=>Math.round(Math.min(b,Math.max(a,v)));
-    const cN=cl(wN+66+M,L.name), cD=cl(wD+20+M,L.detail), cE=cl(wE+20+M,L.equip), cW=cl(wW+M,L.workers), cR=cl(wR+20+M,L.remark);
+    /* 항목 칸: 실제로 잰 폭으로(잘리지 않게), 예전 추정치보다 늘어난 만큼은 작업내용 칸에서 빼서 표 전체 폭 유지 */
+    const cNbase=104;   /* 지금까지 모바일에서 보이던 항목 칸 폭 — 이보다 넓어지는 만큼 작업내용 칸에서 줄여 표 전체 폭 유지 */
+    const cNacc=Math.max(70,Math.min(300,_tkNameNeed(block,wN)));
+    let cD=cl(wD+20+M,L.detail); cD=Math.max(L.detail[0],cD-Math.max(0,cNacc-cNbase));
+    const cN=cNacc, cE=cl(wE+20+M,L.equip), cW=cl(wW+M,L.workers), cR=cl(wR+20+M,L.remark);
     const cols=[cN,34,34,34,cD,cE,cW,30,cR], sum=cols.reduce((a,b)=>a+b,0);
     const v=cols.map(x=>x+'px').join(' ');
     if(block.style.getPropertyValue('--tk-cols')!==v){ block.style.setProperty('--tk-cols',v); block.style.setProperty('--tk-minw',sum+'px');
@@ -11360,6 +11388,10 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
+  {date:'2026-11-29',items:[
+    '⏱ 경과일 기록: ✏️로 이름·시작일·종료일·내용 수정(「진행 중」 체크로 종료 취소) · 갱신으로 이어진 앞/뒤 기록 날짜는 물어보고 같이 수정 · 「↶ 갱신 취소」 · 갱신/종료할 때 날짜 선택 · 「📋 전체 기록」에서 종료된 기록까지 이력 보기·수정 · 달력의 항목을 눌러도 수정',
+    '↔ 작업 표(Mowing·Work·기타) 항목 칸: PC·모바일 모두 가장 긴 항목명에 맞춰 폭 자동 조정 — 표 전체 폭은 그대로 두고 작업내용 칸에서 조정 (모바일에서 「코스점검」 등이 잘리던 문제: 📅 체크를 넣은 뒤 항목명 대신 체크박스 값을 재고 있었음 → 실제 항목명과 ▲▼·📅 폭을 재서 맞춤)',
+  ]},
   {date:'2026-11-28',items:[
     '👋 정규직 이름 표시 순서 편집: 이름마다 「퇴사」 — 퇴사일(기본값: 마지막 근무 날짜)을 정하면 기록은 그대로 두고, 월별 통계는 퇴사한 달까지만·「전체」 기간 통계에서는 바로 빠짐, 작업자 기본 목록에서 빠지고 퇴사일 이후 계획 정리(확인 후) · 「퇴사자」 묶음에서 「복귀」로 되돌리기',
     '🐞 11월 근무현황에 「안치환」이 다시 보이던 문제: 11월 예상표에 직급 없는 예전 이름 「안치환」이 남아 있어 계획을 다시 불러올 때 새 이름과 따로 등록됐음 — 예상표 이름 수정, 예상표 붙여넣기에서 바꾼 이름은 새 이름으로 연결, 남아 있는 「안치환」 계획은 「안지환 주임」으로 자동 정리',
@@ -11894,6 +11926,7 @@ function showPanel(id,tab){
   if(id==='materials')renderMaterialsPanel();
   if(id==='sk' && typeof skInit==='function') skInit();
   if(id==='dil' && typeof dilRender==='function') dilRender();
+  if(id==='write' && typeof taskFitCols==='function') setTimeout(taskFitCols,0);   /* 숨겨져 있을 때 못 잰 항목 칸 폭 다시 맞춤 */
   if(id==='notice' && typeof renderNoticePanel==='function') renderNoticePanel();
   /* 탭을 바꾸면 항상 그 탭의 맨 위(최근 항목)부터 보이도록 스크롤 리셋.
      예전 탭에서 스크롤을 많이 내려놨던 상태가 그대로 남아있으면, 다른
@@ -12010,34 +12043,141 @@ function updateElapsedContent(id,val){
   it.content=val;
   saveElapsedItems(items);
 }
-function endElapsedItem(id){
+async function endElapsedItem(id){
   const items=getElapsedItems();
   const it=items.find(x=>x.id===id);
   if(!it)return;
-  if(!confirm(`"${it.name}" 항목을 종료할까요?\n오늘(${_elapCurISO()})까지는 계속 표시되고, 내일부터는 작성 화면에 나타나지 않습니다. (기록은 남습니다)`))return;
-  it.endDate=_elapCurISO();
+  const d=await _elapAskDate(`⏹ 「${it.name}」 종료`,`종료일까지는 계속 표시되고, 다음 날부터는 작성 화면에 나타나지 않습니다. (기록은 남습니다)`,_elapCurISO(),it.startDate);
+  if(!d) return;
+  it.endDate=d;
   saveElapsedItems(items);
-  renderElapsedItems();
+  renderElapsedItems(); _elapRefreshViews();
 }
 /* ── 갱신 ──
    같은 항목을 다시 처리했을 때(예: 방제를 재시행) 쓰는 기능. 기존 항목은
    오늘 날짜로 종료 처리해 기록으로 남기고, 이름/내용은 그대로 이어받은
    새 항목을 오늘 날짜로 새로 시작해 경과일을 0일부터 다시 센다. */
-function renewElapsedItem(id){
+async function renewElapsedItem(id){
   const items=getElapsedItems();
   const it=items.find(x=>x.id===id);
   if(!it)return;
-  if(!confirm(`"${it.name}" 항목을 갱신할까요?\n기존 기록은 오늘(${_elapCurISO()})까지로 종료되고, 같은 이름으로 오늘부터 경과일이 새로 시작됩니다.`))return;
-  const curDate=_elapCurISO();
+  const curDate=await _elapAskDate(`🔄 「${it.name}」 갱신`,`기존 기록은 갱신일까지로 종료되고, 같은 이름으로 갱신일부터 경과일이 새로 시작됩니다.`,_elapCurISO(),it.startDate);
+  if(!curDate) return;
   it.endDate=curDate;
-  items.push({
-    id:'elap_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),
-    name:it.name, content:it.content,
-    startDate:curDate, endDate:null
-  });
+  const nid='elap_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+  it.nextId=nid;   /* 갱신으로 이어진 기록 연결 (날짜를 고칠 때 같이 고치기·갱신 취소용) */
+  items.push({ id:nid, name:it.name, content:it.content, startDate:curDate, endDate:null, prevId:it.id });
   saveElapsedItems(items);
-  renderElapsedItems();
+  renderElapsedItems(); _elapRefreshViews();
   showToast?.(`"${it.name}" 항목을 갱신했습니다`);
+}
+/* ── 갱신으로 이어진 앞/뒤 기록 (연결 정보가 없던 예전 기록은 「같은 이름 + 종료일=시작일」로 찾음) ── */
+function _elapPrev(it,items){ return (it.prevId&&items.find(x=>x.id===it.prevId)) || items.find(x=>x.id!==it.id&&x.name===it.name&&x.endDate&&x.endDate===it.startDate) || null; }
+function _elapNext(it,items){ if(!it.endDate) return (it.nextId&&items.find(x=>x.id===it.nextId))||null; return (it.nextId&&items.find(x=>x.id===it.nextId)) || items.find(x=>x.id!==it.id&&x.name===it.name&&x.startDate===it.endDate) || null; }
+function _elapFmt(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-'); return `${y.slice(2)}/${m}/${d}`; }
+function _elapRefreshViews(){ try{ if(document.getElementById('elapsed-cal-modal')?.style.display==='flex') renderElapsedCalendar(); }catch(e){} try{ if(document.getElementById('elap-hist-modal')) _elapHistRender(); }catch(e){} }
+/* 날짜 고르는 작은 창 → 'YYYY-MM-DD' 또는 null */
+function _elapAskDate(title,msg,def,minISO){
+  return new Promise(res=>{
+    const w=document.createElement('div'); w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10600;display:flex;align-items:center;justify-content:center;padding:14px;';
+    w.innerHTML=`<div style="background:#fff;border-radius:14px;width:100%;max-width:360px;box-shadow:0 10px 40px rgba(0,0,0,.3);overflow:hidden;">
+      <div style="background:linear-gradient(135deg,#B8690A,#e0962f);color:#fff;padding:12px 16px;font-size:14px;font-weight:800;">${title}</div>
+      <div style="padding:12px 16px;font-size:12px;color:#555;line-height:1.6;">${msg}
+        <div style="margin-top:10px;display:flex;align-items:center;gap:8px;"><b style="font-size:12px;color:#8a4b00;">날짜</b><input type="date" value="${def}" ${minISO?`min="${minISO}"`:''} style="flex:1;padding:7px 9px;font-size:14px;border:1.5px solid #e0c9a8;border-radius:8px;"></div>
+        <div class="ead-err" style="color:#c0392b;font-size:11px;margin-top:5px;min-height:14px;"></div></div>
+      <div style="display:flex;gap:8px;padding:0 16px 14px;"><button data-v="no" style="flex:1;padding:9px;border-radius:9px;border:1.5px solid #ccc;background:#fff;color:#666;font-weight:700;cursor:pointer;">취소</button>
+        <button data-v="ok" style="flex:2;padding:9px;border-radius:9px;border:none;background:#B8690A;color:#fff;font-weight:800;cursor:pointer;">확인</button></div></div>`;
+    document.body.appendChild(w);
+    const inp=w.querySelector('input'), err=w.querySelector('.ead-err');
+    const done=v=>{ w.remove(); res(v); };
+    w.onclick=e=>{ if(e.target===w) done(null); };
+    w.querySelector('[data-v=no]').onclick=()=>done(null);
+    w.querySelector('[data-v=ok]').onclick=()=>{ const v=inp.value; if(!v){ err.textContent='날짜를 고르세요'; return; } if(minISO&&v<minISO){ err.textContent=`시작일(${minISO})보다 앞설 수 없습니다`; return; } done(v); };
+  });
+}
+/* ── ✏️ 수정 창: 이름·시작일·종료일(진행 중)·내용 — 이어진 기록 날짜는 물어보고 같이 고침 ── */
+function openElapsedEdit(id){
+  const items=getElapsedItems(), it=items.find(x=>x.id===id); if(!it) return;
+  const prev=_elapPrev(it,items), next=_elapNext(it,items);
+  document.getElementById('elap-edit-modal')?.remove();
+  const w=document.createElement('div'); w.id='elap-edit-modal';
+  w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10550;display:flex;align-items:center;justify-content:center;padding:14px;';
+  const L='font-size:12px;font-weight:800;color:#8a4b00;width:52px;flex-shrink:0;', I='flex:1;min-width:0;padding:7px 9px;font-size:13.5px;border:1.5px solid #e0c9a8;border-radius:8px;box-sizing:border-box;';
+  w.innerHTML=`<div style="background:#fff;border-radius:14px;width:100%;max-width:400px;max-height:90vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);">
+    <div style="background:linear-gradient(135deg,#B8690A,#e0962f);color:#fff;padding:12px 16px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;"><span style="flex:1;">✏️ 경과일 항목 수정</span>
+      <button data-v="x" style="border:none;background:rgba(255,255,255,.25);color:#fff;border-radius:7px;width:28px;height:28px;font-size:15px;cursor:pointer;">✕</button></div>
+    <div style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;">
+      <div style="display:flex;align-items:center;gap:8px;"><span style="${L}">항목명</span><input id="ee-name" value="${matEscHtml(it.name)}" style="${I}"></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span style="${L}">시작일</span><input id="ee-start" type="date" value="${it.startDate}" style="${I}"></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span style="${L}">종료일</span><input id="ee-end" type="date" value="${it.endDate||''}" ${it.endDate?'':'disabled'} style="${I}">
+        <label style="display:flex;align-items:center;gap:4px;font-size:12px;color:#555;cursor:pointer;margin-left:60px;"><input id="ee-open" type="checkbox" ${it.endDate?'':'checked'} onchange="document.getElementById('ee-end').disabled=this.checked; if(!this.checked&&!document.getElementById('ee-end').value) document.getElementById('ee-end').value=_elapCurISO();"> 진행 중 (종료 안 함)</label></div>
+      <div style="display:flex;align-items:flex-start;gap:8px;"><span style="${L};padding-top:7px;">내용</span><textarea id="ee-content" rows="2" style="${I}resize:vertical;font-size:12.5px;">${matEscHtml(it.content||'')}</textarea></div>
+      ${(prev||next)?`<div style="font-size:11px;color:#8a7a5a;background:#fbf5ea;border-radius:7px;padding:6px 9px;line-height:1.6;">🔗 갱신으로 이어진 기록${prev?`<br>· 이전: ${_elapFmt(prev.startDate)} ~ ${_elapFmt(prev.endDate)}`:''}${next?`<br>· 다음: ${_elapFmt(next.startDate)} ~ ${next.endDate?_elapFmt(next.endDate):'진행 중'}`:''}</div>`:''}
+      <div id="ee-err" style="color:#c0392b;font-size:11.5px;min-height:14px;"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${prev&&!it.endDate?`<button data-v="undo" title="이 기록을 지우고 이전 기록을 다시 진행 중으로" style="padding:9px 10px;border-radius:9px;border:1.5px solid #e0b4ae;background:#fff6f5;color:#c0392b;font-weight:700;font-size:12px;cursor:pointer;">↶ 갱신 취소</button>`:''}
+        <span style="flex:1;"></span>
+        <button data-v="x" style="padding:9px 14px;border-radius:9px;border:1.5px solid #ccc;background:#fff;color:#666;font-weight:700;cursor:pointer;">취소</button>
+        <button data-v="ok" style="padding:9px 18px;border-radius:9px;border:none;background:#B8690A;color:#fff;font-weight:800;cursor:pointer;">저장</button></div>
+    </div></div>`;
+  document.body.appendChild(w);
+  w.onclick=e=>{ if(e.target===w) w.remove(); };
+  w.querySelectorAll('[data-v=x]').forEach(b=>b.onclick=()=>w.remove());
+  w.querySelector('[data-v=undo]')?.addEventListener('click',()=>{ w.remove(); undoRenewElapsed(id); });
+  w.querySelector('[data-v=ok]').onclick=()=>{
+    const err=w.querySelector('#ee-err'), name=w.querySelector('#ee-name').value.trim(), st=w.querySelector('#ee-start').value, open=w.querySelector('#ee-open').checked, en=open?null:w.querySelector('#ee-end').value, ct=w.querySelector('#ee-content').value;
+    if(!name){ err.textContent='항목명을 입력하세요'; return; }
+    if(!st){ err.textContent='시작일을 고르세요'; return; }
+    if(!open&&!en){ err.textContent='종료일을 고르거나 「진행 중」을 체크하세요'; return; }
+    if(en&&en<st){ err.textContent='종료일이 시작일보다 앞설 수 없습니다'; return; }
+    const all=getElapsedItems(), cur=all.find(x=>x.id===id); if(!cur){ w.remove(); return; }
+    const pv=_elapPrev(cur,all), nx=_elapNext(cur,all);
+    /* 이어진 기록: 물어보고 같이 고침 */
+    if(pv && st!==cur.startDate && pv.endDate===cur.startDate){
+      if(st<pv.startDate){ err.textContent=`이전 기록 시작일(${pv.startDate})보다 앞으로 옮길 수 없습니다`; return; }
+      if(confirm(`이전 기록(${_elapFmt(pv.startDate)} ~ ${_elapFmt(pv.endDate)})의 종료일도 ${_elapFmt(st)}로 같이 바꿀까요?\n(갱신으로 이어진 기록)`)) pv.endDate=st;
+    }
+    if(nx && cur.endDate && en && en!==cur.endDate && nx.startDate===cur.endDate){
+      if(nx.endDate && en>nx.endDate){ err.textContent=`다음 기록 종료일(${nx.endDate})보다 뒤로 옮길 수 없습니다`; return; }
+      if(confirm(`다음 기록(${_elapFmt(nx.startDate)} ~ ${nx.endDate?_elapFmt(nx.endDate):'진행 중'})의 시작일도 ${_elapFmt(en)}로 같이 바꿀까요?\n(갱신으로 이어진 기록)`)) nx.startDate=en;
+    }
+    cur.name=name; cur.startDate=st; cur.endDate=en; cur.content=ct;
+    saveElapsedItems(all); w.remove(); renderElapsedItems(); _elapRefreshViews(); showToast('경과일 항목을 수정했습니다');
+  };
+}
+/* ── ↶ 갱신 취소: 갱신으로 생긴 기록을 지우고 이전 기록을 다시 진행 중으로 ── */
+function undoRenewElapsed(id){
+  const items=getElapsedItems(), it=items.find(x=>x.id===id); if(!it) return;
+  const pv=_elapPrev(it,items); if(!pv){ showToast('이어진 이전 기록이 없습니다'); return; }
+  if(!confirm(`「${it.name}」 갱신을 취소할까요?\n· ${_elapFmt(it.startDate)}부터 시작된 이 기록은 지워지고\n· 이전 기록(${_elapFmt(pv.startDate)}~)이 다시 진행 중이 됩니다${it.content!==pv.content?'\n(이 기록의 내용은 이전 기록 내용으로 돌아갑니다)':''}`)) return;
+  pv.endDate=null; delete pv.nextId;
+  saveElapsedItems(items.filter(x=>x.id!==id)); renderElapsedItems(); _elapRefreshViews(); showToast('갱신을 취소했습니다');
+}
+/* ── 📋 전체 기록: 항목명별 이력 (종료된 기록까지) ── */
+function openElapsedHistory(){
+  document.getElementById('elap-hist-modal')?.remove();
+  const w=document.createElement('div'); w.id='elap-hist-modal';
+  w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10500;display:flex;align-items:center;justify-content:center;padding:14px;';
+  w.innerHTML=`<div style="background:#fff;border-radius:14px;width:100%;max-width:460px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3);overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#B8690A,#e0962f);color:#fff;padding:12px 16px;font-size:14px;font-weight:800;display:flex;align-items:center;gap:8px;"><span style="flex:1;">📋 경과일 전체 기록</span>
+      <button onclick="document.getElementById('elap-hist-modal').remove()" style="border:none;background:rgba(255,255,255,.25);color:#fff;border-radius:7px;width:28px;height:28px;font-size:15px;cursor:pointer;">✕</button></div>
+    <div style="font-size:10.5px;color:#999;padding:8px 16px 0;">✏️를 누르면 이름·시작일·종료일·내용을 고칠 수 있습니다</div>
+    <div id="elap-hist-body" style="flex:1;overflow:auto;padding:8px 14px 14px;"></div></div>`;
+  w.onclick=e=>{ if(e.target===w) w.remove(); };
+  document.body.appendChild(w); _elapHistRender();
+}
+function _elapHistRender(){
+  const body=document.getElementById('elap-hist-body'); if(!body) return;
+  const items=getElapsedItems(), today=_elapCurISO(), g={};
+  items.forEach(it=>{ (g[it.name]=g[it.name]||[]).push(it); });
+  const names=Object.keys(g).sort((a,b)=>{ const la=g[a].reduce((m,x)=>x.startDate>m?x.startDate:m,''), lb=g[b].reduce((m,x)=>x.startDate>m?x.startDate:m,''); return lb.localeCompare(la); });
+  body.innerHTML=names.length?names.map(n=>{ const list=g[n].sort((a,b)=>a.startDate.localeCompare(b.startDate));
+    return `<div style="margin-top:10px;"><div style="font-size:13px;font-weight:800;color:#8a4b00;margin-bottom:4px;">${matEscHtml(n)}</div>${list.map((it,i)=>{ const open=!it.endDate, days=_elapDaysBetween(open?today:it.endDate,it.startDate);
+      return `<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid ${open?'#f0c080':'#eee3d2'};background:${open?'#fffaf2':'#faf7f2'};border-radius:7px;margin-bottom:4px;">
+        <span style="font-size:11px;color:#b08a5a;width:16px;text-align:center;">${'①②③④⑤⑥⑦⑧⑨⑩'[i]||i+1}</span>
+        <span style="flex:1;font-size:12px;color:#555;">${_elapFmt(it.startDate)} ~ ${open?'<b style="color:#B8690A;">진행 중</b>':_elapFmt(it.endDate)} <span style="color:#a89a80;font-size:11px;">(${open?days+'일 경과':days+'일'})</span>${it.content?`<span style="display:block;font-size:10.5px;color:#999;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${matEscHtml(it.content)}</span>`:''}</span>
+        <button onclick="openElapsedEdit('${it.id}')" style="border:1.3px solid #e0c9a8;background:#fff;border-radius:6px;padding:3px 8px;font-size:12px;cursor:pointer;">✏️</button></div>`; }).join('')}</div>`; }).join('')
+    :'<div style="padding:20px;text-align:center;color:#bbb;font-size:12px;">기록이 없습니다</div>';
 }
 function deleteElapsedItem(id){
   const items=getElapsedItems();
@@ -12045,7 +12185,7 @@ function deleteElapsedItem(id){
   if(!it)return;
   if(!confirm(`"${it.name}" 항목을 완전히 삭제할까요? (기록도 함께 삭제되며 되돌릴 수 없습니다)`))return;
   saveElapsedItems(items.filter(x=>x.id!==id));
-  renderElapsedItems();
+  renderElapsedItems(); _elapRefreshViews();
 }
 /* ── 경과일 기록 달력 보기 ──
    한 달 단위로 날짜 칸을 그리고, 그 날짜에 활성 상태였던 경과일 항목들을
@@ -12090,8 +12230,8 @@ function renderElapsedCalendar(){
        칸이 내용에 맞게 자연스럽게 늘어나도록 함(overflow:hidden도 제거). */
     const tags=active.map(it=>{
       const el=_elapDaysBetween(dateISO,it.startDate);
-      return`<div title="${matEscHtml(it.name)}${it.content?' · '+matEscHtml(it.content):''}"
-        style="font-size:10.5px;line-height:1.3;background:#5B9BD5;color:#fff;border-radius:4px;padding:2px 5px;margin-top:2px;white-space:normal;word-break:keep-all;overflow-wrap:break-word;">${matEscHtml(it.name)} ${el}일</div>`;
+      return`<div title="${matEscHtml(it.name)}${it.content?' · '+matEscHtml(it.content):''} — 눌러서 수정" onclick="openElapsedEdit('${it.id}')"
+        style="cursor:pointer;font-size:10.5px;line-height:1.3;background:#5B9BD5;color:#fff;border-radius:4px;padding:2px 5px;margin-top:2px;white-space:normal;word-break:keep-all;overflow-wrap:break-word;">${matEscHtml(it.name)} ${el}일</div>`;
     }).join('');
     cells+=`<div style="min-width:0;min-height:88px;border:1.5px solid ${isToday?'#5B9BD5':'#eee'};border-radius:7px;padding:4px 5px;background:${isToday?'#eef6fc':'#fff'};">
       <div style="font-size:12px;font-weight:${isToday?800:500};color:${isToday?'#2C6FA8':'#999'};">${d}</div>
@@ -12152,6 +12292,8 @@ function renderElapsedItems(){
       <span style="font-size:11px;font-weight:700;color:#fff;background:#EF9F27;padding:2px 9px;border-radius:100px;white-space:nowrap;">${dLabel}</span>
       ${ended?'':`<button onclick="renewElapsedItem('${it.id}')" title="종료하고 같은 이름으로 오늘부터 경과일을 새로 시작합니다" style="font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:100px;border:1.3px solid #2d6a1e;background:#fff;color:#2d6a1e;cursor:pointer;">갱신</button>`}
       ${ended?'':`<button onclick="endElapsedItem('${it.id}')" style="font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:100px;border:1.3px solid #c0392b;background:#fff;color:#c0392b;cursor:pointer;">종료</button>`}
+      ${(!ended&&_elapPrev(it,getElapsedItems()))?`<button onclick="undoRenewElapsed('${it.id}')" title="갱신을 취소하고 이전 기록을 다시 진행 중으로" style="font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:100px;border:1.3px solid #e0b4ae;background:#fff6f5;color:#c0392b;cursor:pointer;">↶ 갱신 취소</button>`:''}
+      <button onclick="openElapsedEdit('${it.id}')" title="이름·시작일·종료일·내용 수정" style="border:1.3px solid #e0c9a8;background:#fff;border-radius:6px;padding:2px 6px;font-size:12px;cursor:pointer;">✏️</button>
       <button onclick="deleteElapsedItem('${it.id}')" title="삭제" style="border:none;background:none;color:#bbb;font-size:14px;cursor:pointer;padding:0 2px;">×</button>
     </div>`;
   }).join('');
