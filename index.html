@@ -11417,6 +11417,7 @@ function checkBackupReminder(){
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
   {date:'2026-11-30',items:[
+    '📅 자재 사용 캘린더 처리지역 칩: 처음엔 이번 달 기록이 있는 지역(작업)만 표시 — 「전체 해제」 버튼은 없애고(전체 켜고 끄기는 왼쪽 체크박스) 그 자리에 「처리지역 전체보기 ↔ 이번 달만 보기」 (비료·농약·모래·작업 줄마다 따로)',
     '📅 자재 사용 캘린더: 📌 작업은 날짜 칸 맨 아래에 고정(같은 주에서 같은 줄로 맞춰 보임), 비료·농약·모래는 위쪽 — 예전엔 자재 줄 뒤에 붙어 날마다 위치가 들쭉날쭉했음',
   ]},
   {date:'2026-11-29',items:[
@@ -16691,6 +16692,9 @@ let _matuCalExcludedAreasFert = {}; /* {지역명: true} → 비료 캘린더에
 let _matuCalExcludedAreasPest = {}; /* {지역명: true} → 농약 캘린더에서 제외된 지역 */
 let _matuCalExcludedAreasSand = {}; /* {지역명: true} → 모래 캘린더에서 제외된 지역 */
 let _matuCalShowTask = true;  /* 📌 작업(작성 탭에서 📅 체크한 작업) 표시 여부 */
+/* 칩 줄: 기본은 이번 달 기록 있는 것만, 종류별로 「전체보기」를 누르면 기록 없는 것까지 (다른 달로 넘겨도 유지, 새로 열면 기본) */
+const _matuCalShowAll = {fert:false, pest:false, sand:false, task:false};
+function toggleMatuCalShowAll(kind){ _matuCalShowAll[kind]=!_matuCalShowAll[kind]; renderMatUseCalendar(); }
 let _matuCalExcludedTasks = {}; /* {작업명: true} → 캘린더에서 숨긴 작업 */
 /* 작성 탭 작업 표에서 📅 체크한 작업 — 날짜별 [{name, detail, workers}] */
 function _matuCalTasksOf(rec){
@@ -17056,7 +17060,10 @@ function renderMatUseCalendar(){
     /* 요청: '전체 해제' 상태(excluded)에서도 실제 사용된 지역은 그 색을 반투명하게
        유지해서 미사용 지역(무색)과 구별되도록 함 — 제외 여부는 투명도로,
        사용 여부는 색상 자체로 나타냄 */
-    return allAreas.map(a=>{
+    /* 기본: 이번 달 기록이 있는 지역만 · 「처리지역 전체보기」를 누른 종류만 기록 없는 지역까지 */
+    const list = _matuCalShowAll[kind] ? allAreas : allAreas.filter(a=>usedSet.has(a));
+    if(!list.length) return `<span style="font-size:9.5px;color:#bbb;">이번 달 기록 없음</span>`;
+    return list.map(a=>{
       const excluded = !!excludedSet[a];
       const used = usedSet.has(a);
       const c = used ? matuAreaColor(a) : {bg:'#fff', c:'#c2c2c2'};
@@ -17075,17 +17082,18 @@ function renderMatUseCalendar(){
      한 번 누르면 그 종류의 지역을 모두 꺼서, 이후 보고 싶은 지역 칩만
      하나씩 다시 클릭하면 그 지역만(단독) 볼 수 있음. 이미 전부 꺼진
      상태면 버튼이 '전체 표시'로 바뀌어 한 번에 다시 다 켤 수 있음. */
+  /* 「처리지역 전체보기 ↔ 이번 달만 보기」 (전체 켜고 끄기는 왼쪽 체크박스가 담당) */
   function buildAreaAllToggleBtn(kind, excludedSet){
     if(!allAreas.length) return '';
-    const allOff = allAreas.every(a=>excludedSet[a]);
-    return `<button onclick="toggleMatuCalAreaAll('${kind}')"
+    const on=!!_matuCalShowAll[kind];
+    return `<button onclick="toggleMatuCalShowAll('${kind}')"
       style="font-size:9.5px;font-weight:700;padding:1px 8px;border-radius:100px;cursor:pointer;
-        border:1.3px dashed #97C459;background:#fff;color:#2d6a1e;flex-shrink:0;"
-      title="${allOff?'모든 지역을 다시 표시합니다':'모든 지역을 한 번에 끄고, 보고 싶은 지역만 다시 클릭해서 켤 수 있습니다'}">${allOff?'전체 표시':'전체 해제'}</button>`;
+        border:1.3px dashed #97C459;background:${on?'#eef7e6':'#fff'};color:#2d6a1e;flex-shrink:0;"
+      title="${on?'이번 달 기록이 있는 지역만 보기':'이번 달 기록이 없는 지역까지 모두 보기'}">${on?'이번 달만 보기':'처리지역 전체보기'}</button>`;
   }
   const areaChipsHtml = allAreas.length ? `
     <div style="margin-bottom:10px;">
-      <div style="font-size:10px;color:#888;font-weight:700;margin-bottom:5px;">처리지역 표시: <span style="font-weight:500;color:#aaa;">(비료/농약/모래 체크로 종류 전체를 켜고 끌 수 있고, 지역 칩을 클릭하면 그 지역만 제외됩니다. '전체 해제' 후 원하는 지역만 클릭하면 그 지역만 볼 수 있습니다)</span></div>
+      <div style="font-size:10px;color:#888;font-weight:700;margin-bottom:5px;">처리지역 표시: <span style="font-weight:500;color:#aaa;">(이번 달 기록이 있는 지역만 보이고 「처리지역 전체보기」로 나머지도 볼 수 있음 · 왼쪽 체크로 종류 전체를 켜고 끄고, 지역 칩을 누르면 그 지역만 제외/다시 표시)</span></div>
       <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px;">
         <label style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#2d6a1e;cursor:pointer;flex-shrink:0;min-width:52px;">
           <input type="checkbox" ${_matuCalShowFert?'checked':''} onchange="toggleMatuCalType('fert')" style="cursor:pointer;width:14px;height:14px;">
@@ -17139,8 +17147,8 @@ function renderMatUseCalendar(){
         <label style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:${TASK_C};cursor:pointer;flex-shrink:0;min-width:52px;" title="작성 탭 작업 표에서 📅 체크한 작업">
           <input type="checkbox" ${_matuCalShowTask?'checked':''} onchange="toggleMatuCalType('task')" style="cursor:pointer;width:14px;height:14px;">📌 작업
         </label>
-        <button onclick="toggleMatuCalTaskAll()" style="font-size:9.5px;font-weight:700;padding:1px 8px;border-radius:100px;cursor:pointer;border:1.3px dashed #b9a5e3;background:#fff;color:${TASK_C};flex-shrink:0;">${allOff?'전체 표시':'전체 해제'}</button>
-        <div style="display:flex;flex-wrap:wrap;gap:5px;opacity:${_matuCalShowTask?1:0.35};">${names.map(n=>{ const ex=!!_matuCalExcludedTasks[n], used=usedTaskNames.has(n);
+        <button onclick="toggleMatuCalShowAll('task')" title="${_matuCalShowAll.task?'이번 달 기록이 있는 작업만 보기':'이번 달 기록이 없는 작업까지 모두 보기'}" style="font-size:9.5px;font-weight:700;padding:1px 8px;border-radius:100px;cursor:pointer;border:1.3px dashed #b9a5e3;background:${_matuCalShowAll.task?'#f1ecfb':'#fff'};color:${TASK_C};flex-shrink:0;">${_matuCalShowAll.task?'이번 달만 보기':'작업 전체보기'}</button>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;opacity:${_matuCalShowTask?1:0.35};">${(()=>{ const vis=_matuCalShowAll.task?names:names.filter(n=>usedTaskNames.has(n)); return vis.length?'':'<span style="font-size:9.5px;color:#bbb;">이번 달 기록 없음</span>'; })()}${(_matuCalShowAll.task?names:names.filter(n=>usedTaskNames.has(n))).map(n=>{ const ex=!!_matuCalExcludedTasks[n], used=usedTaskNames.has(n);
           return `<button onclick="toggleMatuCalTask('${encodeURIComponent(n).replace(/'/g,'%27')}')" title="${used?'이번 달 있음 · ':'이번 달 없음 · '}클릭하면 ${ex?'다시 표시':'숨김'}"
             style="font-size:9.5px;font-weight:${used&&!ex?700:500};padding:1px 9px;border-radius:100px;cursor:pointer;border:1.3px solid ${used?TASK_C:'#e4e4e4'};background:${used?'#f1ecfb':'#fff'};color:${used?TASK_C:'#c2c2c2'};opacity:${ex?(used?0.45:0.6):1};text-decoration:${ex?'line-through':'none'};">${matEscHtml(n)}</button>`; }).join('')}</div>
       </div>`; })() : ''}
