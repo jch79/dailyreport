@@ -11416,6 +11416,9 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
+  {date:'2026-11-30',items:[
+    '📅 자재 사용 캘린더: 📌 작업은 날짜 칸 맨 아래에 고정(같은 주에서 같은 줄로 맞춰 보임), 비료·농약·모래는 위쪽 — 예전엔 자재 줄 뒤에 붙어 날마다 위치가 들쭉날쭉했음',
+  ]},
   {date:'2026-11-29',items:[
     '🐞 상단 날짜(예: 11/30(월))를 눌러도 달력이 안 보이던 문제 — 아래로 내려 와 있을 때 위쪽 날짜 칸 위치에 달력이 떠서 화면 밖에 있었음 → 날짜 버튼 바로 아래에 달력이 뜨도록',
     '👷 작업 표 작업자 입력 팝업(출근자 고르기): PC에서는 그 줄 작업자 칩·「+」 버튼 바로 오른쪽에 표시 — 아래 행을 가리지 않음 (오른쪽 공간이 없거나 모바일이면 지금처럼 아래)',
@@ -17026,7 +17029,7 @@ function renderMatUseCalendar(){
     const visibleItemsMat = items.filter(it=>!it.excluded);
     /* 📌 작업 줄 (작업명만, 상세는 팝업) */
     const dayTasks = (taskByDate[dateStr]||[]).filter(t=>_matuCalShowTask && !_matuCalExcludedTasks[t.name]);
-    const taskLines = dayTasks.length ? `<div style="margin-top:2px;">${[...new Set(dayTasks.map(t=>t.name))].map(n=>`<div style="font-size:9px;line-height:1.4;font-weight:800;color:${TASK_C};white-space:normal;word-break:keep-all;">📌 ${matEscHtml(n)}</div>`).join('')}</div>` : '';
+    const taskLines = dayTasks.length ? `<div style="margin-top:auto;padding-top:4px;">${[...new Set(dayTasks.map(t=>t.name))].map(n=>`<div style="font-size:9px;line-height:1.4;font-weight:800;color:${TASK_C};white-space:normal;word-break:keep-all;">📌 ${matEscHtml(n)}</div>`).join('')}</div>` : '';
     const visibleItems = visibleItemsMat.length ? visibleItemsMat : (dayTasks.length ? dayTasks : []);
     const bg = visibleItems.length ? '#f0f8e8' : (dow===0||dow===6 ? '#fbfbfb' : '#fff');
     const wx = wxByDate[dateStr];
@@ -17036,7 +17039,7 @@ function renderMatUseCalendar(){
     const wxBadge = (wx||tp) ? `<div style="position:absolute;top:2px;right:3px;line-height:1;text-align:right;pointer-events:none;">
         <div style="display:flex;align-items:center;justify-content:flex-end;">${tempHtml}${wx?`<span style="font-size:15px;">${wx.icon}</span>`:''}</div>
         ${wx&&wx.rain>0?`<div style="font-size:9px;color:#185FA5;font-weight:700;margin-top:1px;">${wx.rain.toFixed(1)}</div>`:''}</div>` : '';
-    cells += `<div ${visibleItems.length?`onclick="showMatUseDayDetail('${dateStr}')" style="cursor:pointer;`:'style="'}min-height:70px;border:1px solid #eee;padding:3px 4px;background:${bg};position:relative;${isToday?'box-shadow:inset 0 0 0 2px #2d6a1e;':''}">
+    cells += `<div ${visibleItems.length?`onclick="showMatUseDayDetail('${dateStr}')" style="cursor:pointer;`:'style="'}min-height:70px;border:1px solid #eee;padding:3px 4px;background:${bg};position:relative;display:flex;flex-direction:column;${isToday?'box-shadow:inset 0 0 0 2px #2d6a1e;':''}">
       <div style="display:flex;flex-wrap:wrap;align-items:baseline;column-gap:4px;padding-right:${(wx?20:0)+(tp?44:0)}px;">
         <span style="font-size:11px;font-weight:700;color:${dowColor};">${d}</span>
         ${irrByDate[dateStr]?`<span title="관수시간(분, 자동+수동)" style="font-size:8.5px;font-weight:800;color:#1a6fb5;white-space:nowrap;letter-spacing:-0.2px;">${irrByDate[dateStr]}</span>`:''}
