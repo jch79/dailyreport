@@ -1314,9 +1314,14 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
       <div class="field">
         <label>날짜</label>
         <div style="display:flex;gap:5px;align-items:center;">
-          <input type="date" id="inp-date-picker" style="flex:1;font-size:13px;padding:7px 9px;border:1.5px solid #c8c8c8;border-radius:7px;background:#fafafa;"
-            onfocus="this.dataset.prev=this.value" onchange="onDatePick(this.value)">
-          <input type="text" id="inp-date" style="flex:1.4;font-size:12px;background:#f5f5f5;color:#555;border:1.5px solid #ddd;border-radius:7px;padding:7px 8px;" readonly placeholder="날짜 선택 후 자동입력">
+          <!-- 날짜는 한 번만 표시 (예: 26년 12월 02일(수)) — 누르면 달력에서 원하는 날짜로 이동.
+               실제 값 칸(inp-date-picker / inp-date)은 그대로 두고 화면에서만 숨김 -->
+          <button type="button" id="inp-date-disp" onclick="wtDateClick(this)" title="눌러서 달력에서 날짜 선택"
+            style="flex:1;min-width:0;text-align:left;font-size:14px;font-weight:700;color:#1a1a1a;padding:8px 10px;border:1.5px solid #c8c8c8;border-radius:7px;background:#fafafa;cursor:pointer;display:flex;align-items:center;gap:6px;">
+            <span style="font-size:14px;">📅</span><span id="inp-date-disp-t">날짜 선택</span><span style="margin-left:auto;font-size:10px;color:#999;">▼</span></button>
+          <input type="date" id="inp-date-picker" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0;"
+            tabindex="-1" onfocus="this.dataset.prev=this.value" onchange="onDatePick(this.value)">
+          <input type="text" id="inp-date" style="display:none;" readonly placeholder="날짜 선택 후 자동입력">
           <button class="btn btn-sm" onclick="onTodayBtn()" style="white-space:nowrap;font-size:11px;">오늘</button>
         </div>
         <button class="btn btn-sm" onclick="copyToNextDay()" title="지금 화면의 내용을 날짜만 다음날로 바꿔 이어서 작성 (날씨·휴무 등은 초기화)"
@@ -2658,6 +2663,13 @@ function _tkNameNeed(block,wN){
   return Math.ceil(wN+extra+8);
 }
 const _TK_PC={ work:[192,34,34,34,316,140,380,30,90], other:[155,34,34,34,210,140,350,30,90] };
+/* 작업내용 칸이 내용보다 좁으면 비고 칸을 비고 내용에 필요한 폭(최소 44px)까지 줄여 그만큼 작업내용에 줌 (두 칸 합은 그대로) */
+function _tkBorrowRemark(detail,remark,detailWant,remarkTextW){
+  const remarkNeed=Math.max(44,Math.ceil((remarkTextW||0)+28));
+  if(detailWant<=detail) return [detail,remark];
+  const slack=Math.max(0,remark-remarkNeed), extra=Math.min(Math.ceil(detailWant-detail),slack);
+  return [detail+extra,remark-extra];
+}
 function taskFitCols(){
   const mobile=window.matchMedia('(max-width:768px)').matches;
   document.querySelectorAll('#tasks-container .task-block, .task-block').forEach(block=>{
@@ -2669,8 +2681,13 @@ function taskFitCols(){
       const nmF=(block.querySelector('.task-name-cell input[type=text]')&&getComputedStyle(block.querySelector('.task-name-cell input[type=text]')).font)||'bold 12px sans-serif';
       let wn=0; rows.forEach(r=>{ const nm=r.querySelector('.task-name-cell input[type=text]'); if(nm) wn=Math.max(wn,_tkTextW(nm.value||nm.placeholder,nmF)); });
       const need=_tkNameNeed(block,wn); if(!(block.querySelector('.task-name-cell')||{}).clientWidth){ return; }   /* 숨겨진 상태면 다음에 */
-      const name=Math.max(110,Math.min(300,need)), detail=Math.max(140,def[4]-(name-def[0]));
-      const cols=[name,def[1],def[2],def[3],detail,def[5],def[6],def[7],def[8]], sum=cols.reduce((a,b)=>a+b,0);
+      const name=Math.max(110,Math.min(300,need));
+      let detail=Math.max(140,def[4]-(name-def[0])), remark=def[8];
+      /* 작업내용이 길면 비고 칸의 여유(비고 내용에 필요한 폭까지)를 가져와 넓힘 — 표 전체 폭은 그대로, 그래도 길면 줄바꿈 */
+      const taF=(block.querySelector('textarea.task-ta')&&getComputedStyle(block.querySelector('textarea.task-ta')).font)||'11px sans-serif';
+      let wd=0, wr=0; rows.forEach(r=>{ const t=r.querySelectorAll('textarea.task-ta'); if(t[0]) wd=Math.max(wd,_tkTextW(t[0].value,taF)); if(t[2]) wr=Math.max(wr,_tkTextW(t[2].value,taF)); });
+      [detail,remark]=_tkBorrowRemark(detail,remark,wd+20+12,wr);
+      const cols=[name,def[1],def[2],def[3],detail,def[5],def[6],def[7],remark], sum=cols.reduce((a,b)=>a+b,0);
       const v=cols.map(x=>x+'px').join(' ');
       if(!block.dataset.tkPcMin){ const r0=block.querySelector('.task-row'); const was=block.classList.contains('tk-fit'); if(was) block.classList.remove('tk-fit'); block.dataset.tkPcMin=parseFloat(getComputedStyle(r0).minWidth)||sum; if(was) block.classList.add('tk-fit'); }
       const minw=Math.max(sum,+block.dataset.tkPcMin||0);   /* 표 전체 폭은 예전 그대로 */
@@ -2696,8 +2713,9 @@ function taskFitCols(){
     /* 항목 칸: 실제로 잰 폭으로(잘리지 않게), 예전 추정치보다 늘어난 만큼은 작업내용 칸에서 빼서 표 전체 폭 유지 */
     const cNbase=104;   /* 지금까지 모바일에서 보이던 항목 칸 폭 — 이보다 넓어지는 만큼 작업내용 칸에서 줄여 표 전체 폭 유지 */
     const cNacc=Math.max(70,Math.min(300,_tkNameNeed(block,wN)));
-    let cD=cl(wD+20+M,L.detail); cD=Math.max(L.detail[0],cD-Math.max(0,cNacc-cNbase));
-    const cN=cNacc, cE=cl(wE+20+M,L.equip), cW=cl(wW+M,L.workers), cR=cl(wR+20+M,L.remark);
+    let cD=cl(wD+20+M,L.detail);   /* 모바일: 작업내용은 내용 길이에 맞춤(최대 폭까지) — 표 전체 폭이 그만큼 늘어날 수 있음 */
+    let cR0=cl(wR+20+M,L.remark); [cD,cR0]=_tkBorrowRemark(cD,cR0,wD+20+M,wR===_tkTextW('비고',taFont)?0:wR);   /* 작업내용이 길면 비고 여유를 가져옴 */
+    const cN=cNacc, cE=cl(wE+20+M,L.equip), cW=cl(wW+M,L.workers), cR=cR0;
     const cols=[cN,34,34,34,cD,cE,cW,30,cR], sum=cols.reduce((a,b)=>a+b,0);
     const v=cols.map(x=>x+'px').join(' ');
     if(block.style.getPropertyValue('--tk-cols')!==v){ block.style.setProperty('--tk-cols',v); block.style.setProperty('--tk-minw',sum+'px');
@@ -7338,15 +7356,19 @@ function wtDateSync(){
   const iso=_recCurIso(); let t='날짜 선택';
   if(iso){ const d=new Date(iso+'T00:00:00'); t=`${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`; el.style.color=d.getDay()===0?'#c0392b':d.getDay()===6?'#185FA5':'#1a1a1a'; }
   if(el.textContent!==t) el.textContent=t;
-  el.title=(iso&&gd().some(r=>_isoOfLabel(r.date)===iso))?'저장된 기록 · 눌러서 날짜 선택':'아직 저장 안 된 날짜 · 눌러서 날짜 선택';
+  el.title=(iso&&gdRO().some(r=>_isoOfLabel(r.date)===iso))?'저장된 기록 · 눌러서 날짜 선택':'아직 저장 안 된 날짜 · 눌러서 날짜 선택';
+  /* 기본정보 날짜 표시: 26년 12월 02일(수) */
+  const dt=document.getElementById('inp-date-disp-t');
+  if(dt){ let s2='날짜 선택', col='#1a1a1a'; if(iso){ const d=new Date(iso+'T00:00:00'); s2=`${String(d.getFullYear()).slice(2)}년 ${d.getMonth()+1}월 ${String(d.getDate()).padStart(2,'0')}일(${'일월화수목금토'[d.getDay()]})`; col=d.getDay()===0?'#c0392b':d.getDay()===6?'#185FA5':'#1a1a1a'; }
+    if(dt.textContent!==s2) dt.textContent=s2; dt.style.color=col; }
 }
 setInterval(wtDateSync,400);
-function wtDateClick(){
+function wtDateClick(anchor){
   const pk=document.getElementById('inp-date-picker'); if(!pk) return;
   pk.dataset.prev=pk.value;
   /* 기본정보의 날짜 칸은 화면 위쪽에 있어서, 아래로 내려 와 있을 때 그 칸의 달력을 열면 달력이 화면 밖(그 칸 위치)에 떠서 안 보였음.
      → 상단 날짜 버튼 바로 아래에 보이지 않는 날짜 칸을 두고 그 칸의 달력을 엶 */
-  const btn=document.getElementById('wt-date');
+  const btn=(anchor&&anchor.getBoundingClientRect)?anchor:document.getElementById('wt-date');
   let q=document.getElementById('wt-date-quick');
   if(!q){ q=document.createElement('input'); q.type='date'; q.id='wt-date-quick'; q.tabIndex=-1;
     q.setAttribute('data-nosnap','1');
@@ -11416,8 +11438,14 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
+  {date:'2026-12-02',items:[
+    '📱 모바일 작업 표: 작업내용 칸을 항목 칸 때문에 줄이지 않고 내용 길이에 맞춤(최대 폭까지) — 표 전체 폭이 조금 늘어나는 대신 줄바꿈이 줄어듦',
+    '↔ 작업 표 작업내용 칸: 내용이 길면 비고 칸의 여유(비고에 쓴 내용 폭까지)만큼 작업내용 칸을 넓힘 — 표 전체 폭은 그대로, 직접 줄바꿈한 곳은 그 줄 기준, 그래도 길면 자동 줄바꿈 (PC·모바일)',
+    '📅 기본정보 날짜를 한 번만 표시(예: 26년 12월 02일(수)) — 누르면 달력에서 원하는 날짜로 이동',
+  ]},
   {date:'2026-11-30',items:[
-    '📅 자재 사용 캘린더 처리지역 칩: 처음엔 이번 달 기록이 있는 지역(작업)만 표시 — 「전체 해제」 버튼은 없애고(전체 켜고 끄기는 왼쪽 체크박스) 그 자리에 「처리지역 전체보기 ↔ 이번 달만 보기」 (비료·농약·모래·작업 줄마다 따로)',
+    '📅 자재 사용 캘린더 처리지역 칩: 처음엔 이번 달 기록이 있는 지역(작업)만 표시 — 「전체 해제」 버튼은 없애고 그 자리에 「처리지역 전체보기 ↔ 이번 달만 보기」 (비료·농약·모래·작업 줄마다 따로)',
+    '☑ 캘린더 종류 체크박스(비료·농약·모래·작업): 체크 해제하면 그 종류의 지역이 전부 반투명(캘린더에서 숨김) → 보고 싶은 지역 칩만 누르면 그 지역만 표시 · 일부만 켜지면 체크박스가 ⊟, 누르면 전부 켜기',
     '📅 자재 사용 캘린더: 📌 작업은 날짜 칸 맨 아래에 고정(같은 주에서 같은 줄로 맞춰 보임), 비료·농약·모래는 위쪽 — 예전엔 자재 줄 뒤에 붙어 날마다 위치가 들쭉날쭉했음',
   ]},
   {date:'2026-11-29',items:[
@@ -16712,13 +16740,27 @@ function matuCalExcludedSetFor(kind){
   return kind==='fert' ? _matuCalExcludedAreasFert : kind==='sand' ? _matuCalExcludedAreasSand : _matuCalExcludedAreasPest;
 }
 
+/* 종류 체크박스 = 그 종류의 처리지역(작업) 전부 끄기/켜기
+   전부 켜짐 → 전부 끔(칩 반투명, 캘린더에서 숨김) · 그 밖(일부/전부 꺼짐) → 전부 켬
+   전부 끈 뒤 칩을 누르면 누른 지역만 다시 보임 */
 function toggleMatuCalType(kind){
-  if(kind==='fert') _matuCalShowFert = !_matuCalShowFert;
-  else if(kind==='sand') _matuCalShowSand = !_matuCalShowSand;
-  else if(kind==='task') _matuCalShowTask = !_matuCalShowTask;
-  else _matuCalShowPest = !_matuCalShowPest;
+  _matuCalShowFert=_matuCalShowPest=_matuCalShowSand=_matuCalShowTask=true;   /* 종류 자체 숨김은 쓰지 않음 */
+  if(kind==='task'){
+    const names=new Set(); gdRO().forEach(r=>_matuCalTasksOf(r).forEach(t=>names.add(t.name)));
+    const arr=[...names], anyOff=arr.some(n=>_matuCalExcludedTasks[n]);
+    if(anyOff) arr.forEach(n=>delete _matuCalExcludedTasks[n]); else arr.forEach(n=>_matuCalExcludedTasks[n]=true);
+  } else {
+    const set=matuCalExcludedSetFor(kind), areasSet=new Set();
+    gdRO().forEach(r=>(r.matUseRows||[]).forEach(b=>{ if(b.areaName) areasSet.add(String(b.areaName).trim()); }));
+    const areas=[...areasSet], anyOff=areas.some(a=>set[a]);
+    if(anyOff) areas.forEach(a=>delete set[a]); else areas.forEach(a=>set[a]=true);
+  }
   renderMatUseCalendar();
 }
+/* 일부만 켜진 종류의 체크박스는 ⊟(중간 상태)로 */
+function _matuCbApplyInd(){ document.querySelectorAll('input.matu-cb').forEach(cb=>{ cb.indeterminate=cb.dataset.st==='some'; }); }
+/* 체크박스 상태: 'all'(☑) / 'none'(☐) / 'some'(⊟) */
+function _matuCalCbState(list,set){ if(!list.length) return 'all'; const off=list.filter(a=>set[a]).length; return off===0?'all':off===list.length?'none':'some'; }
 
 function toggleMatuCalArea(kind, area){
   const set = matuCalExcludedSetFor(kind);
@@ -17096,31 +17138,31 @@ function renderMatUseCalendar(){
       <div style="font-size:10px;color:#888;font-weight:700;margin-bottom:5px;">처리지역 표시: <span style="font-weight:500;color:#aaa;">(이번 달 기록이 있는 지역만 보이고 「처리지역 전체보기」로 나머지도 볼 수 있음 · 왼쪽 체크로 종류 전체를 켜고 끄고, 지역 칩을 누르면 그 지역만 제외/다시 표시)</span></div>
       <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:5px;">
         <label style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#2d6a1e;cursor:pointer;flex-shrink:0;min-width:52px;">
-          <input type="checkbox" ${_matuCalShowFert?'checked':''} onchange="toggleMatuCalType('fert')" style="cursor:pointer;width:14px;height:14px;">
+          <input type="checkbox" class="matu-cb" data-st="${_matuCalCbState(allAreas,_matuCalExcludedAreasFert)}" ${_matuCalCbState(allAreas,_matuCalExcludedAreasFert)==='all'?'checked':''} onchange="toggleMatuCalType('fert')" style="cursor:pointer;width:14px;height:14px;" title="체크 해제: 이 종류의 지역을 모두 숨김 → 보고 싶은 지역 칩만 눌러서 켜기">
           🌱 비료
         </label>
         ${buildAreaAllToggleBtn('fert', _matuCalExcludedAreasFert)}
-        <div style="display:flex;flex-wrap:wrap;gap:5px;opacity:${_matuCalShowFert?1:0.35};">
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
           ${buildAreaChipsRow('fert', usedAreasFert, _matuCalExcludedAreasFert)}
         </div>
       </div>
       <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;">
         <label style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#8a4b00;cursor:pointer;flex-shrink:0;min-width:52px;">
-          <input type="checkbox" ${_matuCalShowPest?'checked':''} onchange="toggleMatuCalType('pest')" style="cursor:pointer;width:14px;height:14px;">
+          <input type="checkbox" class="matu-cb" data-st="${_matuCalCbState(allAreas,_matuCalExcludedAreasPest)}" ${_matuCalCbState(allAreas,_matuCalExcludedAreasPest)==='all'?'checked':''} onchange="toggleMatuCalType('pest')" style="cursor:pointer;width:14px;height:14px;" title="체크 해제: 이 종류의 지역을 모두 숨김 → 보고 싶은 지역 칩만 눌러서 켜기">
           🧪 농약
         </label>
         ${buildAreaAllToggleBtn('pest', _matuCalExcludedAreasPest)}
-        <div style="display:flex;flex-wrap:wrap;gap:5px;opacity:${_matuCalShowPest?1:0.35};">
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
           ${buildAreaChipsRow('pest', usedAreasPest, _matuCalExcludedAreasPest)}
         </div>
       </div>
       <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:5px;">
         <label style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#8a5a00;cursor:pointer;flex-shrink:0;min-width:52px;">
-          <input type="checkbox" ${_matuCalShowSand?'checked':''} onchange="toggleMatuCalType('sand')" style="cursor:pointer;width:14px;height:14px;">
+          <input type="checkbox" class="matu-cb" data-st="${_matuCalCbState(allAreas,_matuCalExcludedAreasSand)}" ${_matuCalCbState(allAreas,_matuCalExcludedAreasSand)==='all'?'checked':''} onchange="toggleMatuCalType('sand')" style="cursor:pointer;width:14px;height:14px;" title="체크 해제: 이 종류의 지역을 모두 숨김 → 보고 싶은 지역 칩만 눌러서 켜기">
           🏖 모래
         </label>
         ${buildAreaAllToggleBtn('sand', _matuCalExcludedAreasSand)}
-        <div style="display:flex;flex-wrap:wrap;gap:5px;opacity:${_matuCalShowSand?1:0.35};">
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
           ${buildAreaChipsRow('sand', usedAreasSand, _matuCalExcludedAreasSand)}
         </div>
       </div>
@@ -17145,10 +17187,10 @@ function renderMatUseCalendar(){
     ${allTaskNames.size ? (()=>{ const names=[...allTaskNames].sort((a,b)=>a.localeCompare(b,'ko')); const allOff=names.every(n=>_matuCalExcludedTasks[n]);
       return `<div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:-4px 0 10px;">
         <label style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:${TASK_C};cursor:pointer;flex-shrink:0;min-width:52px;" title="작성 탭 작업 표에서 📅 체크한 작업">
-          <input type="checkbox" ${_matuCalShowTask?'checked':''} onchange="toggleMatuCalType('task')" style="cursor:pointer;width:14px;height:14px;">📌 작업
+          <input type="checkbox" class="matu-cb" data-st="${_matuCalCbState(names,_matuCalExcludedTasks)}" ${_matuCalCbState(names,_matuCalExcludedTasks)==='all'?'checked':''} onchange="toggleMatuCalType('task')" style="cursor:pointer;width:14px;height:14px;">📌 작업
         </label>
         <button onclick="toggleMatuCalShowAll('task')" title="${_matuCalShowAll.task?'이번 달 기록이 있는 작업만 보기':'이번 달 기록이 없는 작업까지 모두 보기'}" style="font-size:9.5px;font-weight:700;padding:1px 8px;border-radius:100px;cursor:pointer;border:1.3px dashed #b9a5e3;background:${_matuCalShowAll.task?'#f1ecfb':'#fff'};color:${TASK_C};flex-shrink:0;">${_matuCalShowAll.task?'이번 달만 보기':'작업 전체보기'}</button>
-        <div style="display:flex;flex-wrap:wrap;gap:5px;opacity:${_matuCalShowTask?1:0.35};">${(()=>{ const vis=_matuCalShowAll.task?names:names.filter(n=>usedTaskNames.has(n)); return vis.length?'':'<span style="font-size:9.5px;color:#bbb;">이번 달 기록 없음</span>'; })()}${(_matuCalShowAll.task?names:names.filter(n=>usedTaskNames.has(n))).map(n=>{ const ex=!!_matuCalExcludedTasks[n], used=usedTaskNames.has(n);
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">${(()=>{ const vis=_matuCalShowAll.task?names:names.filter(n=>usedTaskNames.has(n)); return vis.length?'':'<span style="font-size:9.5px;color:#bbb;">이번 달 기록 없음</span>'; })()}${(_matuCalShowAll.task?names:names.filter(n=>usedTaskNames.has(n))).map(n=>{ const ex=!!_matuCalExcludedTasks[n], used=usedTaskNames.has(n);
           return `<button onclick="toggleMatuCalTask('${encodeURIComponent(n).replace(/'/g,'%27')}')" title="${used?'이번 달 있음 · ':'이번 달 없음 · '}클릭하면 ${ex?'다시 표시':'숨김'}"
             style="font-size:9.5px;font-weight:${used&&!ex?700:500};padding:1px 9px;border-radius:100px;cursor:pointer;border:1.3px solid ${used?TASK_C:'#e4e4e4'};background:${used?'#f1ecfb':'#fff'};color:${used?TASK_C:'#c2c2c2'};opacity:${ex?(used?0.45:0.6):1};text-decoration:${ex?'line-through':'none'};">${matEscHtml(n)}</button>`; }).join('')}</div>
       </div>`; })() : ''}
@@ -17165,6 +17207,7 @@ function renderMatUseCalendar(){
   wrapEl.innerHTML = calendarHtml;
   const fsBody = document.getElementById('matu-cal-fullscreen-body');
   if(fsBody) fsBody.innerHTML = calendarHtml;
+  _matuCbApplyInd();
 }
 /* 자재 사용 캘린더 전체화면 팝업 — 인라인과 같은 내용을 큰 화면으로 다시 그림 */
 function openMatUseCalFullscreen(){
@@ -17186,6 +17229,7 @@ function openMatUseCalFullscreen(){
     document.body.appendChild(modal);
   }
   document.getElementById('matu-cal-fullscreen-body').innerHTML = document.getElementById('matu-calendar-wrap')?.innerHTML || '';
+  _matuCbApplyInd();
   modal.style.display = 'flex';
 }
 function closeMatUseCalFullscreen(){
