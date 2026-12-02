@@ -1294,7 +1294,7 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
       <button class="btn" id="btn-clear-top" onclick="clearForm()" style="flex-shrink:0;border-color:#c0392b;color:#c0392b;">&#10006; 초기화</button>
     </div>
     <style>#write-toolbar::-webkit-scrollbar{display:none;}
-    #ops-mini input{padding:6px 4px !important;font-size:13px !important;min-width:0;width:100%;box-sizing:border-box;} #ops-mini label{font-size:10px;white-space:nowrap;}
+    #ops-mini input{min-width:0;width:100%;box-sizing:border-box;} #ops-mini label{font-size:10px;white-space:nowrap;}
     /* 저장 안 한 변경 표시 */
     #btn-save-top{position:relative;transition:background .2s,border-color .2s;}
     #btn-save-top.ds-dirty{background:#c0392b !important;border-color:#c0392b !important;color:#fff !important;}
@@ -1361,9 +1361,9 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
     <div style="display:flex;gap:10px;align-items:start;margin-bottom:10px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;">
 
       <!-- ① 출근 / 운영 -->
-      <div style="background:#f9f9f9;border:2px solid #c8c8c8;border-radius:10px;overflow:hidden;flex-shrink:0;width:76px;">
-        <div style="background:#444;color:#fff;font-size:10px;font-weight:700;padding:5px 4px;text-align:center;white-space:nowrap;">출근/운영</div>
-        <div id="ops-mini" style="padding:6px 4px;display:flex;flex-direction:column;gap:6px;">
+      <div style="background:#f9f9f9;border:2px solid #c8c8c8;border-radius:10px;overflow:hidden;flex-shrink:0;width:180px;">
+        <div style="background:#444;color:#fff;font-size:10px;font-weight:700;padding:5px 10px;white-space:nowrap;">운영</div>
+        <div id="ops-mini" style="padding:8px 7px;display:flex;flex-direction:column;gap:6px;">
           <div class="field" style="margin:0;"><label>티오프</label><input type="text" id="inp-teeoff" placeholder="06:30"></div>
           <div class="field" style="margin:0;"><label>총 팀 수</label><input type="number" id="inp-teams" placeholder="76"></div>
           <div class="field" style="margin:0;"><label>비고</label><input type="text" id="inp-remark"></div>
@@ -11497,7 +11497,7 @@ function checkBackupReminder(){
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
   {date:'2026-12-02',items:[
-    '🧹 작성 탭: 「기본 정보」 섹션 숨김(골프장 이름은 상단 제목을 눌러 수정) · 상단 바 「오늘」 자리에 「📋 다음날로 복사」 · 「운영 / 날씨」→「운영」, 출근/운영 칸 폭 1/3로 축소',
+    '🧹 작성 탭: 「기본 정보」 섹션 숨김(골프장 이름은 상단 제목을 눌러 수정) · 상단 바 「오늘」 자리에 「📋 다음날로 복사」 · 「운영 / 날씨」→「운영」, 「출근/운영」 칸 → 「운영」(폭 180px)',
     '🧹 작성 탭 날짜 중복 정리: 기본정보의 날짜 칸·「오늘」 제거 → 날짜는 상단 「< 이전 | 12/2(수) | 다음 >」에서만 지정(다른 해 기록은 26/12/2처럼 연도 표시) · 기본정보는 골프장 + 「📋 다음날로 복사」 한 줄로 축소',
     '🔗 관수 현황 ↔ 강우 현황: 「강우와 날짜 맞춰 보기」를 켜면 한쪽을 좌우로 밀거나 ‹ ›로 넘겨도 다른 차트가 같은 날짜로 따라옴 · 두 차트의 맨 왼쪽 날짜에 주황 세로선 (켠 상태는 이 기기에 기억)',
     '📱 모바일 작업 표: 작업내용 칸을 항목 칸 때문에 줄이지 않고 내용 길이에 맞춤(최대 폭까지) — 표 전체 폭이 조금 늘어나는 대신 줄바꿈이 줄어듦',
