@@ -948,7 +948,7 @@ textarea{resize:vertical;min-height:55px;}
 .rain-chart-title{font-size:11px;font-weight:700;color:#444;margin-bottom:6px;display:flex;align-items:center;gap:6px;}
 .rain-chart-title::before{content:'';display:inline-block;width:4px;height:14px;border-radius:2px;background:#378ADD;}
 .rain-grid{display:flex;gap:3px;min-width:400px;align-items:flex-end;}
-.rain-day{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;min-width:28px;max-width:52px;}
+.rain-day{flex:1;text-align:center;display:flex;flex-direction:column;align-items:center;min-width:32px;max-width:72px;box-sizing:border-box;}
 .rain-day-num{font-size:10px;color:#555;font-weight:600;line-height:1.3;margin-bottom:2px;}
 .rain-day-bar{width:100%;height:110px;background:transparent;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;overflow:hidden;position:relative;}
 .rain-day-bar .bar-inner{background:linear-gradient(to top,#185FA5,#5ba8e8);width:80%;border-radius:3px 3px 0 0;transition:height .35s;position:relative;min-height:4px;}
@@ -4638,6 +4638,24 @@ function refreshIrrUsageSummary(){
   if(!wrap)return;
   wrap.outerHTML=buildIrrUsageSummaryHTML(gd());
 }
+/* 30일 관수 현황: 기록이 빠진 날도 빈 칸으로 끼워 넣어 날짜가 하루도 건너뛰지 않게 함
+   (강우 현황 차트와 위아래 날짜 칸이 완전히 일치하도록). 반환은 최신→과거 순.
+   끼워 넣은 칸은 {date, irrigation:{}, _gap:true} — 저장소에는 넣지 않음(누르면 그 날짜로 새로 입력) */
+function _irrFillGaps(recs, extendToIso){
+  const iso=d=>recIsoDate(d)||'';
+  const map={}; recs.forEach(r=>{ const k=iso(r.date); if(k) map[k]=r; });
+  const keys=Object.keys(map).sort(); if(!keys.length) return [];
+  let endIso=keys[keys.length-1];
+  const todayIso=(()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;})();
+  if(extendToIso && extendToIso>endIso && extendToIso<=todayIso) endIso=extendToIso;
+  const out=[]; const d=new Date(keys[0]+'T00:00:00'), e=new Date(endIso+'T00:00:00');
+  while(d<=e){
+    const k=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    out.push(map[k]||{date:`${String(d.getFullYear()).slice(-2)}년 ${String(d.getMonth()+1).padStart(2,'0')}월 ${String(d.getDate()).padStart(2,'0')}일 (${'일월화수목금토'[d.getDay()]})`,irrigation:{},_gap:true});
+    d.setDate(d.getDate()+1);
+  }
+  return out.reverse();
+}
 function renderIrrBarChart(page){
   if(typeof page==='number')_irrPage=page;
   const el=document.getElementById('irr-bar-chart');
@@ -4673,8 +4691,7 @@ function renderIrrBarChart(page){
   }
 
   /* 관수 기록 있는 것만 날짜 내림차순 */
-  const sorted=all.filter(r=>r.irrigation)
-    .sort((a,b)=>toISO2(b.date).localeCompare(toISO2(a.date)));
+  const sorted=_irrFillGaps(all.filter(r=>r.irrigation), getPickerISO());
 
   if(!sorted.length){el.innerHTML='<div style="font-size:11px;color:#aaa;padding:8px 0;">저장된 관수 기록이 없습니다</div>'+buildIrrUsageSummaryHTML(all);return;}
 
@@ -4807,7 +4824,7 @@ function renderIrrBarChart(page){
   const dots=totalPages>1?`<div style="display:flex;align-items:center;gap:4px;margin-top:5px;justify-content:center;">
     ${Array.from({length:totalPages},(_,i)=>`<span onclick="irrNav(${i*PAGE})"
       style="display:inline-block;width:${i===curDot?14:6}px;height:6px;border-radius:3px;background:${i===curDot?'#185FA5':'#b5d4f4'};cursor:pointer;transition:all .2s;"></span>`).join('')}
-    <span style="font-size:9px;color:#aaa;margin-left:4px;">${sorted.length}건 중 ${start+1}~${Math.min(start+PAGE,sorted.length)}</span>
+    <span style="font-size:9px;color:#aaa;margin-left:4px;">${sorted.length}일 중 ${start+1}~${Math.min(start+PAGE,sorted.length)}</span>
   </div>`:'' ;
 
   el.innerHTML=`
@@ -4818,7 +4835,7 @@ function renderIrrBarChart(page){
     <div style="display:flex;gap:5px;align-items:stretch;min-width:0;">
       ${navBtnIrr(isOldest,`irrNav(${start+PAGE})`,'&#8249;','이전 30일')}
       <div style="flex:1;min-width:0;display:flex;align-items:flex-end;gap:0;">
-        <div style="display:flex;flex-direction:column;justify-content:space-between;height:${BAR_H+14}px;padding-bottom:14px;margin-right:4px;flex-shrink:0;">${yLabels}</div>
+        <div style="display:flex;flex-direction:column;justify-content:space-between;height:${BAR_H+14}px;padding-bottom:14px;margin-right:4px;flex-shrink:0;width:30px;box-sizing:border-box;white-space:nowrap;">${yLabels}</div>
         <div class="irr-scroll" style="flex:1;min-width:0;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;">
           <div style="display:flex;gap:3px;align-items:flex-end;min-width:${days.length*COL_MIN+days.length*3}px;">${cols}</div>
         </div>
@@ -6088,7 +6105,7 @@ function _irsAlignPages(fromKind){
     const sorted=[...rainData30].sort((x,y)=>x.date.localeCompare(y.date)); let idx=-1; sorted.forEach((d,i)=>{ if(d.date<=endIso) idx=i; });
     if(idx>=0){ _rainManualNav=true; _irsInner=true; renderRainChart(idx+1); _irsInner=false; }
   } else {
-    const recs=gdRO().filter(r=>r.irrigation).sort((x,y)=>(recIsoDate(y.date)||'').localeCompare(recIsoDate(x.date)||''));
+    const recs=_irrFillGaps(gdRO().filter(r=>r.irrigation), getPickerISO());
     const pi=recs.findIndex(r=>(recIsoDate(r.date)||'')<=endIso);
     if(pi>=0){ _irrManualNav=true; _irsInner=true; renderIrrBarChart(pi); _irsInner=false; }
   }
@@ -6105,6 +6122,8 @@ setTimeout(()=>{ if(window._irsWrapped) return; window._irsWrapped=true;
   renderRainChart=function(){ const r=rr.apply(this,arguments); if(_irsOn()&&!_irsInner) requestAnimationFrame(()=>{ const iso=_irsLeftIso(_irsScroller('irr')); if(iso){ _irsScrollTo(_irsScroller('rain'),iso); _irsMark(iso);} }); return r; };
   document.querySelectorAll('.irr-rain-sync-cb').forEach(cb=>cb.checked=_irsOn());
 },0);
+/* 처음 열었을 때도 강우 차트 기간을 관수 차트 기간(끝 날짜)에 맞춤 — PC처럼 스크롤이 없는 넓은 화면에서 위아래 날짜가 한 칸 어긋나 보이던 것 방지 */
+setTimeout(()=>{ try{ if(_irsOn()&&_irsCells(_irsScroller('irr')).length&&_irsCells(_irsScroller('rain')).length) _irsAlignPages('irr'); }catch(e){} },1800);
 function rainNav(page){
   _rainManualNav=true;
   renderRainChart(page);
@@ -6172,12 +6191,12 @@ function renderRainChart(page){
   function navBtn(disabled,onclickStr,label,title){
     if(disabled){
       return`<button disabled title="${title}"
-        style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:30px;border-radius:6px;
+        style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:26px;border-radius:6px;
           border:1.5px solid #e8e8e8;background:#f8f8f8;color:#ccc;font-size:16px;font-weight:700;
           cursor:default;align-self:stretch;padding:2px 0;gap:1px;">${label}</button>`;
     }
     return`<button onclick="${onclickStr}" title="${title}"
-      style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:30px;border-radius:6px;
+      style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;width:26px;border-radius:6px;
         border:1.5px solid #85B7EB;background:#daeaf9;color:#185FA5;font-size:16px;font-weight:700;
         cursor:pointer;align-self:stretch;padding:2px 0;gap:1px;">${label}</button>`;
   }
@@ -6236,8 +6255,11 @@ function renderRainChart(page){
   wrap.innerHTML=`
     <div style="display:flex;gap:5px;align-items:stretch;">
       ${navBtn(isOldest,'rainNav('+sliceStart+')','◀','과거 날짜로')}
-      <div class="rain-scroll" style="flex:1;overflow-x:auto;">
-        <div class="rain-grid" id="rain-grid">${bars}</div>
+      <div style="flex:1;min-width:0;display:flex;align-items:flex-end;">
+        <div style="width:30px;margin-right:4px;flex-shrink:0;"></div><!-- 관수 차트의 세로축(분) 칸과 같은 폭 → 위아래 날짜 칸 정렬 -->
+        <div class="rain-scroll" style="flex:1;min-width:0;overflow-x:auto;">
+          <div class="rain-grid" id="rain-grid" style="min-width:${data.length*35}px;">${bars}</div>
+        </div>
       </div>
       ${navBtn(isNewest,'rainNav('+Math.min(sorted.length,sliceEnd+RAIN_PAGE)+')','▶','최신 날짜로')}
     </div>
@@ -11497,6 +11519,8 @@ function checkBackupReminder(){
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
   {date:'2026-12-02',items:[
+    '📐 30일 관수 현황: 기록이 빠진 날도 빈 칸으로 표시 → 강우 현황과 날짜 칸이 하루도 어긋나지 않음 (빈 칸을 누르면 그 날짜 관수 입력)',
+    '📐 관수 현황 ↔ 강우 현황 날짜 칸 위아래 정렬: 강우 차트에 관수 세로축과 같은 폭의 여백 · 좌우 버튼 폭 · 칸 최소/최대 폭(32~72px)을 똑같이 맞춤',
     '💾 작성 탭 상단 바: 「저장하기」 → 「✓ 저장」으로 줄여 맨 왼쪽으로 이동 · 「다음날로 복사」 아이콘 제거',
     '🧹 작성 탭: 「기본 정보」 섹션 숨김(골프장 이름은 상단 제목을 눌러 수정) · 상단 바 「오늘」 자리에 「📋 다음날로 복사」 · 「운영 / 날씨」→「운영」, 「출근/운영」 칸 → 「운영」(폭 180px)',
     '🧹 작성 탭 날짜 중복 정리: 기본정보의 날짜 칸·「오늘」 제거 → 날짜는 상단 「< 이전 | 12/2(수) | 다음 >」에서만 지정(다른 해 기록은 26/12/2처럼 연도 표시) · 기본정보는 골프장 + 「📋 다음날로 복사」 한 줄로 축소',
