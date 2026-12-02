@@ -848,6 +848,9 @@ body{font-family:'맑은 고딕','Apple SD Gothic Neo',sans-serif;font-size:14px
 }
 /* ── 자재사용량 탭: 모바일 세로 화면 ── */
 #panel-matuse select{max-width:100%;min-width:0;}
+/* 🔗 관수·강우 날짜 맞춤: 맨 왼쪽 날짜 칸 세로선 */
+.irs-mark{position:relative;}
+.irs-mark::before{content:'';position:absolute;left:-2px;top:0;bottom:0;width:2px;background:#e67e22;border-radius:1px;z-index:3;pointer-events:none;}
 /* 자재 사용 캘린더: 상자 안에서만 좌우 스크롤 */
 #matu-calendar-wrap{max-width:100%;box-sizing:border-box;overflow:hidden;}
 .matu-cal-grid > div{min-width:0;overflow-wrap:anywhere;}
@@ -1717,6 +1720,8 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
     <div style="font-size:11px;font-weight:700;color:#444;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
       <span style="display:inline-block;width:4px;height:14px;border-radius:2px;background:#378ADD;"></span>
       최근 30일 관수 현황
+      <label data-nosnap="1" title="관수·강우 차트를 같은 날짜에 맞춰 함께 스크롤·페이지 이동" style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;color:#185FA5;cursor:pointer;background:#eef5fc;border:1px solid #b5d4f4;border-radius:100px;padding:2px 9px;">
+        <input type="checkbox" class="irr-rain-sync-cb" onchange="irrRainSyncToggle(this.checked)" style="width:13px;height:13px;margin:0;cursor:pointer;">🔗 강우와 날짜 맞춰 보기</label>
     </div>
     <!-- (예전 "집계 기간 5/7/10/15일" 선택 버튼 — 사용물량 집계로 대체되며 더 이상 쓰이지 않아 제거) -->
     <div id="irr-bar-chart" style="margin-bottom:4px;min-width:0;overflow:hidden;"></div>
@@ -4757,7 +4762,7 @@ function renderIrrBarChart(page){
         </div>`;
       });
       const barEl=`<div style="width:100%;display:flex;flex-direction:column;justify-content:flex-end;height:${colH}px;overflow:hidden;">${segments}</div>`;
-      return`<div onclick="openIrrModal('${(d._r.date||'').replace(/'/g,"\\'")}')" title="${d.label} 클릭하여 관수·TDR 수정${d.isLivePreview?' (⚠ 아직 저장 안 한 작성 탭 입력값 미리보기 — 실제 저장하려면 \'저장하기\' 클릭 필요)':''}"
+      return`<div data-iso="${toISO2(d._r.date)}" onclick="openIrrModal('${(d._r.date||'').replace(/'/g,"\\'")}')" title="${d.label} 클릭하여 관수·TDR 수정${d.isLivePreview?' (⚠ 아직 저장 안 한 작성 탭 입력값 미리보기 — 실제 저장하려면 \'저장하기\' 클릭 필요)':''}"
         style="flex:1;display:flex;flex-direction:column;align-items:center;min-width:${COL_MIN}px;max-width:${COL_MAX}px;cursor:pointer;transition:opacity .15s;box-sizing:border-box;"
         onmouseover="this.style.opacity='0.82'" onmouseout="this.style.opacity='1'">
         <div style="font-size:10px;font-weight:700;color:#185FA5;margin-bottom:3px;height:14px;line-height:14px;">${d.total}</div>
@@ -4772,7 +4777,7 @@ function renderIrrBarChart(page){
       </div>`;
     }
     /* 관수 기록 없는 날 */
-    return`<div onclick="openIrrModal('${(d._r.date||'').replace(/'/g,"\\'")}')" title="${d.label} 관수 기록 없음 (클릭하여 입력)"
+    return`<div data-iso="${toISO2(d._r.date)}" onclick="openIrrModal('${(d._r.date||'').replace(/'/g,"\\'")}')" title="${d.label} 관수 기록 없음 (클릭하여 입력)"
       style="flex:1;display:flex;flex-direction:column;align-items:center;min-width:${COL_MIN}px;max-width:${COL_MAX}px;cursor:pointer;opacity:0.6;transition:opacity .15s;box-sizing:border-box;"
       onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='0.6'">
       <div style="font-size:10px;color:#ccc;margin-bottom:3px;height:14px;"></div>
@@ -4824,7 +4829,7 @@ function renderIrrBarChart(page){
       ${navBtnIrr(isOldest,`irrNav(${start+PAGE})`,'&#8249;','이전 30일')}
       <div style="flex:1;min-width:0;display:flex;align-items:flex-end;gap:0;">
         <div style="display:flex;flex-direction:column;justify-content:space-between;height:${BAR_H+14}px;padding-bottom:14px;margin-right:4px;flex-shrink:0;">${yLabels}</div>
-        <div style="flex:1;min-width:0;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;">
+        <div class="irr-scroll" style="flex:1;min-width:0;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;">
           <div style="display:flex;gap:3px;align-items:flex-end;min-width:${days.length*COL_MIN+days.length*3}px;">${cols}</div>
         </div>
       </div>
@@ -6047,6 +6052,69 @@ function showRainYearDayDetail(mm,dd){
   modal.style.display='flex';
 }
 
+/* ══ 🔗 관수 ↔ 강우 차트 날짜 맞춰 스크롤 ══
+   켜면: 한쪽을 밀면 다른 쪽도 맨 왼쪽 날짜가 같도록 따라 움직이고, ‹ › 페이지 이동도 같은 기간으로 맞춤.
+   두 차트의 맨 왼쪽 날짜 칸에 주황 세로선 표시. 이 기기에 기억 */
+const IRR_RAIN_SYNC_KEY='golf_irr_rain_sync';
+function _irsOn(){ try{ return localStorage.getItem(IRR_RAIN_SYNC_KEY)==='1'; }catch(e){ return false; } }
+function irrRainSyncToggle(on){
+  try{ localStorage.setItem(IRR_RAIN_SYNC_KEY,on?'1':'0'); }catch(e){}
+  document.querySelectorAll('.irr-rain-sync-cb').forEach(cb=>cb.checked=on);
+  if(on){ _irsAlignPages('irr'); } else _irsMark(null);
+}
+function _irsScroller(kind){ return document.querySelector(kind==='irr'?'#irr-bar-chart .irr-scroll':'#rain-chart-container .rain-scroll'); }
+function _irsCells(sc){ return sc?[...sc.querySelectorAll('[data-iso]')]:[]; }
+/* 맨 왼쪽에 보이는 날짜 */
+function _irsLeftIso(sc){ const cs=_irsCells(sc); if(!cs.length) return null; const L=sc.getBoundingClientRect().left;
+  for(const c of cs){ const r=c.getBoundingClientRect(); if(r.right-2>L) return c.dataset.iso; } return cs[cs.length-1].dataset.iso; }
+/* 그 날짜(없으면 그 다음 날짜)가 맨 왼쪽에 오도록 */
+function _irsScrollTo(sc,iso){ const cs=_irsCells(sc); if(!cs.length||!iso) return; const c=cs.find(x=>x.dataset.iso>=iso)||cs[cs.length-1];
+  const d=c.getBoundingClientRect().left-sc.getBoundingClientRect().left; sc.scrollLeft+=d; }
+function _irsMark(iso){
+  document.querySelectorAll('.irs-mark').forEach(e=>e.classList.remove('irs-mark'));
+  if(!iso) return;
+  ['irr','rain'].forEach(k=>{ const sc=_irsScroller(k); const c=_irsCells(sc).find(x=>x.dataset.iso>=iso); if(c) c.classList.add('irs-mark'); });
+}
+let _irsLock=0;
+function _irsFollow(fromKind){
+  if(!_irsOn()||Date.now()<_irsLock) return;
+  const a=_irsScroller(fromKind), b=_irsScroller(fromKind==='irr'?'rain':'irr'); if(!a||!b) return;
+  const iso=_irsLeftIso(a); if(!iso) return;
+  const bc=_irsCells(b);
+  /* 다른 차트의 현재 기간에 그 날짜가 없으면 그 날짜가 들어가는 기간으로 바꿈 */
+  if(bc.length && (iso<bc[0].dataset.iso || iso>bc[bc.length-1].dataset.iso)){ _irsAlignPages(fromKind); return; }
+  _irsLock=Date.now()+120; _irsScrollTo(b,iso); _irsMark(iso);
+}
+document.addEventListener('scroll',e=>{ const t=e.target; if(!t||!t.classList) return;
+  const k=t.classList.contains('irr-scroll')?'irr':t.classList.contains('rain-scroll')?'rain':null; if(!k||!_irsOn()) return;
+  if(Date.now()<_irsLock){ return; }
+  cancelAnimationFrame(window._irsRaf); window._irsRaf=requestAnimationFrame(()=>_irsFollow(k)); },true);
+/* 기준 차트(fromKind)의 보이는 기간 끝 날짜에 맞춰 다른 차트 페이지를 맞추고, 맨 왼쪽 날짜도 맞춤 */
+function _irsAlignPages(fromKind){
+  const a=_irsScroller(fromKind); const ac=_irsCells(a); if(!ac.length) return;
+  const leftIso=_irsLeftIso(a)||ac[0].dataset.iso, endIso=ac[ac.length-1].dataset.iso;
+  _irsLock=Date.now()+400;
+  if(fromKind==='irr'){
+    const sorted=[...rainData30].sort((x,y)=>x.date.localeCompare(y.date)); let idx=-1; sorted.forEach((d,i)=>{ if(d.date<=endIso) idx=i; });
+    if(idx>=0){ _rainManualNav=true; _irsInner=true; renderRainChart(idx+1); _irsInner=false; }
+  } else {
+    const recs=gdRO().filter(r=>r.irrigation).sort((x,y)=>(recIsoDate(y.date)||'').localeCompare(recIsoDate(x.date)||''));
+    const pi=recs.findIndex(r=>(recIsoDate(r.date)||'')<=endIso);
+    if(pi>=0){ _irrManualNav=true; _irsInner=true; renderIrrBarChart(pi); _irsInner=false; }
+  }
+  requestAnimationFrame(()=>{ const b=_irsScroller(fromKind==='irr'?'rain':'irr'); _irsScrollTo(b,leftIso); _irsScrollTo(_irsScroller(fromKind),leftIso); _irsMark(leftIso); });
+}
+var _irsInner=false;
+/* 페이지 이동(‹ ›·점)도 다른 차트와 맞춤 + 다시 그린 뒤 체크박스·세로선 복원 */
+setTimeout(()=>{ if(window._irsWrapped) return; window._irsWrapped=true;
+  const oi=irrNav, orr=rainNav;
+  irrNav=function(){ const r=oi.apply(this,arguments); if(_irsOn()) requestAnimationFrame(()=>_irsAlignPages('irr')); return r; };
+  rainNav=function(){ const r=orr.apply(this,arguments); if(_irsOn()) requestAnimationFrame(()=>_irsAlignPages('rain')); return r; };
+  const ri=renderIrrBarChart, rr=renderRainChart;
+  renderIrrBarChart=function(){ const r=ri.apply(this,arguments); if(_irsOn()&&!_irsInner) requestAnimationFrame(()=>{ const sc=_irsScroller('irr'); const iso=_irsLeftIso(_irsScroller('rain')); if(iso){ _irsScrollTo(sc,iso); _irsMark(iso);} }); return r; };
+  renderRainChart=function(){ const r=rr.apply(this,arguments); if(_irsOn()&&!_irsInner) requestAnimationFrame(()=>{ const iso=_irsLeftIso(_irsScroller('irr')); if(iso){ _irsScrollTo(_irsScroller('rain'),iso); _irsMark(iso);} }); return r; };
+  document.querySelectorAll('.irr-rain-sync-cb').forEach(cb=>cb.checked=_irsOn());
+},0);
 function rainNav(page){
   _rainManualNav=true;
   renderRainChart(page);
@@ -6153,7 +6221,7 @@ function renderRainChart(page){
     const barContent=isRain
       ?`<div class="bar-inner" style="height:${barPct}%;min-height:16px;"></div>`
       :'<div class="bar-zero"></div>';
-    return`<div class="${cls}" onclick="openRainDayEdit('${d.date}')" style="cursor:pointer;" title="${d.date} 기록 수정">
+    return`<div class="${cls}" data-iso="${d.date}" onclick="openRainDayEdit('${d.date}')" style="cursor:pointer;" title="${d.date} 기록 수정">
       <div class="rain-day-num" style="color:${isWk?'#c0392b':isRain?'#185FA5':'#666'};">
         ${dateLabel}<br><span style="font-size:9px;font-weight:700;color:${isWk?'#c0392b':'#888'};">${dayName}</span>
       </div>
@@ -6178,7 +6246,7 @@ function renderRainChart(page){
   wrap.innerHTML=`
     <div style="display:flex;gap:5px;align-items:stretch;">
       ${navBtn(isOldest,'rainNav('+sliceStart+')','◀','과거 날짜로')}
-      <div style="flex:1;overflow-x:auto;">
+      <div class="rain-scroll" style="flex:1;overflow-x:auto;">
         <div class="rain-grid" id="rain-grid">${bars}</div>
       </div>
       ${navBtn(isNewest,'rainNav('+Math.min(sorted.length,sliceEnd+RAIN_PAGE)+')','▶','최신 날짜로')}
@@ -11439,6 +11507,7 @@ function checkBackupReminder(){
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
   {date:'2026-12-02',items:[
+    '🔗 관수 현황 ↔ 강우 현황: 「강우와 날짜 맞춰 보기」를 켜면 한쪽을 좌우로 밀거나 ‹ ›로 넘겨도 다른 차트가 같은 날짜로 따라옴 · 두 차트의 맨 왼쪽 날짜에 주황 세로선 (켠 상태는 이 기기에 기억)',
     '📱 모바일 작업 표: 작업내용 칸을 항목 칸 때문에 줄이지 않고 내용 길이에 맞춤(최대 폭까지) — 표 전체 폭이 조금 늘어나는 대신 줄바꿈이 줄어듦',
     '↔ 작업 표 작업내용 칸: 내용이 길면 비고 칸의 여유(비고에 쓴 내용 폭까지)만큼 작업내용 칸을 넓힘 — 표 전체 폭은 그대로, 직접 줄바꿈한 곳은 그 줄 기준, 그래도 길면 자동 줄바꿈 (PC·모바일)',
     '📅 기본정보 날짜를 한 번만 표시(예: 26년 12월 02일(수)) — 누르면 달력에서 원하는 날짜로 이동',
