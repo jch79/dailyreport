@@ -8402,9 +8402,9 @@ function renderStats(){
         <td style="${ledgerTdStyle}background:#faf5fc;">
           <div style="font-size:11px;color:#8e44ad;font-weight:800;">${remainLeave}일</div>
           <div style="display:flex;align-items:center;justify-content:center;gap:2px;margin-top:2px;">
-            <span style="font-size:8px;color:#a374bf;font-weight:700;">부여</span>
+            <span style="font-size:8px;color:#999;font-weight:600;">부여</span>
             <input type="number" value="${annualGrant}" title="연차 부여일수 (수정 가능, ${ledgerYm} 기준) · '↺' 버튼으로 전월 말 잔여를 이 칸에 불러올 수 있습니다"
-              onchange="updateRegLeaveMeta('${nameEsc}','${ledgerYm}','annualGrant',this.value)" style="${ledgerInpStyle}width:42px;font-size:10px;">
+              onchange="updateRegLeaveMeta('${nameEsc}','${ledgerYm}','annualGrant',this.value)" style="width:32px;font-size:8.5px;padding:0 1px;border:1px solid #e2e2e2;border-radius:3px;text-align:center;color:#999;font-weight:600;background:#fafafa;">
           </div>
         </td>`;
       return`<tr>
@@ -11605,6 +11605,7 @@ function checkBackupReminder(){
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
   {date:'2026-12-05',items:[
+    '🎨 정규직 근무현황 잔여연차 칸: 아래 「부여」 입력칸을 작고 흐린 회색으로 — 위의 큰 숫자(남은 연차)와 헷갈리지 않게',
     '🟠 반차 추가: 작성 탭 정규직 「반차」 체크(출근 + 연차 0.5일) · 통계 날짜 칸 수정에 「반차」 · 계획 칸 클릭 순서 휴무→연차→반차→없음 · 예상표 「반」 인식 · 연차 사용·잔여연차·이월에 0.5일로 반영',
     '📊 정규직 근무현황: 사용·미사용·잔여휴무와 사용연차·잔여연차에 앞으로의 휴무·연차 계획(점선 칸)까지 포함해 계산 (「계획 n 포함」 표시)',
     '📊 정규직 근무현황 「전월 이월 불러오기」: 입사 1년 미만 직원은 연차 1일 자동 추가 (입사일은 이름 순서 편집 창에서 확인·수정, 처음엔 휴무표 입사일로 채움 · 내보내기·팀 공유 포함)',
