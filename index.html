@@ -1761,7 +1761,7 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
     </div>
     <div style="font-size:9px;color:#999;text-align:right;margin:-4px 0 4px;">◀ 좌우로 스크롤 가능 ▶</div>
     <div class="worker-3col">
-      <div class="worker-col" style="width:384px;">
+      <div class="worker-col" style="width:424px;">
         <div class="worker-col-hdr reg">
           <span>정규직</span>
           <span style="display:flex;align-items:center;gap:5px;">
@@ -2814,7 +2814,7 @@ function _twChipsHtml(used,small){
 }
 function twFocus(si,ti,wi,el){ clearTimeout(_twBlurT); _twFocus={si,ti,wi,at:Date.now()}; renderTaskAttendChips(); twShowPop(el); }
 function twBlur(){ clearTimeout(_twBlurT); _twBlurT=setTimeout(()=>{ const a=document.activeElement; if(!(a&&a.classList&&a.classList.contains('tw-inp'))) twHidePop(); },180); }
-/* 방법 2: 작업자 칸에 커서가 생기면 바로 아래(공간 없으면 위)에 출근자 팝업 */
+/* 방법 2: 작업자 칸에 커서가 생기면 출근자 팝업 — 넓은 PC는 오른쪽, 좁은 PC·모바일은 위(공간 없으면 아래) */
 function twShowPop(el){
   if(!el) return;
   let pop=document.getElementById('tw-pop');
@@ -2842,7 +2842,8 @@ function twShowPop(el){
   } else {
     pop.style.maxWidth='min(92vw,420px)';
     const ph3=pop.offsetHeight, pw3=pop.offsetWidth;
-    let top=r.bottom+4; if(top+ph3>vh-4 && r.top-ph3-4>0) top=r.top-ph3-4;
+    /* 폭이 좁은 PC·모바일: 입력칸 위쪽에 (아래 줄·키보드에 가리지 않게) — 위에 공간이 없을 때만 아래 */
+    let top=r.top-ph3-6; if(top<4) top=r.bottom+4;
     pop.style.top=Math.max(4,top)+'px'; pop.style.left=Math.max(4,Math.min(r.left,vw-pw3-4))+'px';
   }
   pop._el=el;
@@ -3208,7 +3209,7 @@ function renderWorkers(){
       </div>
       <span style="font-size:11px;color:#999;min-width:18px;text-align:center;">${ri+1}</span>
       <span style="font-size:12px;font-weight:600;min-width:40px;white-space:nowrap;${w.off?'text-decoration:line-through;color:#aaa;':''}">${w.name}</span>
-      <input type="text" value="${w.task||''}" placeholder="담당" onchange="curWorkers[${i}].task=this.value" style="flex:0 0 auto;width:64px;${w.off?'color:#aaa;':''}">
+      <input type="text" value="${w.task||''}" placeholder="담당" onchange="curWorkers[${i}].task=this.value" style="flex:0 0 auto;width:58px;${w.off?'color:#aaa;':''}">
       <span id="reg-ot-month-${i}" style="font-size:10px;color:#185FA5;font-weight:700;background:#e8f1fb;border:1px solid #b5d4f4;border-radius:4px;padding:1px 5px;white-space:nowrap;flex-shrink:0;"></span>
       <div style="display:flex;align-items:center;gap:1px;flex-shrink:0;">
         <input type="number" value="${w.ot||''}" placeholder="OT" min="0" max="24" step="0.5"
@@ -8158,7 +8159,7 @@ function loadPrevMonthCarryAll(){
 
 /* ── 통계 ── */
 /* 근무현황 출근/휴무/연차 표시 필터 (통계 탭) — 기본값: 전부 표시 */
-let _regStatFilter={attend:true,off:true,leave:true};
+let _regStatFilter={attend:true,off:true,leave:true,half:true};
 let _dailyStatFilter={attend:true,off:true};
 function toggleRegStat(key){ _regStatFilter[key]=!_regStatFilter[key]; renderStats(); }
 function toggleDailyStat(key){ _dailyStatFilter[key]=!_dailyStatFilter[key]; renderStats(); }
@@ -8352,6 +8353,7 @@ function renderStats(){
         } else if(w.half){
           attendCnt++; leaveCnt+=0.5;
           otSum+=parseFloat(w.ot||0);
+          if(!_regStatFilter.half) return`<td title="${d} 반차 (클릭하여 수정)" onclick="openRegDayEdit('${nameEscClick}','${d}')" style="cursor:pointer;min-width:26px;max-width:32px;padding:1px;text-align:center;border:1px solid #e0e0e0;background:${isWk?C_WEEKEND:'#fafafa'};"></td>`;
           return`<td title="${d} 반차 (출근 + 연차 0.5일) (클릭하여 수정)" onclick="openRegDayEdit('${nameEscClick}','${d}')" style="cursor:pointer;min-width:26px;max-width:32px;padding:1px;text-align:center;border:1px solid #e0e0e0;background:${isWk?C_WEEKEND:'#fff'};">
             <div style="width:16px;height:16px;border-radius:3px;background:#d35400;margin:auto;display:flex;align-items:center;justify-content:center;">
               <span style="font-size:9px;color:#fff;font-weight:700;">반</span>
@@ -8427,6 +8429,7 @@ function renderStats(){
         ${regFilterBtn('attend','출근',C_ATTEND)}
         ${regFilterBtn('off','휴무',C_OFF)}
         ${regFilterBtn('leave','연차',C_LEAVE)}
+        ${regFilterBtn('half','반차','#d35400')}
         <span style="margin-left:4px;"><span style="display:inline-block;width:12px;height:12px;background:${C_NODATA};border-radius:2px;vertical-align:middle;"></span> 미기록</span>
         <span style="margin-left:6px;"><span style="display:inline-block;width:10px;height:10px;border:1.5px dashed ${C_OFF};border-radius:2px;vertical-align:middle;"></span><span style="display:inline-block;width:10px;height:10px;border:1.5px dashed ${C_LEAVE};border-radius:2px;vertical-align:middle;margin-left:2px;"></span> 계획 <span style="color:#aaa;">(오늘 이후 빈 칸을 눌러 휴무·연차 계획 표시, 집계 제외)</span></span>
         <span style="color:#aaa;">· 버튼을 클릭하면 해당 항목만 켜고 끌 수 있습니다 · 보라색 숫자칸(이월/발생휴일/연차부여)은 클릭해서 직접 입력·수정할 수 있습니다 · 발생휴일 옆 '일괄' 버튼으로 전체 직원을 한 번에 같은 값으로 설정할 수 있습니다 · 상단 '↺ 전월 잔여 불러오기'로 전월 말 잔여를 자동으로 채울 수 있습니다(이후에도 수동 수정 가능)</span>
@@ -11605,6 +11608,7 @@ function checkBackupReminder(){
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
   {date:'2026-12-05',items:[
+    '🧩 통계 정규직 근무현황 보기 버튼에 「반차」 추가 · 작성 탭 정규직 칸 폭 넓힘(반차 체크 추가로 생긴 가로 스크롤 제거) · 모잉/워크 출근자 팝업: 좁은 PC·모바일에서는 입력칸 위에 표시(넓은 PC는 지금처럼 오른쪽)',
     '🎨 정규직 근무현황 잔여연차 칸: 아래 「부여」 입력칸을 작고 흐린 회색으로 — 위의 큰 숫자(남은 연차)와 헷갈리지 않게',
     '🟠 반차 추가: 작성 탭 정규직 「반차」 체크(출근 + 연차 0.5일) · 통계 날짜 칸 수정에 「반차」 · 계획 칸 클릭 순서 휴무→연차→반차→없음 · 예상표 「반」 인식 · 연차 사용·잔여연차·이월에 0.5일로 반영',
     '📊 정규직 근무현황: 사용·미사용·잔여휴무와 사용연차·잔여연차에 앞으로의 휴무·연차 계획(점선 칸)까지 포함해 계산 (「계획 n 포함」 표시)',
