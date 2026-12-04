@@ -1366,6 +1366,8 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
         <div id="ops-mini" style="padding:8px 7px;display:flex;flex-direction:column;gap:6px;">
           <div class="field" style="margin:0;"><label>티오프</label><input type="text" id="inp-teeoff" placeholder="06:30"></div>
           <div class="field" style="margin:0;"><label>총 팀 수</label><input type="number" id="inp-teams" placeholder="76"></div>
+          <div class="field" style="margin:0;"><label>일출 / 일몰</label><div id="ops-sun" title="골프장 위치(날씨 지역 설정) 기준 계산값 · 저장되지 않음" style="font-size:12px;font-weight:700;color:#333;padding:6px 8px;background:#fffaf0;border:1px solid #f1dfb8;border-radius:6px;white-space:nowrap;">–</div></div>
+          <div class="field" style="margin:0;"><label>시민박명 (밝아짐 / 어두워짐)</label><div id="ops-twi" title="해가 지평선 아래 6° — 조명 없이 야외 작업이 가능한 밝기의 시작·끝" style="font-size:12px;font-weight:600;color:#555;padding:6px 8px;background:#f6f6fb;border:1px solid #dcdcea;border-radius:6px;white-space:nowrap;">–</div></div>
           <div class="field" style="margin:0;"><label>비고</label><input type="text" id="inp-remark"></div>
 
         </div>
@@ -7443,6 +7445,41 @@ function wtDateSync(){
     if(dt.textContent!==s2) dt.textContent=s2; dt.style.color=col; }
 }
 setInterval(wtDateSync,400);
+/* ── 일출·일몰·시민박명: NOAA 태양 계산 공식으로 앱 안에서 계산(외부 호출 없음, 오차 ±1분) ──
+   기준 = 상단에서 보고 있는 날짜 + 날씨 지역 설정의 위도·경도. 화면 표시 전용(기록에 저장 안 함) */
+function _sunTimes(iso, lat, lon, zenith){
+  /* NOAA Solar Calculator(스프레드시트판) 공식 — 균시차·적위를 정오 기준으로 계산 */
+  const [Y,M,D]=iso.split('-').map(Number), rad=Math.PI/180, deg=180/Math.PI;
+  const jd=Date.UTC(Y,M-1,D,12-9)/86400000+2440587.5; /* 한국 정오 무렵의 율리우스일 */
+  const T=(jd-2451545)/36525;
+  const L0=((280.46646+T*(36000.76983+T*0.0003032))%360+360)%360;
+  const Mm=357.52911+T*(35999.05029-0.0001537*T);
+  const e=0.016708634-T*(0.000042037+0.0000001267*T);
+  const C=Math.sin(Mm*rad)*(1.914602-T*(0.004817+0.000014*T))+Math.sin(2*Mm*rad)*(0.019993-0.000101*T)+Math.sin(3*Mm*rad)*0.000289;
+  const trueLong=L0+C, omega=125.04-1934.136*T, appLong=trueLong-0.00569-0.00478*Math.sin(omega*rad);
+  const eps0=23+(26+(21.448-T*(46.815+T*(0.00059-T*0.001813)))/60)/60, eps=eps0+0.00256*Math.cos(omega*rad);
+  const dec=Math.asin(Math.sin(eps*rad)*Math.sin(appLong*rad));
+  const y=Math.tan(eps/2*rad)**2;
+  const eqTime=4*deg*(y*Math.sin(2*L0*rad)-2*e*Math.sin(Mm*rad)+4*e*y*Math.sin(Mm*rad)*Math.cos(2*L0*rad)-0.5*y*y*Math.sin(4*L0*rad)-1.25*e*e*Math.sin(2*Mm*rad));
+  const cosH=Math.cos(zenith*rad)/(Math.cos(lat*rad)*Math.cos(dec))-Math.tan(lat*rad)*Math.tan(dec);
+  if(cosH>1||cosH<-1) return {rise:null,set:null};
+  const H=Math.acos(cosH)*deg;
+  const noon=720-4*lon-eqTime+540; /* 한국 표준시(UTC+9) 분 */
+  const f=m=>{ m=Math.round(((m%1440)+1440)%1440); return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+  return {rise:f(noon-4*H), set:f(noon+4*H)};
+}
+var _opsSunKey='';
+function opsSunSync(){
+  const a=document.getElementById('ops-sun'), b=document.getElementById('ops-twi'); if(!a||!b) return;
+  let iso=null; try{ iso=_recCurIso()||getPickerISO(); }catch(e){}
+  if(!iso){ const t=new Date(); iso=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`; }
+  const loc=(typeof getWeatherLoc==='function'?getWeatherLoc():null)||{lat:37.4258,lon:127.3644};
+  const key=iso+'|'+loc.lat+'|'+loc.lon; if(key===_opsSunKey) return; _opsSunKey=key;
+  const s=_sunTimes(iso,+loc.lat,+loc.lon,90.833), c=_sunTimes(iso,+loc.lat,+loc.lon,96);
+  a.innerHTML=`🌅 ${s.rise||'–'} <span style="color:#bbb;font-weight:400;">/</span> 🌇 ${s.set||'–'}`;
+  b.textContent=`${c.rise||'–'} / ${c.set||'–'}`;
+}
+setInterval(opsSunSync,500);
 function wtDateClick(anchor){
   const pk=document.getElementById('inp-date-picker'); if(!pk) return;
   pk.dataset.prev=pk.value;
@@ -11518,6 +11555,9 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
+  {date:'2026-12-05',items:[
+    '🌅 작성 탭 운영 칸: 비고 위에 「일출 / 일몰」·「시민박명」 표시 — 보고 있는 날짜 + 날씨 지역 위치로 앱 안에서 계산(외부 호출 없음, 저장 안 함)',
+  ]},
   {date:'2026-12-02',items:[
     '📐 30일 관수 현황: 기록이 빠진 날도 빈 칸으로 표시 → 강우 현황과 날짜 칸이 하루도 어긋나지 않음 (빈 칸을 누르면 그 날짜 관수 입력)',
     '📐 관수 현황 ↔ 강우 현황 날짜 칸 위아래 정렬: 강우 차트에 관수 세로축과 같은 폭의 여백 · 좌우 버튼 폭 · 칸 최소/최대 폭(32~72px)을 똑같이 맞춤',
