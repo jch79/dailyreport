@@ -10264,8 +10264,25 @@ function toggleRegPlan(name,d){
    엑셀에서 「성명 + 1일~말일」 칸을 복사해 붙여넣으면, 그 달의 계획으로 한꺼번에 등록(해당 직원의 그 달 기존 계획은 교체).
    칸 값: 「휴」=휴무, 「연」=연차, 빈칸=없음. 성명은 앱의 정규직 이름(예: 「조창호 과장」)과 앞부분이 같으면 자동으로 맞춤 */
 const REG_PLAN_PRESET_2026_11="이상기\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t휴\t\n김택진\t\t\t\t\t\t\t휴\t휴\t휴\t휴\t\t\t\t\t\t\t\t휴\t\t\t\t휴\t\t\t\t\t\t\t휴\t\n조창호\t휴\t\t\t\t\t\t휴\t휴\t연\t연\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t\t\n김완\t\t휴\t\t\t\t\t\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\n박진영\t휴\t\t\t\t\t\t휴\t휴\t휴\t연\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\n박형근\t\t\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t휴\t\t\t\t\t휴\t휴\t\t휴\t휴\t\t\t\t\t\t\n정진명\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\n허문희\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t\t\t\t\t휴\t휴\t휴\t휴\t\n정진호\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\n안지환\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t\t\n박진서\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\n손준규\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t";
-const REG_PLAN_PRESET_2026_12="이상기\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t휴\t\t휴\t\t\t휴\t\n김택진\t휴\t휴\t휴\t\t\t\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t휴\t휴\t\t\t\t\t\n조창호\t\t\t\t\t휴\t\t\t\t휴\t\t\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t휴\n김완\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t휴\t연\t연\n박진영\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\n박형근\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t\n정진명\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\n허문희\t반\t\t\t\t\t\t휴\t휴\t휴\t\t\t\t휴\t\t\t\t\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t\t\n정진호\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\n안지환\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\n박진서\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t\t\t휴\t휴\t휴\t\t\t\t\t연\n손준규\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t";
+const REG_PLAN_PRESET_2026_12="이상기\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t휴\t\t휴\t\t\t휴\t\n김택진\t휴\t휴\t휴\t\t\t\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t휴\t휴\t\t\t\t\t\n조창호\t\t\t\t\t휴\t\t\t\t휴\t\t\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t휴\n김완\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t휴\t연\t연\n박진영\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\n박형근\t\t\t\t휴\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t연\t\t\t\t\n정진명\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\n허문희\t반\t\t\t\t\t\t휴\t휴\t휴\t\t\t\t휴\t\t\t\t\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t\t\n정진호\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\n안지환\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\n박진서\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t\t\t휴\t휴\t휴\t\t\t\t\t연\n손준규\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t";
 const REG_PLAN_PRESETS={'2026-11':REG_PLAN_PRESET_2026_11,'2026-12':REG_PLAN_PRESET_2026_12};   /* 받은 예상표 */
+/* 12월 확정 휴무표 반영(1회): 박형근 대리 — 예상표(12·18일 휴) → 확정표(4·5·6·13·19·20·26일 휴, 27일 연).
+   예전 예상표 그대로인 경우에만 바꿈(직접 고친 경우는 건드리지 않음). 클라우드 설정이 나중에 내려와도 다시 확인 */
+function _regFixPlan202612(){
+  try{
+    if(localStorage.getItem('golf_regfix_202612_phg')==='1') return;
+    const P=getRegPlans(), nm='박형근', pre=nm+'|2026-12-';
+    const cur=Object.keys(P).filter(k=>k.startsWith(pre)).map(k=>k.slice(pre.length)+P[k]).sort().join(',');
+    const OLD='05휴,06휴,12휴,18휴,19휴,20휴,26휴';
+    if(cur!==OLD) return;
+    Object.keys(P).forEach(k=>{ if(k.startsWith(pre)) delete P[k]; });
+    ['04','05','06','13','19','20','26'].forEach(d=>P[pre+d]='휴'); P[pre+'27']='연';
+    localStorage.setItem(REG_PLAN_KEY, JSON.stringify(P)); localStorage.setItem('golf_regfix_202612_phg','1');
+    if(typeof fbSaveSharedSettings==='function' && typeof _fbUser!=='undefined' && _fbUser) setTimeout(fbSaveSharedSettings,500);
+    if(document.getElementById('panel-stats')?.classList.contains('active') && typeof renderStats==='function') renderStats();
+  }catch(e){}
+}
+[1500,6000,15000,40000].forEach(t=>setTimeout(_regFixPlan202612,t));
 function _regKnownNames(){
   const set=new Set(); gd().forEach(r=>(r.workers||[]).forEach(w=>{ if(w.type==='정규직'&&w.name) set.add(w.name); }));
   Object.keys(getRegPlans()).forEach(k=>set.add(k.split('|')[0])); return [...set];
@@ -11556,6 +11573,7 @@ function checkBackupReminder(){
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
   {date:'2026-12-05',items:[
+    '📅 12월 휴무계획: 박형근 대리를 확정 휴무표대로 수정 (12·18일 휴 → 4·13일 휴 추가, 27일 연차) — 예상표 그대로였던 경우 자동 반영',
     '🌅 작성 탭 운영 칸: 비고 위에 「일출 / 일몰」·「시민박명」 표시 — 보고 있는 날짜 + 날씨 지역 위치로 앱 안에서 계산(외부 호출 없음, 저장 안 함)',
   ]},
   {date:'2026-12-02',items:[
