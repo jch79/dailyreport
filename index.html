@@ -11708,6 +11708,7 @@ function checkBackupReminder(){
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
   {date:'2026-12-05',items:[
+    '🛡️ 병해 발생 위험: 추이 차트에서 🛡️ 표시 병해를 누르면 예방 살포 내역 팝업(살포일·약제·처리지역·사용량·효과·경과/주기, 날짜 누르면 그날 일지) · 처음 화면은 그린(벤트) 기준',
     '🦠 작성 탭에 「병해 발생 위험」 섹션 추가(볼스피드&기온추이 아래, ▲▼ 이동): 자료실 발생시기 × 최근 날씨(작업일보 실측 + Open-Meteo 시간별 기온·습도·강수) × 앞으로 3일 예보(기상청 최고·최저 보정) → 병해 18종 위험도 · 주의 TOP3 카드(이유·보유 약제·예방 살포 반영) · 14일+3일 히트맵 · 기상 띠 · 그린(벤트)/티(KB)/페어웨이(한국잔디) 필터',
     '🧹 자료실 상단의 자료 이름·출처 줄 삭제',
     '📚 자료실 통합 개편: 출처별 탭 → 「병해별 방제 · 약제 사전 · 발생 시기 · 작용기작 · 사용 가이드」 5개로. 병해별 표에 종신(효과 점수)·누보 라벨 사용법·국내 등록 목록을 상표명 기준으로 합침(효과 점수 없는 등록 약제는 「등록 약제 더 보기」로 접음) · 약제 사전: 살균·살충·제초를 한 목록 + 필터, 카드에 효과 점수·국내 등록 병해·라벨 사용법·주의·작업일보 사용 기록·같은 성분 다른 상표 · FRAC 표에 저항성 위험 합침 · 사용 가이드에 병해·잡초 관리 요령 · 검색 탭도 통합 기준으로 표시',
@@ -20187,7 +20188,7 @@ function jarOpenDrugKey(k){ _jarTab='dict'; _jarDict.sel=k; _jarDict.kind='전�
    코스 초종: 그린 = 벤트그래스(B) · 티 = 켄터키블루그래스(K) · 페어웨이 = 한국잔디(Z)
    기상 캐시는 이 기기에만 저장(golf_dis_wx_v1, 내보내기·동기화 대상 아님) */
 const DZ_WX_KEY='golf_dis_wx_v1';
-let _dzZone='all', _dzKey='', _dzFetching=false;
+let _dzZone='B', _dzKey='', _dzFetching=false, _dzIsoCur='';   /* 처음엔 그린(벤트) */
 const DZ_ZONES={B:'그린(벤트)',K:'티(KB)',Z:'페어웨이(한국잔디)'};
 const _dzR=(x,a,b)=>x==null||isNaN(x)?0:Math.max(0,Math.min(1,(x-a)/(b-a)));            /* 경사 */
 const _dzBand=(x,a,b,c,d)=>x==null||isNaN(x)?0:(x<=a||x>=d)?0:(x<b?(x-a)/(b-a):x<=c?1:(d-x)/(d-c));   /* 사다리꼴 */
@@ -20271,14 +20272,18 @@ function _dzCal(dz,iso){
 }
 function _dzDisIdx(dz){ if(!dz.jar) return -1; return JAR_DATA.d.findIndex(d=>d.t.replace(/\s/g,'').startsWith(dz.jar.replace(/\s/g,''))); }
 /* 최근 예방 살포: 이 병에 효과 3점 이상인 약제를 주기 안에 사용했는지 */
+/* 처리지역 이름 → 초종 구역 (그린=B, 티=K, 페어웨이·러프·법면=Z, 모르면 전체) */
+function _dzAreaZone(a){ a=String(a||''); if(/그린|green/i.test(a)) return 'B'; if(/티|tee/i.test(a)) return 'K'; if(/F\/?W|페어웨이|러프|법면|R\/?H/i.test(a)) return 'Z'; return ''; }
 function _dzProtect(dz,iso){
   const di=_dzDisIdx(dz); if(di<0||typeof _jarEnt!=='function') return null;
-  let best=null;
+  let best=null; const all=[];
   gdRO().forEach(r=>{ const ri=recIsoDate(r.date); if(!ri||ri>iso||ri<_dzAdd(iso,-35)) return;
-    (r.matUseRows||[]).forEach(b=>(b.items||[]).forEach(it=>{ const e=it.brandName&&_jarEnt(it.brandName); if(!e) return; const j=e.js.find(x=>x.di===di&&_jarEffNum(x.r[11])>=3); if(!j) return;
+    (r.matUseRows||[]).forEach(b=>{ const az=_dzAreaZone(b.areaName); if(_dzZone!=='all'&&az&&az!==_dzZone) return; (b.items||[]).forEach(it=>{ const e=it.brandName&&_jarEnt(it.brandName); if(!e) return; const j=e.js.find(x=>x.di===di&&_jarEffNum(x.r[11])>=3); if(!j) return;
       const cyc=String(j.r[12]||'').match(/(\d+)(?:\s*~\s*(\d+))?/); const cmin=cyc?+cyc[1]:14, cmax=cyc?+(cyc[2]||cyc[1]):14;
       const days=Math.round((new Date(iso)-new Date(ri))/864e5);
-      if(days<=cmax && (!best||ri>best.iso)) best={iso:ri,days,cmin,cmax,name:it.brandName,eff:j.r[11],area:b.areaName||''}; })); });
+      const rec={iso:ri,days,cmin,cmax,name:it.brandName,eff:j.r[11],area:b.areaName||'',amount:it.amount||'',ai:j.r[1],frac:j.r[4],active:days<=cmax,date:r.date};
+      all.push(rec); if(days<=cmax && (!best||ri>best.iso)) best=rec; }); }); });
+  if(best) best.all=all.sort((a,b)=>b.iso.localeCompare(a.iso));
   return best;
 }
 function _dzLevel(v){ return v>=75?['위험','#c0392b','#fdecea']:v>=50?['경계','#e67e22','#fff1e0']:v>=25?['주의','#d4a017','#fff9e0']:['낮음','#2e8b57','#eef8f0']; }
@@ -20289,7 +20294,7 @@ function dzRender(force){
   let iso=null; try{ iso=getPickerISO(); }catch(e){} if(!iso) iso=_dzIso(new Date());
   const today=_dzIso(new Date());
   const wx=_dzWx(); const key=[iso,_gdRoVer,wx&&wx.at,_dzZone,Object.keys((typeof _weeklyForecastByISO!=='undefined'&&_weeklyForecastByISO)||{}).length].join('|');
-  if(!force && key===_dzKey) return; _dzKey=key;
+  if(!force && key===_dzKey) return; _dzKey=key; _dzIsoCur=iso;
   const fc=iso===today?3:0;   /* 오늘 일지일 때만 앞으로 3일 예보 */
   const cols=[]; for(let i=-13;i<=fc;i++) cols.push(_dzAdd(iso,i));
   const M=_dzDayMap(Array.from({length:13+7+fc},(_,i)=>_dzAdd(iso,i-19)).concat(cols));
@@ -20318,7 +20323,7 @@ function dzRender(force){
     </div>`; };
   /* 히트맵 */
   const head=`<tr><th style="position:sticky;left:0;background:#fff;z-index:1;text-align:left;padding:2px 6px;font-size:10.5px;">병해</th>${cols.map((c,i)=>`<th style="font-size:9.5px;font-weight:${c===iso?900:500};color:${i>13?'#a35b00':c===iso?'#1f4e79':'#888'};padding:1px 0;min-width:24px;${i===14?'border-left:2px dashed #e0a800;':''}">${dl(c)}</th>`).join('')}</tr>`;
-  const rows=list.map(x=>`<tr><td style="position:sticky;left:0;background:#fff;z-index:1;font-size:11px;white-space:nowrap;padding:2px 6px;font-weight:700;">${E(x.d.t)}${x.prot?' 🛡️':''}</td>${x.risk.map((v,i)=>`<td title="${dl(cols[i])} ${E(x.d.t)} 위험도 ${v}" style="background:${_dzCellCol(v)};color:${v>=50?'#fff':'#555'};font-size:9.5px;text-align:center;height:20px;border:1px solid #fff;${i===14?'border-left:2px dashed #e0a800;':''}${cols[i]===iso?'outline:2px solid #1f4e79;outline-offset:-2px;':''}">${v>=25?v:''}</td>`).join('')}</tr>`).join('');
+  const rows=list.map(x=>`<tr><td ${x.prot?`onclick="dzShowProt('${x.d.k}')" title="눌러서 예방 살포 내용 보기"`:''} style="position:sticky;left:0;background:#fff;z-index:1;font-size:11px;white-space:nowrap;padding:2px 6px;font-weight:700;${x.prot?'cursor:pointer;color:#1f4e79;text-decoration:underline dotted;':''}">${E(x.d.t)}${x.prot?' 🛡️':''}</td>${x.risk.map((v,i)=>`<td title="${dl(cols[i])} ${E(x.d.t)} 위험도 ${v}" style="background:${_dzCellCol(v)};color:${v>=50?'#fff':'#555'};font-size:9.5px;text-align:center;height:20px;border:1px solid #fff;${i===14?'border-left:2px dashed #e0a800;':''}${cols[i]===iso?'outline:2px solid #1f4e79;outline-offset:-2px;':''}">${v>=25?v:''}</td>`).join('')}</tr>`).join('');
   /* 기상 띠 (SVG) */
   const W=cols.length*24, Hh=90, ws=cols.map(c=>M[c]||{});
   const tv=ws.flatMap(w=>[w.tmax,w.tmin]).filter(v=>v!=null); const tMin=Math.min(0,...tv,20)-2, tMax=Math.max(30,...tv)+2;
@@ -20348,6 +20353,31 @@ function dzRender(force){
     <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:10px;color:#666;margin-top:5px;">${[['낮음','#bfe3c6'],['주의 25+','#f1c40f'],['경계 50+','#e67e22'],['위험 75+','#c0392b']].map(([l,c])=>`<span><span style="display:inline-block;width:10px;height:10px;background:${c};border-radius:2px;vertical-align:-1px;"></span> ${l}</span>`).join('')}<span>· 🛡️ 최근 예방 살포 반영 · ${E(src.join(' · '))}</span></div>
     <div style="font-size:9.5px;color:#999;margin-top:3px;">위험도 = 발생 시기(자료실 달력) × 기상 적합도(카탈로그 발병조건·Smith-Kerns 달라스팟 모델 기반 참고 규칙). 실제 발생과 비교하며 참고하세요.</div>`;
 }
+/* 🛡️ 표시 병해를 누르면: 최근 35일 안에 이 병에 효과 3점↑ 약제를 뿌린 내역 팝업 */
+function dzShowProt(k){
+  const dz=DZ_DIS.find(d=>d.k===k); if(!dz) return; const iso=_dzIsoCur||_dzIso(new Date()); const p=_dzProtect(dz,iso); if(!p) return;
+  const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const dl=s=>{ const d=new Date(s+'T00:00:00'); return `${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`; };
+  document.getElementById('dz-prot-pop')?.remove();
+  const w=document.createElement('div'); w.id='dz-prot-pop';
+  w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10060;display:flex;align-items:center;justify-content:center;padding:12px;';
+  w.onclick=e=>{ if(e.target===w) w.remove(); };
+  const di=_dzDisIdx(dz);
+  w.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:14px 16px;">
+    <div style="display:flex;align-items:center;gap:6px;"><b style="font-size:15px;">🛡️ ${E(dz.t)} — 예방 살포 내역</b><button onclick="document.getElementById('dz-prot-pop').remove()" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
+    <div style="font-size:11.5px;color:#555;margin:4px 0 8px;">${dl(iso)} 기준 최근 35일 · ${_dzZone==='all'?'전체 구역':DZ_ZONES[_dzZone]+' 처리지역'} · 이 병에 효과 3점 이상 약제만 (효과 점수·주기 = 자료실 종신 자료)</div>
+    <div style="padding:8px 10px;border-radius:9px;background:${p.days>=p.cmin?'#fff1e0':'#eef5ff'};border:1px solid ${p.days>=p.cmin?'#f3c58a':'#a9c6ea'};font-size:12px;margin-bottom:8px;">
+      지금 유효: <b>${E(p.name)}</b> (효과 ${E(p.eff)}) · ${dl(p.iso)} 살포 · <b>D+${p.days}</b> / 주기 ${p.cmin}~${p.cmax}일 ${p.days>=p.cmin?'→ <b style="color:#c0392b;">재살포 시기</b>':`→ 약 ${p.cmin-p.days}일 더 유효`}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+      <tr style="background:#f3f6f9;"><th style="text-align:left;padding:5px;">살포일</th><th style="text-align:left;padding:5px;">약제</th><th style="text-align:left;padding:5px;">처리지역 · 사용량</th><th style="padding:5px;">효과</th><th style="padding:5px;">경과 / 주기</th></tr>
+      ${p.all.map(a=>`<tr style="border-bottom:1px solid #eee;${a.active?'':'color:#999;'}"><td style="padding:5px;white-space:nowrap;"><a href="javascript:void(0)" onclick="document.getElementById('dz-prot-pop').remove();dzGoDate('${a.iso}')" style="color:#185FA5;">${dl(a.iso)}</a></td><td style="padding:5px;"><b>${E(a.name)}</b><div style="font-size:10.5px;color:#888;">${E(a.ai)} · FRAC ${E(a.frac)}</div></td><td style="padding:5px;">${E(a.area)}${a.amount?` · ${E(a.amount)}/㎡`:''}</td><td style="padding:5px;text-align:center;font-weight:800;">${E(a.eff)}</td><td style="padding:5px;text-align:center;white-space:nowrap;">D+${a.days} / ${a.cmin}~${a.cmax}일${a.active?'':'<br><span style="font-size:10px;">만료</span>'}</td></tr>`).join('')}
+    </table>
+    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">${di>=0?`<button class="btn btn-sm" onclick="document.getElementById('dz-prot-pop').remove();dzOpenJar(${di})">📚 ${E(dz.t)} 방제 약제 보기</button>`:''}<button class="btn btn-sm" onclick="document.getElementById('dz-prot-pop').remove()">닫기</button></div>
+  </div>`;
+  document.body.appendChild(w);
+}
+/* 살포일 누르면 그날 일지로 이동 */
+function dzGoDate(iso){ try{ if(typeof onDatePick==='function') onDatePick(iso); }catch(e){} }
 function dzOpenJar(di){ const t=[...document.querySelectorAll('.nav-tab')].find(x=>/자료실/.test(x.textContent)); if(t) showPanel('jar',t); if(typeof jarPickDis==='function') jarPickDis(di); }
 /* 작성 탭이 보일 때만: 날짜·기록·기상이 바뀌면 다시 그림, 시간별 기상은 3시간마다 */
 setInterval(()=>{ const p=document.getElementById('panel-write'); if(!p||!p.classList.contains('active')||!document.getElementById('dz-root')) return; dzRender(false); dzFetchWx(false); },1500);
