@@ -11709,7 +11709,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-05',items:['병해 발생 위험 추이: 발생 시기(달력)·온도 조건상 발병 가능성이 없는 병해는 기본 숨김 — 「발생 가능 병해만 / 모두 보기」 선택','병해 발생 위험: 피시움 루트디스펑션(그린)·피시움 루트랏(그린·티) 추가 — 감염/발현·고온강우/서늘과습 2개 규칙',
+  {date:'2026-12-05',items:['병해 발생 위험: 카드를 상위 3개 → 전체(위험도 순) 좌우 스크롤 · 카드 병해 이름 누르면 병해 정보 팝업 · 「방제 약제 보기」는 자료실 이동 대신 팝업(약제 줄 누르면 약제 정보, ‹ 뒤로)','🛡️ 예방 살포 팝업: 약제를 누르면 약제 정보(자료실 카드) + 그날 같이 살포한 비료·농약(같은 처리지역·다른 처리지역) 팝업','병해 발생 위험 추이: 발생 시기(달력)·온도 조건상 발병 가능성이 없는 병해는 기본 숨김 — 「발생 가능 병해만 / 모두 보기」 선택','병해 발생 위험: 피시움 루트디스펑션(그린)·피시움 루트랏(그린·티) 추가 — 감염/발현·고온강우/서늘과습 2개 규칙',
     '병해 발생 위험: 지온(5일)·강수+적설(7일) 값이 계산되지 않던 문제 수정 — 썸머패치·홍색설부병 위험도 정상화',
     '⚙️ 병해 발생 위험 「설정」: 병해별 위험도 판단 근거 팝업(발생 시기·기상 조건·예방 살포, 오늘 값으로 미리보기) + 기준값·조건 변수·구역·사용 여부 수정, 공통 기준(시기 가중치·예방 감소·효과 점수 기준) 수정 · 팀 공유 설정·내보내기 포함',
     '🛡️ 병해 발생 위험: 추이 차트에서 🛡️ 표시 병해를 누르면 예방 살포 내역 팝업(살포일·약제·처리지역·사용량·효과·경과/주기, 날짜 누르면 그날 일지) · 처음 화면은 그린(벤트) 기준',
@@ -19885,29 +19885,29 @@ async function skExportXlsx(){
 <!-- ══ 🧮 희석계산 탭: 처리면적·탱크용량 + 자재별 ㎡당 사용량 (자재 사용 섹션과 같은 계산식) ══ -->
 <div class="panel" id="panel-jar" style="padding:12px;">
   <style>
-    #panel-jar .jr-card{background:#fff;border:1px solid #dde6ee;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+    #panel-jar .jr-card,#dz-drug-pop .jr-card,#dz-jar-pop .jr-card{background:#fff;border:1px solid #dde6ee;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
     #panel-jar .jr-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px;}
     #panel-jar .jr-tab{border:1.5px solid #c9d8e6;background:#fff;color:#2c4a63;border-radius:100px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
     #panel-jar .jr-tab.on{background:#1f4e79;border-color:#1f4e79;color:#fff;}
     #panel-jar .jr-chip{border:1.3px solid #cfdccb;background:#f6faf3;color:#2d5016;border-radius:100px;padding:4px 10px;font-size:11.5px;font-weight:700;cursor:pointer;white-space:nowrap;}
     #panel-jar .jr-chip.on{background:#3B6D11;border-color:#3B6D11;color:#fff;}
     #panel-jar .jr-chip .n{font-weight:500;opacity:.7;margin-left:3px;font-size:10.5px;}
-    #panel-jar .jr-sec{font-size:12px;font-weight:800;color:#1f4e79;margin:10px 0 5px;}
-    #panel-jar .jr-box{border-radius:9px;padding:8px 10px;font-size:12px;line-height:1.55;}
-    #panel-jar .jr-box ul{margin:4px 0 0;padding-left:16px;}
-    #panel-jar .jr-box li{margin:2px 0;}
-    #panel-jar .jr-tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e3e8ee;border-radius:9px;}
-    #panel-jar table.jr-t{border-collapse:collapse;width:100%;font-size:11.5px;}
-    #panel-jar table.jr-t th{background:#eef3f8;color:#2c4a63;font-weight:800;padding:6px 6px;border-bottom:1.5px solid #c9d8e6;white-space:nowrap;position:sticky;top:0;text-align:left;}
-    #panel-jar table.jr-t td{padding:6px 6px;border-bottom:1px solid #eef1f4;vertical-align:top;}
-    #panel-jar table.jr-t tr.jr-row{cursor:pointer;}
-    #panel-jar table.jr-t tr.jr-row:hover td{background:#f8fbff;}
-    #panel-jar table.jr-t tr.jr-det td{background:#fbfcf7;font-size:11px;color:#444;}
-    #panel-jar .jr-own{display:inline-block;font-size:9.5px;font-weight:800;color:#fff;background:#2e8b57;border-radius:4px;padding:0 4px;margin-left:3px;vertical-align:1px;}
-    #panel-jar .jr-frac{display:inline-block;font-size:10.5px;font-weight:800;color:#7a3e00;background:#fff3e0;border:1px solid #f3c58a;border-radius:5px;padding:0 5px;white-space:nowrap;}
+    #panel-jar .jr-sec,#dz-drug-pop .jr-sec,#dz-jar-pop .jr-sec{font-size:12px;font-weight:800;color:#1f4e79;margin:10px 0 5px;}
+    #panel-jar .jr-box,#dz-drug-pop .jr-box,#dz-jar-pop .jr-box{border-radius:9px;padding:8px 10px;font-size:12px;line-height:1.55;}
+    #panel-jar .jr-box ul,#dz-drug-pop .jr-box ul,#dz-jar-pop .jr-box ul{margin:4px 0 0;padding-left:16px;}
+    #panel-jar .jr-box li,#dz-drug-pop .jr-box li,#dz-jar-pop .jr-box li{margin:2px 0;}
+    #panel-jar .jr-tw,#dz-drug-pop .jr-tw,#dz-jar-pop .jr-tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e3e8ee;border-radius:9px;}
+    #panel-jar table.jr-t,#dz-drug-pop table.jr-t,#dz-jar-pop table.jr-t{border-collapse:collapse;width:100%;font-size:11.5px;}
+    #panel-jar table.jr-t th,#dz-drug-pop table.jr-t th,#dz-jar-pop table.jr-t th{background:#eef3f8;color:#2c4a63;font-weight:800;padding:6px 6px;border-bottom:1.5px solid #c9d8e6;white-space:nowrap;position:sticky;top:0;text-align:left;}
+    #panel-jar table.jr-t td,#dz-drug-pop table.jr-t td,#dz-jar-pop table.jr-t td{padding:6px 6px;border-bottom:1px solid #eef1f4;vertical-align:top;}
+    #panel-jar table.jr-t tr.jr-row,#dz-drug-pop table.jr-t tr.jr-row,#dz-jar-pop table.jr-t tr.jr-row{cursor:pointer;}
+    #panel-jar table.jr-t tr.jr-row:hover td,#dz-drug-pop table.jr-t tr.jr-row:hover td,#dz-jar-pop table.jr-t tr.jr-row:hover td{background:#f8fbff;}
+    #panel-jar table.jr-t tr.jr-det td,#dz-drug-pop table.jr-t tr.jr-det td,#dz-jar-pop table.jr-t tr.jr-det td{background:#fbfcf7;font-size:11px;color:#444;}
+    #panel-jar .jr-own,#dz-drug-pop .jr-own,#dz-jar-pop .jr-own{display:inline-block;font-size:9.5px;font-weight:800;color:#fff;background:#2e8b57;border-radius:4px;padding:0 4px;margin-left:3px;vertical-align:1px;}
+    #panel-jar .jr-frac,#dz-drug-pop .jr-frac,#dz-jar-pop .jr-frac{display:inline-block;font-size:10.5px;font-weight:800;color:#7a3e00;background:#fff3e0;border:1px solid #f3c58a;border-radius:5px;padding:0 5px;white-space:nowrap;}
     #panel-jar .jr-cal td.c{width:14px;min-width:9px;padding:0;border-right:1px solid #fff;height:20px;}
     #panel-jar .jr-cal td.c.m{border-right:1.5px solid #9fb3c8;}
-    #panel-jar .jr-muted{font-size:11px;color:#888;}
+    #panel-jar .jr-muted,#dz-drug-pop .jr-muted,#dz-jar-pop .jr-muted{font-size:11px;color:#888;}
     #panel-jar input.jr-q{width:100%;box-sizing:border-box;padding:8px 10px;border:1.5px solid #c9d8e6;border-radius:9px;font-size:13px;}
   </style>
   <div class="jr-card" style="padding-bottom:8px;">
@@ -20376,10 +20376,10 @@ function _dzProtect(dz,iso){
   const di=_dzDisIdx(dz); if(di<0||typeof _jarEnt!=='function') return null;
   let best=null; const all=[];
   const G=_dzGlob(); gdRO().forEach(r=>{ const ri=recIsoDate(r.date); if(!ri||ri>iso||ri<_dzAdd(iso,-G.lookback)) return;
-    (r.matUseRows||[]).forEach(b=>{ const az=_dzAreaZone(b.areaName); if(_dzZone!=='all'&&az&&az!==_dzZone) return; (b.items||[]).forEach(it=>{ const e=it.brandName&&_jarEnt(it.brandName); if(!e) return; const j=e.js.find(x=>x.di===di&&_jarEffNum(x.r[11])>=G.effMin); if(!j) return;
+    (r.matUseRows||[]).forEach((b,bi)=>{ const az=_dzAreaZone(b.areaName); if(_dzZone!=='all'&&az&&az!==_dzZone) return; (b.items||[]).forEach((it,ii)=>{ const e=it.brandName&&_jarEnt(it.brandName); if(!e) return; const j=e.js.find(x=>x.di===di&&_jarEffNum(x.r[11])>=G.effMin); if(!j) return;
       const cyc=String(j.r[12]||'').match(/(\d+)(?:\s*~\s*(\d+))?/); const cmin=cyc?+cyc[1]:14, cmax=cyc?+(cyc[2]||cyc[1]):14;
       const days=Math.round((new Date(iso)-new Date(ri))/864e5);
-      const rec={iso:ri,days,cmin,cmax,name:it.brandName,eff:j.r[11],area:b.areaName||'',amount:it.amount||'',ai:j.r[1],frac:j.r[4],active:days<=cmax,date:r.date};
+      const rec={iso:ri,days,cmin,cmax,name:it.brandName,eff:j.r[11],area:b.areaName||'',amount:it.amount||'',ai:j.r[1],frac:j.r[4],active:days<=cmax,date:r.date,bi,ii};
       all.push(rec); if(days<=cmax && (!best||ri>best.iso)) best=rec; }); }); });
   if(best) best.all=all.sort((a,b)=>b.iso.localeCompare(a.iso));
   return best;
@@ -20416,17 +20416,17 @@ function dzRender(force){
   const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const zones=d=>[...d.h].map(z=>DZ_ZONES[z].split('(')[0]).join('·');
   const dl=s=>{ const d=new Date(s+'T00:00:00'); return `${d.getMonth()+1}/${d.getDate()}`; };
-  const top=list.filter(x=>Math.max(x.score,...x.fut)>=10).slice(0,3);
+  const top=_dzShowAll?list:list.filter(x=>x.ok), anyRisk=list.some(x=>Math.max(x.score,...x.fut)>=10);
   const topCard=x=>{ const [lv,col,bg]=_dzLevel(x.score), di=_dzDisIdx(x.d);
     let prods=[]; try{ if(di>=0) prods=_jarDisLines(di).filter(L=>L.names.some(n=>own.has(_jarN(n)))&&_jarEffNum(L.eff)>=3).sort((a,b)=>_jarEffNum(b.eff)-_jarEffNum(a.eff)).slice(0,3); }catch(e){}
-    return `<div style="flex:1 1 230px;min-width:220px;border:1.5px solid ${col};background:${bg};border-radius:11px;padding:9px 10px;">
-      <div style="display:flex;align-items:center;gap:6px;"><b style="font-size:14px;color:#1a1a1a;">${E(x.d.t)}</b><span style="font-size:10px;color:#666;">${zones(x.d)}</span><span style="margin-left:auto;font-size:11px;font-weight:900;color:${col};">${lv} ${x.score}</span></div>
+    return `<div style="flex:0 0 250px;scroll-snap-align:start;box-sizing:border-box;border:1.5px solid ${col};background:${bg};border-radius:11px;padding:9px 10px;">
+      <div style="display:flex;align-items:center;gap:6px;"><b ${di>=0?`onclick="dzDisPop(${di},'info','${x.d.k}')" title="병해 정보 보기"`:''} style="font-size:14px;color:#1a1a1a;${di>=0?'cursor:pointer;text-decoration:underline dotted #999;text-underline-offset:3px;':''}">${E(x.d.t)}</b><span style="font-size:10px;color:#666;">${zones(x.d)}</span><span style="margin-left:auto;font-size:11px;font-weight:900;color:${col};">${lv} ${x.score}</span></div>
       <div style="height:7px;background:#fff;border-radius:4px;margin:5px 0;overflow:hidden;"><div style="width:${x.score}%;height:100%;background:${col};"></div></div>
       <div style="display:flex;flex-wrap:wrap;gap:3px;">${x.why.filter(Boolean).map(t=>`<span style="font-size:10px;padding:0 6px;border-radius:100px;background:#fff;border:1px solid #e3e3e3;color:#444;white-space:nowrap;">${E(t)}</span>`).join('')}<span style="font-size:10px;padding:0 6px;border-radius:100px;background:#fff;border:1px solid #e3e3e3;color:#444;">시기 ${x.cal>=1?'주 발생기':x.cal>=0.6?'발생 가능':'비발생기'}</span></div>
       ${x.prot?`<div style="font-size:10.5px;color:#1f4e79;margin-top:4px;">🛡️ 예방 중 — ${E(x.prot.name)}(효과 ${E(x.prot.eff)}) ${dl(x.prot.iso)} 살포 · D+${x.prot.days} / 주기 ${x.prot.cmin}~${x.prot.cmax}일${x.prot.days>=x.prot.cmin?' · <b style="color:#c0392b;">재살포 시기</b>':''} (위험도 ${x.raw}→${x.score})</div>`:''}
       ${x.fut.length?`<div style="font-size:10.5px;color:#555;margin-top:4px;">앞으로 3일: ${x.fut.map((v,i)=>`<span style="display:inline-block;min-width:34px;text-align:center;margin-right:2px;padding:0 4px;border-radius:5px;background:${_dzCellCol(v)};color:${v>=50?'#fff':'#333'};font-weight:800;">${dl(cols[14+i])} ${v}</span>`).join('')}</div>`:''}
       ${prods.length?`<div style="font-size:10.5px;color:#2d5016;margin-top:4px;">💊 보유 약제: ${prods.map(L=>`<b>${E(L.names[0])}</b> ${E(L.eff)}`).join(' · ')}</div>`:''}
-      ${di>=0?`<div style="margin-top:5px;"><span onclick="dzOpenJar(${di})" style="font-size:10px;padding:2px 7px;border:1px solid #3B6D11;border-radius:5px;background:#fff;color:#3B6D11;cursor:pointer;font-weight:700;">📚 방제 약제 보기</span></div>`:''}
+      ${di>=0?`<div style="margin-top:5px;"><span onclick="dzDisPop(${di},'drug','${x.d.k}')" style="font-size:10px;padding:2px 7px;border:1px solid #3B6D11;border-radius:5px;background:#fff;color:#3B6D11;cursor:pointer;font-weight:700;">📚 방제 약제 보기</span></div>`:''}
     </div>`; };
   /* 히트맵 */
   const head=`<tr><th style="position:sticky;left:0;background:#fff;z-index:1;text-align:left;padding:2px 6px;font-size:10.5px;">병해</th>${cols.map((c,i)=>`<th style="font-size:9.5px;font-weight:${c===iso?900:500};color:${i>13?'#a35b00':c===iso?'#1f4e79':'#888'};padding:1px 0;min-width:24px;${i===14?'border-left:2px dashed #e0a800;':''}">${dl(c)}</th>`).join('')}</tr>`;
@@ -20446,6 +20446,7 @@ function dzRender(force){
     ${fc?`<line x1="${14*24}" x2="${14*24}" y1="0" y2="${Hh}" stroke="#e0a800" stroke-dasharray="4 3"/>`:''}
   </svg>`;
   const src=[wx&&wx.days?`시간별 기온·습도 ${new Date(wx.at).getHours()}시 갱신(Open-Meteo)`:'시간별 기상 없음',(typeof _weeklyForecastByISO!=='undefined'&&_weeklyForecastByISO&&Object.keys(_weeklyForecastByISO).length)?'기상청 예보 최고·최저 반영':'기상청 예보 미반영(이번 주 예보 갱신 시 반영)'];
+  const _dzSL=document.getElementById('dz-cards')?.scrollLeft||0;
   root.innerHTML=`
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
       <span style="font-size:11px;color:#555;">${dl(iso)} 기준${fc?' · 앞으로 3일 예보 포함':' (지난 일지 — 예보 없이 그날까지)'}</span>
@@ -20453,7 +20454,10 @@ function dzRender(force){
         <button type="button" onclick="dzFetchWx(true)" style="font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid #ccc;background:#fff;cursor:pointer;">↻ 기상</button>
         <button type="button" onclick="dzOpenCfg()" title="병해별 위험도 판단 근거 보기·수정" style="font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid #1f4e79;background:#fff;color:#1f4e79;cursor:pointer;font-weight:700;">⚙️ 설정</button></div>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;">${top.length?top.map(topCard).join(''):`<div style="font-size:12px;color:#2e8b57;padding:8px 10px;background:#eef8f0;border-radius:9px;">🟢 지금 기준으로 주의할 병해가 없습니다 (모든 병해 위험도 10 미만)</div>`}</div>
+    ${anyRisk?'':`<div style="font-size:12px;color:#2e8b57;padding:6px 10px;background:#eef8f0;border-radius:9px;margin-bottom:6px;">🟢 지금 기준으로 주의할 병해가 없습니다 (모든 병해 위험도 10 미만)</div>`}
+    ${top.length?`<div>
+      <div id="dz-cards" style="display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;padding-bottom:4px;">${top.map(topCard).join('')}</div>
+      <div style="display:flex;align-items:center;gap:6px;font-size:10px;color:#888;margin-top:2px;"><span>위험도 높은 순 ${top.length}개 · 좌우로 넘겨 보기</span><span style="margin-left:auto;display:flex;gap:4px;"><button type="button" onclick="document.getElementById('dz-cards').scrollBy({left:-258,behavior:'smooth'})" style="border:1px solid #ccc;background:#fff;border-radius:6px;padding:0 9px;cursor:pointer;font-size:13px;">‹</button><button type="button" onclick="document.getElementById('dz-cards').scrollBy({left:258,behavior:'smooth'})" style="border:1px solid #ccc;background:#fff;border-radius:6px;padding:0 9px;cursor:pointer;font-size:13px;">›</button></span></div></div>`:''}
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 4px;"><span style="font-size:11px;font-weight:800;color:#1f4e79;">📈 위험도 추이 — 최근 14일${fc?' + 앞으로 3일(점선 오른쪽)':''}</span>
       ${hidden.length?`<span style="margin-left:auto;display:inline-flex;border:1.3px solid #1f4e79;border-radius:100px;overflow:hidden;">${[[false,'발생 가능 병해만'],[true,`모두 보기 (+${hidden.length})`]].map(([v,l])=>`<button type="button" onclick="${_dzShowAll===v?'':'dzToggleAll()'}" style="font-size:10.5px;font-weight:700;padding:2px 9px;border:none;cursor:pointer;background:${_dzShowAll===v?'#1f4e79':'#fff'};color:${_dzShowAll===v?'#fff':'#1f4e79'};">${l}</button>`).join('')}</span>`:''}</div>
     ${hidden.length&&!_dzShowAll?`<div style="font-size:10px;color:#888;margin:-1px 0 4px;">시기·온도상 지금 발병 가능성이 없어 숨김: ${hidden.map(x=>E(x.d.t)).join(', ')}</div>`:''}
@@ -20463,6 +20467,7 @@ function dzRender(force){
       </table></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:10px;color:#666;margin-top:5px;">${[['낮음','#bfe3c6'],['주의 25+','#f1c40f'],['경계 50+','#e67e22'],['위험 75+','#c0392b']].map(([l,c])=>`<span><span style="display:inline-block;width:10px;height:10px;background:${c};border-radius:2px;vertical-align:-1px;"></span> ${l}</span>`).join('')}<span>· 🛡️ 최근 예방 살포 반영 · ${E(src.join(' · '))}</span></div>
     <div style="font-size:9.5px;color:#999;margin-top:3px;">위험도 = 발생 시기(자료실 달력) × 기상 적합도(카탈로그 발병조건·Smith-Kerns 달라스팟 모델 기반 참고 규칙). 실제 발생과 비교하며 참고하세요.</div>`;
+  if(_dzSL){ const c=document.getElementById('dz-cards'); if(c) c.scrollLeft=_dzSL; }
 }
 /* 🛡️ 표시 병해를 누르면: 최근 35일 안에 이 병에 효과 3점↑ 약제를 뿌린 내역 팝업 */
 function dzShowProt(k){
@@ -20478,14 +20483,117 @@ function dzShowProt(k){
     <div style="display:flex;align-items:center;gap:6px;"><b style="font-size:15px;">🛡️ ${E(dz.t)} — 예방 살포 내역</b><button onclick="document.getElementById('dz-prot-pop').remove()" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
     <div style="font-size:11.5px;color:#555;margin:4px 0 8px;">${dl(iso)} 기준 최근 35일 · ${_dzZone==='all'?'전체 구역':DZ_ZONES[_dzZone]+' 처리지역'} · 이 병에 효과 ${_dzGlob().effMin}점 이상 약제만 (효과 점수·주기 = 자료실 종신 자료)</div>
     <div style="padding:8px 10px;border-radius:9px;background:${p.days>=p.cmin?'#fff1e0':'#eef5ff'};border:1px solid ${p.days>=p.cmin?'#f3c58a':'#a9c6ea'};font-size:12px;margin-bottom:8px;">
-      지금 유효: <b>${E(p.name)}</b> (효과 ${E(p.eff)}) · ${dl(p.iso)} 살포 · <b>D+${p.days}</b> / 주기 ${p.cmin}~${p.cmax}일 ${p.days>=p.cmin?'→ <b style="color:#c0392b;">재살포 시기</b>':`→ 약 ${p.cmin-p.days}일 더 유효`}</div>
+      지금 유효: <a href="javascript:void(0)" onclick="dzDrugPop('${k}','${p.iso}',${p.bi},${p.ii})" style="color:#185FA5;font-weight:800;">${E(p.name)}</a> (효과 ${E(p.eff)}) · ${dl(p.iso)} 살포 · <b>D+${p.days}</b> / 주기 ${p.cmin}~${p.cmax}일 ${p.days>=p.cmin?'→ <b style="color:#c0392b;">재살포 시기</b>':`→ 약 ${p.cmin-p.days}일 더 유효`}</div>
     <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
       <tr style="background:#f3f6f9;"><th style="text-align:left;padding:5px;">살포일</th><th style="text-align:left;padding:5px;">약제</th><th style="text-align:left;padding:5px;">처리지역 · 사용량</th><th style="padding:5px;">효과</th><th style="padding:5px;">경과 / 주기</th></tr>
-      ${p.all.map(a=>`<tr style="border-bottom:1px solid #eee;${a.active?'':'color:#999;'}"><td style="padding:5px;white-space:nowrap;"><a href="javascript:void(0)" onclick="document.getElementById('dz-prot-pop').remove();dzGoDate('${a.iso}')" style="color:#185FA5;">${dl(a.iso)}</a></td><td style="padding:5px;"><b>${E(a.name)}</b><div style="font-size:10.5px;color:#888;">${E(a.ai)} · FRAC ${E(a.frac)}</div></td><td style="padding:5px;">${E(a.area)}${a.amount?` · ${E(a.amount)}/㎡`:''}</td><td style="padding:5px;text-align:center;font-weight:800;">${E(a.eff)}</td><td style="padding:5px;text-align:center;white-space:nowrap;">D+${a.days} / ${a.cmin}~${a.cmax}일${a.active?'':'<br><span style="font-size:10px;">만료</span>'}</td></tr>`).join('')}
+      ${p.all.map(a=>`<tr style="border-bottom:1px solid #eee;${a.active?'':'color:#999;'}"><td style="padding:5px;white-space:nowrap;"><a href="javascript:void(0)" onclick="document.getElementById('dz-prot-pop').remove();dzGoDate('${a.iso}')" style="color:#185FA5;">${dl(a.iso)}</a></td><td style="padding:5px;"><a href="javascript:void(0)" onclick="dzDrugPop('${k}','${a.iso}',${a.bi},${a.ii})" title="약제 정보 · 같이 뿌린 자재 보기" style="color:#185FA5;font-weight:800;">${E(a.name)} ›</a><div style="font-size:10.5px;color:#888;">${E(a.ai)} · FRAC ${E(a.frac)}</div></td><td style="padding:5px;">${E(a.area)}${a.amount?` · ${E(a.amount)}/㎡`:''}</td><td style="padding:5px;text-align:center;font-weight:800;">${E(a.eff)}</td><td style="padding:5px;text-align:center;white-space:nowrap;">D+${a.days} / ${a.cmin}~${a.cmax}일${a.active?'':'<br><span style="font-size:10px;">만료</span>'}</td></tr>`).join('')}
     </table>
-    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">${di>=0?`<button class="btn btn-sm" onclick="document.getElementById('dz-prot-pop').remove();dzOpenJar(${di})">📚 ${E(dz.t)} 방제 약제 보기</button>`:''}<button class="btn btn-sm" onclick="document.getElementById('dz-prot-pop').remove()">닫기</button></div>
+    <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">${di>=0?`<button class="btn btn-sm" onclick="dzDisPop(${di},'drug','${k}')">📚 ${E(dz.t)} 방제 약제 보기</button>`:''}<button class="btn btn-sm" onclick="document.getElementById('dz-prot-pop').remove()">닫기</button></div>
   </div>`;
   document.body.appendChild(w);
+}
+/* 예방 살포 팝업에서 약제를 누르면: 약제 정보 + 같은 날 같이 뿌린 비료·농약 */
+function dzDrugPop(k,iso,bi,ii){
+  const dz=DZ_DIS.find(d=>d.k===k), di=dz?_dzDisIdx(dz):-1;
+  const r=gdRO().find(x=>recIsoDate(x.date)===iso); if(!r) return;
+  const B=(r.matUseRows||[])[bi]; if(!B) return; const it=(B.items||[])[ii]; if(!it) return;
+  const E=_jarE, own=_jarOwnSet();
+  const dl=s=>{ const d=new Date(s+'T00:00:00'); return `${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`; };
+  const TL={pest:['농약','#c0392b','#fdecea'],fert:['비료','#2e7d32','#e8f5e9'],sand:['모래','#8d6e63','#f3ece8'],manual:['직접입력','#555','#f1f1f1']};
+  const kindOf=x=>{ if(x.type!=='pest') return ''; const e=x.brandName&&_jarEnt(x.brandName); return e?e.kind:''; };
+  const effOf=x=>{ if(di<0||x.type!=='pest') return ''; const e=x.brandName&&_jarEnt(x.brandName); const j=e&&e.js.find(y=>y.di===di); return j?j.r[11]:''; };
+  const row=(x,bj,ij,sel)=>{ const [tl,tc,tb]=TL[x.type]||TL.manual, e=x.type==='pest'&&x.brandName&&_jarEnt(x.brandName), ef=effOf(x);
+    return `<tr style="${sel?'background:#fff7e0;':''}border-bottom:1px solid #eef1f4;">
+      <td style="padding:5px;white-space:nowrap;"><span style="font-size:10px;font-weight:800;color:${tc};background:${tb};border-radius:4px;padding:0 5px;">${tl}</span></td>
+      <td style="padding:5px;">${x.type==='pest'&&x.brandName&&!sel?`<a href="javascript:void(0)" onclick="dzDrugPop('${k}','${iso}',${bj},${ij})" style="color:#185FA5;font-weight:800;">${E(x.brandName)}</a>`:`<b>${E(x.brandName||x.name||'')}</b>`}${sel?' <span style="font-size:10px;color:#a35b00;">◀ 선택</span>':''}
+        <div style="font-size:10.5px;color:#888;">${E([kindOf(x),x.category,x.product,x.frac].filter(Boolean).join(' · '))}</div></td>
+      <td style="padding:5px;white-space:nowrap;">${x.amount?E(x.amount)+'/㎡':''}</td>
+      <td style="padding:5px;text-align:center;">${ef?`<b style="color:${_jarEffCol(ef)};">${E(ef)}</b>`:'<span style="color:#ccc;">-</span>'}</td></tr>`; };
+  const others=(r.matUseRows||[]).map((b,bj)=>({b,bj})).filter(o=>o.bj!==bi&&(o.b.items||[]).length);
+  const tbl=(rows)=>`<div style="overflow-x:auto;border:1px solid #e3e8ee;border-radius:9px;"><table style="width:100%;border-collapse:collapse;font-size:11.5px;">
+      <tr style="background:#f3f6f9;"><th style="padding:5px;text-align:left;">구분</th><th style="padding:5px;text-align:left;">자재</th><th style="padding:5px;text-align:left;">사용량</th><th style="padding:5px;">${dz?E(dz.t)+' 효과':'효과'}</th></tr>${rows}</table></div>`;
+  const e=_jarEnt(it.brandName);
+  const info=e?_jarDrugCard(e,own,{noId:true}):`<div class="jr-card"><b style="font-size:16px;">${E(it.brandName)}</b><div style="font-size:12px;color:#555;margin-top:4px;">${E([it.product,it.category,it.frac,it.form,it.size].filter(Boolean).join(' · '))}</div><div class="jr-muted" style="margin-top:4px;">자료실에 이 약제 정보가 없습니다.</div></div>`;
+  document.getElementById('dz-drug-pop')?.remove();
+  const w=document.createElement('div'); w.id='dz-drug-pop';
+  w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10070;display:flex;align-items:center;justify-content:center;padding:12px;';
+  w.onclick=ev=>{ if(ev.target===w){ w.remove(); return; }
+    /* 카드 안 자료실 링크(병해·약제)를 누르면 팝업 닫고 자료실 탭으로 */
+    const a=ev.target.closest('[onclick]'); if(a&&a!==w&&/jar(PickDis|OpenDrug)/.test(a.getAttribute('onclick')||'')){ w.remove(); document.getElementById('dz-prot-pop')?.remove(); const t=[...document.querySelectorAll('.nav-tab')].find(x=>/자료실/.test(x.textContent)); if(t) showPanel('jar',t); }
+  };
+  w.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:14px 16px;">
+    <div style="display:flex;align-items:center;gap:6px;"><button onclick="document.getElementById('dz-drug-pop').remove()" title="예방 살포 내역으로" style="border:none;background:none;font-size:16px;cursor:pointer;color:#1f4e79;padding:0 4px;">‹</button><b style="font-size:15px;">💊 ${E(it.brandName)} — 약제 정보</b><button onclick="document.getElementById('dz-drug-pop').remove();document.getElementById('dz-prot-pop')?.remove();" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
+    <div class="jr-sec">🧪 같이 살포한 자재 — <a href="javascript:void(0)" onclick="document.getElementById('dz-drug-pop').remove();document.getElementById('dz-prot-pop')?.remove();dzGoDate('${iso}')" style="color:#185FA5;">${dl(iso)}</a> · ${E(B.areaName||'처리지역 미입력')}${B.memo?` <span class="jr-muted">(${E(B.memo)})</span>`:''}</div>
+    ${tbl((B.items||[]).map((x,ij)=>row(x,bi,ij,ij===ii)).join(''))}
+    ${others.length?`<div class="jr-sec">📍 같은 날 다른 처리지역</div>${others.map(o=>`<div style="font-size:11.5px;margin-bottom:4px;padding:5px 8px;border:1px solid #eef1f4;border-radius:8px;"><b>${E(o.b.areaName||'처리지역 미입력')}</b> · ${(o.b.items||[]).map((x,ij)=>{ const t=(TL[x.type]||TL.manual); const e2=x.type==='pest'&&x.brandName; return `<span style="white-space:nowrap;color:${t[1]};">${e2?`<a href="javascript:void(0)" onclick="dzDrugPop('${k}','${iso}',${o.bj},${ij})" style="color:${t[1]};font-weight:700;">${E(x.brandName)}</a>`:E(x.brandName||'')}${x.amount?` <span style="color:#888;">${E(x.amount)}</span>`:''}</span>`; }).join(' · ')}</div>`).join('')}`:''}
+    <div class="jr-sec">📚 약제 정보 <span class="jr-muted" style="font-weight:500;">(자료실)</span></div>
+    ${info}
+  </div>`;
+  document.body.appendChild(w);
+}
+/* 병해 정보 · 방제 약제 팝업 (자료실로 이동하지 않고 그 자리에서) — 안에서 약제·병해를 누르면 팝업 안에서 이어서 보기, ‹ 로 뒤로 */
+let _dzJp={st:[],own:false};
+function dzDisPop(di,tab,k){ _dzJp.st=[{t:'dis',di,tab:tab||'info',k}]; _dzJpDraw(); }
+function _dzJpGo(v){ _dzJp.st.push(v); _dzJpDraw(); }
+function _dzJpBack(){ _dzJp.st.pop(); if(!_dzJp.st.length){ document.getElementById('dz-jar-pop')?.remove(); return; } _dzJpDraw(); }
+function _dzJpTab(t){ const v=_dzJp.st[_dzJp.st.length-1]; v.tab=t; _dzJpDraw(); }
+function _dzJpDisInfo(di,k){
+  const d=JAR_DATA.d[di], E=_jarE; if(!d) return '';
+  const box=(title,arr,bg,bd,col)=>arr&&arr.length?`<div class="jr-box" style="background:${bg};border:1px solid ${bd};"><b style="color:${col};">${title}</b><ul>${arr.map(x=>`<li>${E(x)}</li>`).join('')}</ul></div>`:'';
+  /* 발생 달력 한 줄 (자료실 발생 시기) */
+  const kk=d.t.replace(/\s/g,'').slice(0,4); let cal=null;
+  for(const s of JAR_DATA.cal) for(const [lab,p] of s.r){ const l=lab.replace(/\s/g,''); if(!cal&&(l.includes(kk)||kk.includes(l.slice(0,4)))) cal={lab,p}; }
+  const dz=(k&&DZ_DIS.find(x=>x.k===k))||DZ_DIS.find(x=>_dzDisIdx(x)===di);
+  if(dz&&dz.cal&&dz.cal.length){ for(const s of JAR_DATA.cal) for(const [lab,p] of s.r){ if(dz.cal.some(c=>lab.replace(/\s/g,'').startsWith(String(c).replace(/\s/g,'')))&&!(cal&&cal.dz)) cal={lab,p,dz:1}; } }
+  const iso=_dzIsoCur||_dzIso(new Date()), dt=new Date(iso+'T00:00:00'), wk=dt.getMonth()*4+Math.min(3,Math.floor((dt.getDate()-1)/7.75));
+  const calH=cal?`<div class="jr-sec">📅 발생 시기 <span class="jr-muted" style="font-weight:500;">(${E(cal.lab)} · 노란 테두리 = 일지 날짜)</span></div>
+    <div style="display:grid;grid-template-columns:repeat(12,1fr);gap:2px;">${Array.from({length:12},(_,m)=>`<div><div style="font-size:9.5px;text-align:center;color:${m===dt.getMonth()?'#a35b00':'#888'};font-weight:${m===dt.getMonth()?800:500};">${m+1}월</div><div style="display:flex;gap:1px;">${[0,1,2,3].map(q=>{ const i=m*4+q, c=cal.p[i]; return `<div style="flex:1;height:14px;border-radius:2px;background:${c==='D'?'#2e7d4f':c==='L'?'#b9dfb0':'#eef0f2'};${i===wk?'box-shadow:inset 0 0 0 2px #e0a800;':''}"></div>`; }).join('')}</div></div>`).join('')}</div>
+    <div style="font-size:10px;color:#666;margin-top:3px;"><span style="color:#2e7d4f;">■</span> 주 발생기 <span style="color:#9ccf91;">■</span> 발생 가능</div>`:'';
+  return `<div style="font-size:11.5px;color:#555;line-height:1.6;margin-bottom:6px;">${d.p?`<b>병원균</b> <i>${E(d.p)}</i><br>`:''}${d.h?`<b>기주</b> ${E(d.h)}`:''}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;">${box('🌡️ 발병조건',d.c,'#fff7ec','#f3dcb8','#a35b00')}${box('🔍 증상',d.s,'#f4f8ff','#cfe0f5','#1f4e79')}${box('🌱 경종적 억제 방법',d.g,'#f2f9ee','#cfe5c2','#2d5016')}</div>
+    ${calH}
+    ${dz?`<div style="margin-top:10px;"><button type="button" class="btn btn-sm" onclick="document.getElementById('dz-jar-pop').remove();dzOpenCfg();dzOpenDisCfg('${dz.k}')">⚙️ 이 병해 위험도 판단 근거 보기·수정</button></div>`:''}`;
+}
+function _dzJpDisDrug(di){
+  const own=_jarOwnSet(); let lines=_jarDisLines(di);
+  const isOwn=L=>L.names.some(n=>own.has(_jarN(n)));
+  if(_dzJp.own) lines=lines.filter(isOwn);
+  const sortF=(a,b)=>(_jarSortEff?_jarEffNum(b.eff)-_jarEffNum(a.eff):0)||((isOwn(b)?1:0)-(isOwn(a)?1:0));
+  const scored=lines.filter(L=>_jarEffNum(L.eff)>=0||L.src.includes('종')).sort(sortF);
+  const rest=lines.filter(L=>!(_jarEffNum(L.eff)>=0||L.src.includes('종'))).sort((a,b)=>(isOwn(b)?1:0)-(isOwn(a)?1:0));
+  return `<div style="display:flex;align-items:center;gap:8px;margin:2px 0 6px;flex-wrap:wrap;"><span style="font-size:12px;font-weight:800;color:#1f4e79;">효과 점수 ${scored.length}종</span>
+      <label style="font-size:11.5px;color:#2e8b57;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:3px;"><input type="checkbox" ${_dzJp.own?'checked':''} onchange="_dzJp.own=this.checked;_dzJpDraw()"> 보유만</label>
+      <span class="jr-muted" style="margin-left:auto;">줄을 누르면 약제 정보</span></div>
+    ${_jarLinesTable(scored,own)}
+    ${rest.length?`<details style="margin-top:8px;"><summary style="cursor:pointer;font-size:12px;font-weight:800;color:#2d5016;padding:6px 8px;background:#f6faf3;border:1px solid #cfdccb;border-radius:8px;">📋 등록 약제 더 보기 — 효과 점수 없는 국내 등록 ${rest.length}종 (보유 ${rest.filter(isOwn).length}종)</summary><div style="margin-top:6px;">${_jarLinesTable(rest,own)}</div></details>`:''}`;
+}
+function _dzJpDraw(){
+  const v=_dzJp.st[_dzJp.st.length-1]; if(!v) return; const E=_jarE;
+  let w=document.getElementById('dz-jar-pop');
+  if(!w){ w=document.createElement('div'); w.id='dz-jar-pop';
+    w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10080;display:flex;align-items:center;justify-content:center;padding:12px;';
+    w.addEventListener('click',ev=>{ if(ev.target===w){ w.remove(); return; }
+      const a=ev.target.closest('[onclick]'); if(!a||!w.contains(a)) return; const oc=a.getAttribute('onclick')||''; let m;
+      /* 자료실로 가는 클릭은 팝업 안에서 처리 */
+      if((m=oc.match(/^jarOpenDrug\('(.*)'\)$/))){ ev.stopPropagation(); ev.preventDefault(); const tx=document.createElement('textarea'); tx.innerHTML=m[1].replace(/\\'/g,"'"); _dzJpGo({t:'drug',name:tx.value}); }
+      else if((m=oc.match(/^jarPickDis\((\d+)\)$/))){ ev.stopPropagation(); ev.preventDefault(); _dzJpGo({t:'dis',di:+m[1],tab:'info'}); }
+      else if(/^jarSortEff\(\)/.test(oc)){ ev.stopPropagation(); ev.preventDefault(); _jarSortEff=!_jarSortEff; _dzJpDraw(); }
+      else if(/^jarGoReport\(/.test(oc)){ w.remove(); }
+    },true);
+    document.body.appendChild(w); }
+  const back=_dzJp.st.length>1;
+  let title='', body='';
+  if(v.t==='dis'){ const d=JAR_DATA.d[v.di]; title=`🦠 ${E(d.t)} <span style="font-size:11.5px;font-weight:500;color:#777;">${E(d.en||'')}</span>`;
+    const tb=(t,l)=>`<button type="button" onclick="_dzJpTab('${t}')" style="font-size:12px;font-weight:700;padding:4px 12px;border-radius:100px;cursor:pointer;border:1.5px solid #1f4e79;background:${v.tab===t?'#1f4e79':'#fff'};color:${v.tab===t?'#fff':'#1f4e79'};">${l}</button>`;
+    body=`<div style="display:flex;gap:6px;margin:6px 0 8px;">${tb('info','🦠 병해 정보')}${tb('drug','💊 방제 약제')}</div>`+(v.tab==='drug'?_dzJpDisDrug(v.di):_dzJpDisInfo(v.di,v.k));
+  } else { const e=_jarEnt(v.name); title=`💊 ${E(v.name)}`; body=e?_jarDrugCard(e,_jarOwnSet(),{noId:true}):`<div class="jr-muted">자료실에 이 약제 정보가 없습니다.</div>`; }
+  const key=JSON.stringify(v), sc=(w.firstElementChild&&w.dataset.v===key)?w.firstElementChild.scrollTop:0; w.dataset.v=key;
+  w.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:760px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:0 16px 14px;">
+    <div style="display:flex;align-items:center;gap:6px;position:sticky;top:0;background:#fff;padding:12px 0 6px;z-index:3;">${back?`<button onclick="_dzJpBack()" title="뒤로" style="border:none;background:none;font-size:18px;cursor:pointer;color:#1f4e79;padding:0 4px;">‹</button>`:''}<b style="font-size:15px;">${title}</b><button onclick="document.getElementById('dz-jar-pop').remove()" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
+    ${body}
+    <div style="margin-top:8px;text-align:right;"><a href="javascript:void(0)" onclick="document.getElementById('dz-jar-pop').remove();document.getElementById('dz-prot-pop')?.remove();${v.t==='dis'?`dzOpenJar(${v.di})`:`jarOpenFromSearchDrug('${E(v.name).replace(/'/g,"\\'")}')`}" style="font-size:11px;color:#888;">자료실에서 열기 ›</a></div>
+  </div>`;
+  if(sc) w.firstElementChild.scrollTop=sc;
 }
 /* 살포일 누르면 그날 일지로 이동 */
 function dzGoDate(iso){ try{ if(typeof onDatePick==='function') onDatePick(iso); }catch(e){} }
