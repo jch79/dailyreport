@@ -11709,7 +11709,8 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-05',items:[
+  {date:'2026-12-05',items:['병해 발생 위험: 피시움 루트디스펑션(그린)·피시움 루트랏(그린·티) 추가 — 감염/발현·고온강우/서늘과습 2개 규칙',
+    '병해 발생 위험: 지온(5일)·강수+적설(7일) 값이 계산되지 않던 문제 수정 — 썸머패치·홍색설부병 위험도 정상화',
     '⚙️ 병해 발생 위험 「설정」: 병해별 위험도 판단 근거 팝업(발생 시기·기상 조건·예방 살포, 오늘 값으로 미리보기) + 기준값·조건 변수·구역·사용 여부 수정, 공통 기준(시기 가중치·예방 감소·효과 점수 기준) 수정 · 팀 공유 설정·내보내기 포함',
     '🛡️ 병해 발생 위험: 추이 차트에서 🛡️ 표시 병해를 누르면 예방 살포 내역 팝업(살포일·약제·처리지역·사용량·효과·경과/주기, 날짜 누르면 그날 일지) · 처음 화면은 그린(벤트) 기준',
     '🦠 작성 탭에 「병해 발생 위험」 섹션 추가(볼스피드&기온추이 아래, ▲▼ 이동): 자료실 발생시기 × 최근 날씨(작업일보 실측 + Open-Meteo 시간별 기온·습도·강수) × 앞으로 3일 예보(기상청 최고·최저 보정) → 병해 18종 위험도 · 주의 TOP3 카드(이유·보유 약제·예방 살포 반영) · 14일+3일 히트맵 · 기상 띠 · 그린(벤트)/티(KB)/페어웨이(한국잔디) 필터',
@@ -20205,6 +20206,8 @@ const DZ_DEF_DIS=[
  {k:'dollar',t:'달라스팟',h:'BKZ',jar:'달라스팟',cal:['동전마름병'],sk:{b0:-11.4041,bRH:0.0894,bT:0.1932,tLo:10,tHi:35,p20:45},sets:[]},
  {k:'brown',t:'브라운패치',h:'BK',jar:'브라운패치',cal:['브라운패치'],sets:[{s:1,f:[{alts:[{v:'tmin3',t:'r',a:15,b:21}]},{alts:[{v:'rh3',t:'r',a:70,b:90},{v:'wet3',t:'r',a:6,b:14}]},{fl:0.3,alts:[{v:'tmax3',t:'r',a:22,b:28}]}]}]},
  {k:'pythium',t:'피시움블라이트',h:'BK',jar:'피시움블라이트',cal:['피시움 블라이트'],sets:[{s:1,f:[{alts:[{v:'tmax3',t:'r',a:27,b:32}]},{alts:[{v:'tmin3',t:'r',a:18,b:22}]},{alts:[{v:'rh3',t:'r',a:80,b:92},{v:'wet3',t:'r',a:12,b:14}]}]}]},
+ {k:'prd',t:'피시움 루트디스펑션',h:'B',jar:'피시움루트디스펑션',cal:['뿌리·관부'],sets:[{s:1,n:'뿌리 감염 (서늘·습윤, 지온 10~24℃)',f:[{alts:[{v:'soil5',t:'band',a:8,b:11,c:22,d:26}]},{fl:0.3,alts:[{v:'rain7',t:'r',a:15,b:50},{v:'wet3',t:'r',a:6,b:14}]}]},{s:0.9,n:'증상 발현 (고온기 감염 뿌리 고사)',f:[{alts:[{v:'tmax3',t:'r',a:29,b:33}]},{alts:[{v:'rh3',t:'r',a:70,b:88},{v:'wet3',t:'r',a:6,b:14}]}]}]},
+ {k:'prr',t:'피시움 루트랏',h:'BK',jar:'피시움루트랏',cal:['뿌리·관부','피시움 블라이트'],sets:[{s:1,n:'고온 + 집중강우 (밤 20℃↑·낮 30℃↑)',f:[{alts:[{v:'tmin3',t:'r',a:19,b:23}]},{alts:[{v:'tmax3',t:'r',a:27,b:31}]},{alts:[{v:'rain7',t:'r',a:30,b:100},{v:'wet3',t:'r',a:8,b:16}]}]},{s:0.6,n:'서늘·과습 (12~21℃)',f:[{alts:[{v:'tavg5',t:'band',a:9,b:12,c:21,d:24}]},{alts:[{v:'rain7',t:'r',a:30,b:100},{v:'wet3',t:'r',a:8,b:16}]}]}]},
  {k:'anth',t:'탄저병',h:'BK',jar:'탄저병',cal:['탄저병'],sets:[{s:1,f:[{alts:[{v:'tmax3',t:'r',a:24,b:30}]},{alts:[{v:'rain3',t:'r',a:5,b:25},{v:'rh3',t:'r',a:70,b:88}]}]}]},
  {k:'summer',t:'썸머패치',h:'K',jar:'여름잎마름병',cal:['썸머패치'],sets:[{s:1,f:[{alts:[{v:'soil5',t:'r',a:17,b:22}]},{fl:0.5,alts:[{v:'rain7',t:'r',a:5,b:30}]}]}]},
  {k:'gls',t:'잔디도열병',h:'K',jar:'그레이리프스팟',cal:['잔디도열병'],sets:[{s:1,f:[{alts:[{v:'tmax3',t:'r',a:26,b:30}]},{alts:[{v:'tmin3',t:'r',a:18,b:22}]},{alts:[{v:'wet3',t:'r',a:8,b:14}]}]}]},
@@ -20281,7 +20284,7 @@ function _dzDrawDisCfg(){
       적용 온도 ${num('sk.tLo',s.tLo)} ~ ${num('sk.tHi',s.tHi)}℃ (벗어나면 ×0.2) · 확률 20%일 때 위험도 ${num('sk.p20',s.p20||45,1)}<br>
       <span style="color:#555;">지금 값: 5일 평균 ${_f1(w.tavg5)}℃ · 습도 ${_f1(w.rh5)}% → 확률 ${Math.round((_dzFit(d,w)[2].p||0)*100)}%</span></div>`; }
   else body=(d.sets||[]).map((S,si)=>`<div style="border:1px solid #e3e8ee;border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#fcfdff;">
-      <div style="font-size:12px;font-weight:800;color:#1f4e79;margin-bottom:4px;">${d.sets.length>1?`규칙 ${si+1} (규칙끼리는 높은 쪽 적용)`:'기상 조건'} · 배율 ${num(`sets.${si}.s`,S.s==null?1:S.s,0.05)}</div>
+      <div style="font-size:12px;font-weight:800;color:#1f4e79;margin-bottom:4px;">${d.sets.length>1?`규칙 ${si+1}${S.n?' — '+_dzEsc(S.n):''} <span style="font-weight:400;color:#888;">(규칙끼리는 높은 쪽 적용)</span>`:'기상 조건'} · 배율 ${num(`sets.${si}.s`,S.s==null?1:S.s,0.05)}</div>
       ${S.f.map((F,fi)=>`<div style="border-top:${fi?'1px dashed #e3e3e3':'none'};padding:5px 0;">
         <div style="font-size:11px;color:#888;">조건 ${fi+1}${fi?' (그리고)':''} · 최소값 ${num(`sets.${si}.f.${fi}.fl`,F.fl||0,0.05)} <span style="color:#16a085;">지금 ${Math.round(Math.max(F.fl||0,...F.alts.map(al=>_dzAlt(al,w)))*100)}%</span></div>
         ${F.alts.map((al,ai)=>`<div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:3px;font-size:11.5px;">${ai?'<b style="color:#a35b00;">또는</b>':''}${varSel(`sets.${si}.f.${fi}.alts.${ai}.v`,al.v)}${typeSel(`sets.${si}.f.${fi}.alts.${ai}.t`,al.t)}
@@ -20354,8 +20357,9 @@ function _dzWin(M,iso){
   const avg=(a,f)=>{ const v=a.map(f).filter(x=>x!=null&&!isNaN(x)); return v.length?v.reduce((s,x)=>s+x,0)/v.length:null; };
   const sum=(a,f)=>{ const v=a.map(f).filter(x=>x!=null&&!isNaN(x)); return v.length?v.reduce((s,x)=>s+x,0):null; };
   const d3=back(3), d5=back(5), d7=back(7);
-  return {tmax3:avg(d3,x=>x.tmax),tmin3:avg(d3,x=>x.tmin),rh3:avg(d3,x=>x.rh),rhx3:avg(d3,x=>x.rhx),wet3:avg(d3,x=>x.wet),rain3:sum(d3,x=>x.rain),
+  const W={tmax3:avg(d3,x=>x.tmax),tmin3:avg(d3,x=>x.tmin),rh3:avg(d3,x=>x.rh),rhx3:avg(d3,x=>x.rhx),wet3:avg(d3,x=>x.wet),rain3:sum(d3,x=>x.rain),
     tavg5:avg(d5,x=>x.tavg),rh5:avg(d5,x=>x.rh),rain7:sum(d7,x=>x.rain),snow7:sum(d7,x=>x.snow),snowD7:d7.filter(x=>x.snow>0).length,soil:(M[iso]||{}).soil};
+  W.soil5=W.soil!=null?W.soil:W.tavg5; W.prec7=sum(d7,x=>(x.rain==null&&x.snow==null)?null:(x.rain||0)+(x.snow||0)); return W;
 }
 function _dzCal(dz,iso){
   const G=_dzGlob(); if(!dz.cal.length) return G.calNone;
