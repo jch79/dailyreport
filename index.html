@@ -4891,6 +4891,12 @@ function renderIrrChart(){
    (empty-morning-c054...)에 kind=forecast_* 라우팅을 추가해서 그걸 통해 호출한다.
    Worker 쪽 추가 코드와 서비스키 발급 안내는 별도로 전달함. */
 
+/* 기상청 API허브(워커 경유) 요청 — 2026-12 확인: 기상청 서버가 요청의 상당수에 응답 없이 멈춤(정상 응답은 1초 안팎).
+   그래서 한 번에 오래 기다리지 않고 4.5초 안에 안 오면 다시 요청, 최대 3번 */
+function _kmaGet(url,tries=3,to=4500){
+  const once=()=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),to); return fetch(url,{signal:c.signal,cache:'no-store'}).then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r; }).finally(()=>clearTimeout(t)); };
+  let p=once(); for(let i=1;i<tries;i++) p=p.catch(()=>new Promise(r=>setTimeout(r,300*i)).then(once)); return p;
+}
 /* 위경도 → 기상청 5km 격자(nx,ny) 변환 (KMA 공식 LCC 투영 공식, 공개 알고리즘) */
 function kmaLatLonToGrid(lat, lon){
   const RE=6371.00877, GRID=5.0, SLAT1=30.0, SLAT2=60.0, OLON=126.0, OLAT=38.0, XO=43, YO=136;
@@ -4989,14 +4995,28 @@ async function fetchWeeklyForecast(){
     const {nx,ny}=kmaLatLonToGrid(loc.lat,loc.lon);
     const now=new Date();
     const vt=kmaVilageBaseTime(now);
-    const tmFc=kmaMidTmFc(now);
-
     const base='https://empty-morning-c054.loveinch2000.workers.dev/';
+    let tmFc=kmaMidTmFc(now);
+    /* 중기예보: 최신 발표분이 기상청에서 늦게 올라오거나 빠지는 경우(NO_DATA)가 있어
+       직전 발표분(12시간 전)으로 최대 2번 거슬러 올라가 받음 — 받은 발표일과 오늘의 날짜 차이(midOff)만큼 칸을 밀어서 사용 */
+    const _tmPrev=t=>{ const d=new Date(+t.slice(0,4),+t.slice(4,6)-1,+t.slice(6,8),+t.slice(8,10)); d.setHours(d.getHours()-12); return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}${String(d.getHours()).padStart(2,'0')}00`; };
+    const _noData=j=>!(j?.response?.body?.items?.item||[]).length;
+    async function fetchMid(){
+      let t=tmFc, land=null, ta=null;
+      for(let k=0;k<3;k++){
+        [land,ta]=await Promise.all([
+          fetchJson(`${base}?kind=forecast_mid_land&regId=${MID_REGID_LAND}&tmFc=${t}`,'중기육상'),
+          fetchJson(`${base}?kind=forecast_mid_ta&regId=${MID_REGID_TA}&tmFc=${t}`,'중기기온')]);
+        if(!_noData(land)&&!_noData(ta)) break;
+        if(k<2) t=_tmPrev(t);
+      }
+      tmFc=t; return {land,ta};
+    }
+
     const [vilageRes,midLandRes,midTaRes]=await Promise.all([
       fetchJson(`${base}?kind=forecast_vilage&nx=${nx}&ny=${ny}&base_date=${vt.base_date}&base_time=${vt.base_time}`,'단기예보'),
-      fetchJson(`${base}?kind=forecast_mid_land&regId=${MID_REGID_LAND}&tmFc=${tmFc}`,'중기육상'),
-      fetchJson(`${base}?kind=forecast_mid_ta&regId=${MID_REGID_TA}&tmFc=${tmFc}`,'중기기온'),
-    ]);
+      fetchMid(),
+    ]).then(([v,m])=>[v,m.land,m.ta]);
     clearTimeout(tid);
 
     const vItems=vilageRes?.response?.body?.items?.item||[];
@@ -5029,7 +5049,9 @@ async function fetchWeeklyForecast(){
         const skyNoon=findAt(cat.SKY,'1200'), ptyNoon=findAt(cat.PTY,'1200');
         days.push({date:d,tmx,tmn,icon:wfcstSkyIcon(skyNoon,ptyNoon),pop:popNoon,source:'short'});
       } else {
-        const n=i;
+        const _td=new Date(); _td.setHours(0,0,0,0);
+        const midOff=Math.round((_td-new Date(+tmFc.slice(0,4),+tmFc.slice(4,6)-1,+tmFc.slice(6,8)))/864e5);
+        const n=i+midOff;
         const tmx=taItem[`taMax${n}`]??landItem[`taMax${n}`];
         const tmn=taItem[`taMin${n}`]??landItem[`taMin${n}`];
         const wf=landItem[`wf${n}Am`]||landItem[`wf${n}`]||landItem[`wf${n}Pm`]||'';
@@ -5172,9 +5194,8 @@ async function fetchWeather(){
          조회에 성공하면 기온·습도·풍속·금일 강수량을 이 실측값으로 덮어씀.
          실패해도(네트워크 문제 등) 위에서 이미 구한 격자 예측값이 그대로 남아있어 안전함. */
       try{
-        const _ctrlT=new AbortController();
-        const _tidT=setTimeout(()=>_ctrlT.abort(),8000);
-        const kmaText=await fetch(`https://empty-morning-c054.loveinch2000.workers.dev/?stn=460`,{signal:_ctrlT.signal}).then(r=>r.text()).finally(()=>clearTimeout(_tidT));
+        /* 기상청 서버가 가끔 응답 없이 멈춤 — 6초 안에 안 오면 한 번 더 요청 */
+        const kmaText=await _kmaGet(`https://empty-morning-c054.loveinch2000.workers.dev/?stn=460`).then(r=>r.text());
         const dataLine=kmaText.split('\n').map(l=>l.trim()).find(l=>l && !l.startsWith('#'));
         if(dataLine){
           kmaTodaySuccess=true;
@@ -5215,12 +5236,16 @@ async function fetchWeather(){
         const fetchKmaDay=(obs)=>{
           const ctrl=new AbortController();
           const tid=setTimeout(()=>ctrl.abort(),8000);
-          return fetch(`https://empty-morning-c054.loveinch2000.workers.dev/?path=sfc_aws_day.php&tm2=${dISOToday}&obs=${obs}&stn=460`,{signal:ctrl.signal})
+          return _kmaGet(`https://empty-morning-c054.loveinch2000.workers.dev/?path=sfc_aws_day.php&tm2=${dISOToday}&obs=${obs}&stn=460`)
             .then(r=>r.text()).finally(()=>clearTimeout(tid));
         };
         const [taMaxResT,taMinResT]=await Promise.allSettled([fetchKmaDay('ta_max'), fetchKmaDay('ta_min')]);
-        const kTaMaxT=taMaxResT.status==='fulfilled'?parseDayVal(taMaxResT.value):null;
-        const kTaMinT=taMinResT.status==='fulfilled'?parseDayVal(taMinResT.value):null;
+        let kTaMaxT=taMaxResT.status==='fulfilled'?parseDayVal(taMaxResT.value):null;
+        let kTaMinT=taMinResT.status==='fulfilled'?parseDayVal(taMinResT.value):null;
+        /* 기상청 응답이 끝내 없을 때: 오늘 앞서 받아둔 실측 최저·최고가 있으면 그것을 유지(예측값으로 되돌아가지 않게) */
+        try{ const CK='golf_kma_today_mm_v1', C=JSON.parse(localStorage.getItem(CK)||'{}');
+          if(kTaMaxT!=null&&kTaMinT!=null) localStorage.setItem(CK,JSON.stringify({d:dISOToday,max:kTaMaxT,min:kTaMinT}));
+          else if(C.d===dISOToday){ if(kTaMaxT==null) kTaMaxT=C.max; if(kTaMinT==null) kTaMinT=C.min; } }catch(e){}
         if(taMaxResT.status==='rejected') console.warn('[날씨-오늘] ta_max 조회 실패:',taMaxResT.reason);
         if(taMinResT.status==='rejected') console.warn('[날씨-오늘] ta_min 조회 실패:',taMinResT.reason);
         if(kTaMaxT!=null && kTaMinT!=null){
@@ -5360,7 +5385,7 @@ async function fetchWeather(){
         const fetchKma=(obs)=>{
           const ctrl=new AbortController();
           const tid=setTimeout(()=>ctrl.abort(),8000);
-          return fetch(`https://empty-morning-c054.loveinch2000.workers.dev/?path=sfc_aws_day.php&tm2=${dISO}&obs=${obs}&stn=460`,{signal:ctrl.signal})
+          return _kmaGet(`https://empty-morning-c054.loveinch2000.workers.dev/?path=sfc_aws_day.php&tm2=${dISO}&obs=${obs}&stn=460`)
             .then(r=>r.text()).finally(()=>clearTimeout(tid));
         };
         const [rnDayRes,taMaxRes,taMinRes]=await Promise.allSettled([
@@ -5672,7 +5697,7 @@ async function fetchYearRainRange(year,startMo){
     const tm2=`${year}${String(mo+1).padStart(2,'0')}${String(endDay).padStart(2,'0')}`;
     try{
       const ctrl=new AbortController();const tid=setTimeout(()=>ctrl.abort(),10000);
-      const txt=await fetch(`https://empty-morning-c054.loveinch2000.workers.dev/?path=sfc_aws_day.php&tm1=${tm1}&tm2=${tm2}&obs=rn_day&stn=460`,{signal:ctrl.signal}).then(r=>r.text()).finally(()=>clearTimeout(tid));
+      const txt=await _kmaGet(`https://empty-morning-c054.loveinch2000.workers.dev/?path=sfc_aws_day.php&tm1=${tm1}&tm2=${tm2}&obs=rn_day&stn=460`).then(r=>r.text()).finally(()=>clearTimeout(tid));
       Object.assign(map,parseKmaRnDayText(txt));
     }catch(e){ console.warn(`[강우량] ${year}년 ${mo+1}월 조회 실패`,e); }
     await new Promise(res=>setTimeout(res,120)); /* 연속 요청 부담 완화 */
@@ -9457,7 +9482,7 @@ function _histParseDayVal(txt){
 function fetchHistDayTemp(dISO){
   const fetchOne=(obs)=>{
     const ctrl=new AbortController();const tid=setTimeout(()=>ctrl.abort(),8000);
-    return fetch(`https://empty-morning-c054.loveinch2000.workers.dev/?path=sfc_aws_day.php&tm2=${dISO}&obs=${obs}&stn=460`,{signal:ctrl.signal}).then(r=>r.text()).finally(()=>clearTimeout(tid));
+    return _kmaGet(`https://empty-morning-c054.loveinch2000.workers.dev/?path=sfc_aws_day.php&tm2=${dISO}&obs=${obs}&stn=460`).then(r=>r.text()).finally(()=>clearTimeout(tid));
   };
   return Promise.all([fetchOne('ta_max'),fetchOne('ta_min')]).then(([maxTxt,minTxt])=>{
     const tmax=_histParseDayVal(maxTxt),tmin=_histParseDayVal(minTxt);
@@ -11709,7 +11734,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-05',items:['병해 발생 위험: 카드를 상위 3개 → 전체(위험도 순) 좌우 스크롤 · 카드 병해 이름 누르면 병해 정보 팝업 · 「방제 약제 보기」는 자료실 이동 대신 팝업(약제 줄 누르면 약제 정보, ‹ 뒤로)','🛡️ 예방 살포 팝업: 약제를 누르면 약제 정보(자료실 카드) + 그날 같이 살포한 비료·농약(같은 처리지역·다른 처리지역) 팝업','병해 발생 위험 추이: 발생 시기(달력)·온도 조건상 발병 가능성이 없는 병해는 기본 숨김 — 「발생 가능 병해만 / 모두 보기」 선택','병해 발생 위험: 피시움 루트디스펑션(그린)·피시움 루트랏(그린·티) 추가 — 감염/발현·고온강우/서늘과습 2개 규칙',
+  {date:'2026-12-05',items:['병해 예방 판단: 혼합제가 같은 조합으로 카탈로그에 없으면 성분 하나하나를 단일 성분 약제와 비교해 가장 효과 높은 성분 기준으로 판단(예: 그린팡 → 아족시스트로빈=헤리티지, 프로피코나졸=배너)','병해 예방 판단: 상표명이 종신 카탈로그에 없으면 같은 유효성분(조합 동일) 약제의 효과 점수·주기로 판단 — 팝업·카드에 「성분 동일 ○○ 기준」 표시','기상청 날씨 수신 보완: 기상청 서버가 응답 없이 멈추는 경우가 잦아 실측(AWS) 요청을 4.5초마다 최대 3번 재요청 · 오늘 최저·최고는 앞서 받은 실측 유지 · 중기예보 최신 발표분이 없으면(NO_DATA) 직전 발표분 사용(이번 주 예보 4~7일 빈칸 해결)','병해 발생 위험: 카드를 상위 3개 → 전체(위험도 순) 좌우 스크롤 · 카드 병해 이름 누르면 병해 정보 팝업 · 「방제 약제 보기」는 자료실 이동 대신 팝업(약제 줄 누르면 약제 정보, ‹ 뒤로)','🛡️ 예방 살포 팝업: 약제를 누르면 약제 정보(자료실 카드) + 그날 같이 살포한 비료·농약(같은 처리지역·다른 처리지역) 팝업','병해 발생 위험 추이: 발생 시기(달력)·온도 조건상 발병 가능성이 없는 병해는 기본 숨김 — 「발생 가능 병해만 / 모두 보기」 선택','병해 발생 위험: 피시움 루트디스펑션(그린)·피시움 루트랏(그린·티) 추가 — 감염/발현·고온강우/서늘과습 2개 규칙',
     '병해 발생 위험: 지온(5일)·강수+적설(7일) 값이 계산되지 않던 문제 수정 — 썸머패치·홍색설부병 위험도 정상화',
     '⚙️ 병해 발생 위험 「설정」: 병해별 위험도 판단 근거 팝업(발생 시기·기상 조건·예방 살포, 오늘 값으로 미리보기) + 기준값·조건 변수·구역·사용 여부 수정, 공통 기준(시기 가중치·예방 감소·효과 점수 기준) 수정 · 팀 공유 설정·내보내기 포함',
     '🛡️ 병해 발생 위험: 추이 차트에서 🛡️ 표시 병해를 누르면 예방 살포 내역 팝업(살포일·약제·처리지역·사용량·효과·경과/주기, 날짜 누르면 그날 일지) · 처음 화면은 그린(벤트) 기준',
@@ -20376,12 +20401,32 @@ function _dzProtect(dz,iso){
   const di=_dzDisIdx(dz); if(di<0||typeof _jarEnt!=='function') return null;
   let best=null; const all=[];
   const G=_dzGlob(); gdRO().forEach(r=>{ const ri=recIsoDate(r.date); if(!ri||ri>iso||ri<_dzAdd(iso,-G.lookback)) return;
-    (r.matUseRows||[]).forEach((b,bi)=>{ const az=_dzAreaZone(b.areaName); if(_dzZone!=='all'&&az&&az!==_dzZone) return; (b.items||[]).forEach((it,ii)=>{ const e=it.brandName&&_jarEnt(it.brandName); if(!e) return; const j=e.js.find(x=>x.di===di&&_jarEffNum(x.r[11])>=G.effMin); if(!j) return;
+    (r.matUseRows||[]).forEach((b,bi)=>{ const az=_dzAreaZone(b.areaName); if(_dzZone!=='all'&&az&&az!==_dzZone) return; (b.items||[]).forEach((it,ii)=>{ if(it.type&&it.type!=='pest') return; const e=it.brandName&&_jarEnt(it.brandName); let j=e&&e.js.find(x=>x.di===di&&_jarEffNum(x.r[11])>=G.effMin), via=null;
+      if(!j){ const m=_dzAiMatch(di,e,it); if(m&&_jarEffNum(m.r[11])>=G.effMin){ j=m; const nm=String(m.r[0]).split(/[,，]/)[0].trim(); via=m.comp?`성분 ${m.comp} → ${nm} 기준`:`성분 동일 ${nm} 기준`; } }
+      if(!j) return;
       const cyc=String(j.r[12]||'').match(/(\d+)(?:\s*~\s*(\d+))?/); const cmin=cyc?+cyc[1]:14, cmax=cyc?+(cyc[2]||cyc[1]):14;
       const days=Math.round((new Date(iso)-new Date(ri))/864e5);
-      const rec={iso:ri,days,cmin,cmax,name:it.brandName,eff:j.r[11],area:b.areaName||'',amount:it.amount||'',ai:j.r[1],frac:j.r[4],active:days<=cmax,date:r.date,bi,ii};
+      const rec={iso:ri,days,cmin,cmax,name:it.brandName,eff:j.r[11],area:b.areaName||'',amount:it.amount||'',ai:j.r[1],frac:j.r[4],active:days<=cmax,date:r.date,bi,ii,via};
       all.push(rec); if(days<=cmax && (!best||ri>best.iso)) best=rec; }); }); });
   if(best) best.all=all.sort((a,b)=>b.iso.localeCompare(a.iso));
+  return best;
+}
+/* 상표명이 종신 카탈로그에 없을 때: 같은 유효성분(조합까지 동일)인 카탈로그 약제의 이 병 효과 점수를 대신 사용 */
+const _DZ_FORM_RE=/(입상수화제|액상수화제|분산성액제|유현탁제|액상현탁제|미탁제|유탁제|수화제|유제|액제|입제|수용제|분제|캡슐현탁제|정제)$/;
+function _dzKoAiKey(s){ return String(s||'').replace(/\(.*?\)/g,'').split(/[,，+.·ㆍ\/]/).map(x=>x.replace(/\s/g,'').replace(_DZ_FORM_RE,'').replace(/[\d.%]+/g,'').replace(/크로/g,'클로').replace(/풀루/g,'플루').replace(/제프$/,'제브').replace(/-/g,'')).filter(x=>x.length>1).sort().join('+'); }
+function _dzAiMatch(di,e,it){
+  const D=JAR_DATA.d[di]; if(!D) return null;
+  const en=e&&e.aik, ko=new Set([_dzKoAiKey(it&&it.product), e&&_dzKoAiKey(e.aiKo)].filter(Boolean));
+  if(!en&&!ko.size) return null;
+  let best=null; D.r.forEach(r=>{ const ok=(en&&_jarAiKey(String(r[3]).replace(/\s*[\d.]+%/g,''))===en)||ko.has(_dzKoAiKey(r[1])); if(ok&&(!best||_jarEffNum(r[11])>_jarEffNum(best.r[11]))) best={di,r}; });
+  if(best) return best;
+  /* 혼합제인데 같은 조합이 카탈로그에 없으면: 성분 하나하나를 단일 성분 카탈로그 약제와 비교해 가장 효과 높은 성분 기준 */
+  const kos=[...ko].flatMap(k=>k.split('+')), ens=en?en.split('+'):[];
+  if(kos.length<2&&ens.length<2) return null;
+  D.r.forEach(r=>{ const rk=_dzKoAiKey(r[1]), re=_jarAiKey(String(r[3]).replace(/\s*[\d.]+%/g,''));
+    if(rk.includes('+')) return; /* 카탈로그 쪽은 단일 성분만 */
+    const hit=kos.includes(rk)?rk:(re&&!re.includes('+')&&ens.includes(re)?(String(r[1]).replace(/\s/g,'')):null);
+    if(hit&&(!best||_jarEffNum(r[11])>_jarEffNum(best.r[11]))) best={di,r,comp:String(r[1]).replace(/\s/g,'')}; });
   return best;
 }
 function _dzLevel(v){ return v>=75?['위험','#c0392b','#fdecea']:v>=50?['경계','#e67e22','#fff1e0']:v>=25?['주의','#d4a017','#fff9e0']:['낮음','#2e8b57','#eef8f0']; }
@@ -20423,7 +20468,7 @@ function dzRender(force){
       <div style="display:flex;align-items:center;gap:6px;"><b ${di>=0?`onclick="dzDisPop(${di},'info','${x.d.k}')" title="병해 정보 보기"`:''} style="font-size:14px;color:#1a1a1a;${di>=0?'cursor:pointer;text-decoration:underline dotted #999;text-underline-offset:3px;':''}">${E(x.d.t)}</b><span style="font-size:10px;color:#666;">${zones(x.d)}</span><span style="margin-left:auto;font-size:11px;font-weight:900;color:${col};">${lv} ${x.score}</span></div>
       <div style="height:7px;background:#fff;border-radius:4px;margin:5px 0;overflow:hidden;"><div style="width:${x.score}%;height:100%;background:${col};"></div></div>
       <div style="display:flex;flex-wrap:wrap;gap:3px;">${x.why.filter(Boolean).map(t=>`<span style="font-size:10px;padding:0 6px;border-radius:100px;background:#fff;border:1px solid #e3e3e3;color:#444;white-space:nowrap;">${E(t)}</span>`).join('')}<span style="font-size:10px;padding:0 6px;border-radius:100px;background:#fff;border:1px solid #e3e3e3;color:#444;">시기 ${x.cal>=1?'주 발생기':x.cal>=0.6?'발생 가능':'비발생기'}</span></div>
-      ${x.prot?`<div style="font-size:10.5px;color:#1f4e79;margin-top:4px;">🛡️ 예방 중 — ${E(x.prot.name)}(효과 ${E(x.prot.eff)}) ${dl(x.prot.iso)} 살포 · D+${x.prot.days} / 주기 ${x.prot.cmin}~${x.prot.cmax}일${x.prot.days>=x.prot.cmin?' · <b style="color:#c0392b;">재살포 시기</b>':''} (위험도 ${x.raw}→${x.score})</div>`:''}
+      ${x.prot?`<div style="font-size:10.5px;color:#1f4e79;margin-top:4px;">🛡️ 예방 중 — ${E(x.prot.name)}(효과 ${E(x.prot.eff)}${x.prot.via?` · ${E(x.prot.via)}`:''}) ${dl(x.prot.iso)} 살포 · D+${x.prot.days} / 주기 ${x.prot.cmin}~${x.prot.cmax}일${x.prot.days>=x.prot.cmin?' · <b style="color:#c0392b;">재살포 시기</b>':''} (위험도 ${x.raw}→${x.score})</div>`:''}
       ${x.fut.length?`<div style="font-size:10.5px;color:#555;margin-top:4px;">앞으로 3일: ${x.fut.map((v,i)=>`<span style="display:inline-block;min-width:34px;text-align:center;margin-right:2px;padding:0 4px;border-radius:5px;background:${_dzCellCol(v)};color:${v>=50?'#fff':'#333'};font-weight:800;">${dl(cols[14+i])} ${v}</span>`).join('')}</div>`:''}
       ${prods.length?`<div style="font-size:10.5px;color:#2d5016;margin-top:4px;">💊 보유 약제: ${prods.map(L=>`<b>${E(L.names[0])}</b> ${E(L.eff)}`).join(' · ')}</div>`:''}
       ${di>=0?`<div style="margin-top:5px;"><span onclick="dzDisPop(${di},'drug','${x.d.k}')" style="font-size:10px;padding:2px 7px;border:1px solid #3B6D11;border-radius:5px;background:#fff;color:#3B6D11;cursor:pointer;font-weight:700;">📚 방제 약제 보기</span></div>`:''}
@@ -20481,12 +20526,12 @@ function dzShowProt(k){
   const di=_dzDisIdx(dz);
   w.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:14px 16px;">
     <div style="display:flex;align-items:center;gap:6px;"><b style="font-size:15px;">🛡️ ${E(dz.t)} — 예방 살포 내역</b><button onclick="document.getElementById('dz-prot-pop').remove()" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
-    <div style="font-size:11.5px;color:#555;margin:4px 0 8px;">${dl(iso)} 기준 최근 35일 · ${_dzZone==='all'?'전체 구역':DZ_ZONES[_dzZone]+' 처리지역'} · 이 병에 효과 ${_dzGlob().effMin}점 이상 약제만 (효과 점수·주기 = 자료실 종신 자료)</div>
+    <div style="font-size:11.5px;color:#555;margin:4px 0 8px;">${dl(iso)} 기준 최근 35일 · ${_dzZone==='all'?'전체 구역':DZ_ZONES[_dzZone]+' 처리지역'} · 이 병에 효과 ${_dzGlob().effMin}점 이상 약제만 (효과 점수·주기 = 자료실 종신 자료 · 카탈로그에 없는 상표는 같은 성분 약제, 혼합제는 성분별 최고 효과 기준)</div>
     <div style="padding:8px 10px;border-radius:9px;background:${p.days>=p.cmin?'#fff1e0':'#eef5ff'};border:1px solid ${p.days>=p.cmin?'#f3c58a':'#a9c6ea'};font-size:12px;margin-bottom:8px;">
-      지금 유효: <a href="javascript:void(0)" onclick="dzDrugPop('${k}','${p.iso}',${p.bi},${p.ii})" style="color:#185FA5;font-weight:800;">${E(p.name)}</a> (효과 ${E(p.eff)}) · ${dl(p.iso)} 살포 · <b>D+${p.days}</b> / 주기 ${p.cmin}~${p.cmax}일 ${p.days>=p.cmin?'→ <b style="color:#c0392b;">재살포 시기</b>':`→ 약 ${p.cmin-p.days}일 더 유효`}</div>
+      지금 유효: <a href="javascript:void(0)" onclick="dzDrugPop('${k}','${p.iso}',${p.bi},${p.ii})" style="color:#185FA5;font-weight:800;">${E(p.name)}</a>${p.via?` <span style="font-size:11px;color:#a35b00;">(${E(p.via)})</span>`:''} (효과 ${E(p.eff)}) · ${dl(p.iso)} 살포 · <b>D+${p.days}</b> / 주기 ${p.cmin}~${p.cmax}일 ${p.days>=p.cmin?'→ <b style="color:#c0392b;">재살포 시기</b>':`→ 약 ${p.cmin-p.days}일 더 유효`}</div>
     <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
       <tr style="background:#f3f6f9;"><th style="text-align:left;padding:5px;">살포일</th><th style="text-align:left;padding:5px;">약제</th><th style="text-align:left;padding:5px;">처리지역 · 사용량</th><th style="padding:5px;">효과</th><th style="padding:5px;">경과 / 주기</th></tr>
-      ${p.all.map(a=>`<tr style="border-bottom:1px solid #eee;${a.active?'':'color:#999;'}"><td style="padding:5px;white-space:nowrap;"><a href="javascript:void(0)" onclick="document.getElementById('dz-prot-pop').remove();dzGoDate('${a.iso}')" style="color:#185FA5;">${dl(a.iso)}</a></td><td style="padding:5px;"><a href="javascript:void(0)" onclick="dzDrugPop('${k}','${a.iso}',${a.bi},${a.ii})" title="약제 정보 · 같이 뿌린 자재 보기" style="color:#185FA5;font-weight:800;">${E(a.name)} ›</a><div style="font-size:10.5px;color:#888;">${E(a.ai)} · FRAC ${E(a.frac)}</div></td><td style="padding:5px;">${E(a.area)}${a.amount?` · ${E(a.amount)}/㎡`:''}</td><td style="padding:5px;text-align:center;font-weight:800;">${E(a.eff)}</td><td style="padding:5px;text-align:center;white-space:nowrap;">D+${a.days} / ${a.cmin}~${a.cmax}일${a.active?'':'<br><span style="font-size:10px;">만료</span>'}</td></tr>`).join('')}
+      ${p.all.map(a=>`<tr style="border-bottom:1px solid #eee;${a.active?'':'color:#999;'}"><td style="padding:5px;white-space:nowrap;"><a href="javascript:void(0)" onclick="document.getElementById('dz-prot-pop').remove();dzGoDate('${a.iso}')" style="color:#185FA5;">${dl(a.iso)}</a></td><td style="padding:5px;"><a href="javascript:void(0)" onclick="dzDrugPop('${k}','${a.iso}',${a.bi},${a.ii})" title="약제 정보 · 같이 뿌린 자재 보기" style="color:#185FA5;font-weight:800;">${E(a.name)} ›</a>${a.via?`<div style="font-size:10.5px;color:#a35b00;">↳ ${E(a.via)} 효과</div>`:''}<div style="font-size:10.5px;color:#888;">${E(a.ai)} · FRAC ${E(a.frac)}</div></td><td style="padding:5px;">${E(a.area)}${a.amount?` · ${E(a.amount)}/㎡`:''}</td><td style="padding:5px;text-align:center;font-weight:800;">${E(a.eff)}</td><td style="padding:5px;text-align:center;white-space:nowrap;">D+${a.days} / ${a.cmin}~${a.cmax}일${a.active?'':'<br><span style="font-size:10px;">만료</span>'}</td></tr>`).join('')}
     </table>
     <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">${di>=0?`<button class="btn btn-sm" onclick="dzDisPop(${di},'drug','${k}')">📚 ${E(dz.t)} 방제 약제 보기</button>`:''}<button class="btn btn-sm" onclick="document.getElementById('dz-prot-pop').remove()">닫기</button></div>
   </div>`;
@@ -20501,7 +20546,7 @@ function dzDrugPop(k,iso,bi,ii){
   const dl=s=>{ const d=new Date(s+'T00:00:00'); return `${d.getMonth()+1}/${d.getDate()}(${'일월화수목금토'[d.getDay()]})`; };
   const TL={pest:['농약','#c0392b','#fdecea'],fert:['비료','#2e7d32','#e8f5e9'],sand:['모래','#8d6e63','#f3ece8'],manual:['직접입력','#555','#f1f1f1']};
   const kindOf=x=>{ if(x.type!=='pest') return ''; const e=x.brandName&&_jarEnt(x.brandName); return e?e.kind:''; };
-  const effOf=x=>{ if(di<0||x.type!=='pest') return ''; const e=x.brandName&&_jarEnt(x.brandName); const j=e&&e.js.find(y=>y.di===di); return j?j.r[11]:''; };
+  const effOf=x=>{ if(di<0||x.type!=='pest') return ''; const e=x.brandName&&_jarEnt(x.brandName); let j=e&&e.js.find(y=>y.di===di); if(!j){ const m=_dzAiMatch(di,e,x); if(m) return m.r[11]+'*'; } return j?j.r[11]:''; };
   const row=(x,bj,ij,sel)=>{ const [tl,tc,tb]=TL[x.type]||TL.manual, e=x.type==='pest'&&x.brandName&&_jarEnt(x.brandName), ef=effOf(x);
     return `<tr style="${sel?'background:#fff7e0;':''}border-bottom:1px solid #eef1f4;">
       <td style="padding:5px;white-space:nowrap;"><span style="font-size:10px;font-weight:800;color:${tc};background:${tb};border-radius:4px;padding:0 5px;">${tl}</span></td>
@@ -20524,7 +20569,7 @@ function dzDrugPop(k,iso,bi,ii){
   w.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:14px 16px;">
     <div style="display:flex;align-items:center;gap:6px;"><button onclick="document.getElementById('dz-drug-pop').remove()" title="예방 살포 내역으로" style="border:none;background:none;font-size:16px;cursor:pointer;color:#1f4e79;padding:0 4px;">‹</button><b style="font-size:15px;">💊 ${E(it.brandName)} — 약제 정보</b><button onclick="document.getElementById('dz-drug-pop').remove();document.getElementById('dz-prot-pop')?.remove();" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
     <div class="jr-sec">🧪 같이 살포한 자재 — <a href="javascript:void(0)" onclick="document.getElementById('dz-drug-pop').remove();document.getElementById('dz-prot-pop')?.remove();dzGoDate('${iso}')" style="color:#185FA5;">${dl(iso)}</a> · ${E(B.areaName||'처리지역 미입력')}${B.memo?` <span class="jr-muted">(${E(B.memo)})</span>`:''}</div>
-    ${tbl((B.items||[]).map((x,ij)=>row(x,bi,ij,ij===ii)).join(''))}
+    ${tbl((B.items||[]).map((x,ij)=>row(x,bi,ij,ij===ii)).join(''))}<div class="jr-muted" style="margin-top:3px;">효과 점수 옆 * = 카탈로그에 없는 상표라 같은 성분(혼합제는 성분별) 약제 기준</div>
     ${others.length?`<div class="jr-sec">📍 같은 날 다른 처리지역</div>${others.map(o=>`<div style="font-size:11.5px;margin-bottom:4px;padding:5px 8px;border:1px solid #eef1f4;border-radius:8px;"><b>${E(o.b.areaName||'처리지역 미입력')}</b> · ${(o.b.items||[]).map((x,ij)=>{ const t=(TL[x.type]||TL.manual); const e2=x.type==='pest'&&x.brandName; return `<span style="white-space:nowrap;color:${t[1]};">${e2?`<a href="javascript:void(0)" onclick="dzDrugPop('${k}','${iso}',${o.bj},${ij})" style="color:${t[1]};font-weight:700;">${E(x.brandName)}</a>`:E(x.brandName||'')}${x.amount?` <span style="color:#888;">${E(x.amount)}</span>`:''}</span>`; }).join(' · ')}</div>`).join('')}`:''}
     <div class="jr-sec">📚 약제 정보 <span class="jr-muted" style="font-weight:500;">(자료실)</span></div>
     ${info}
