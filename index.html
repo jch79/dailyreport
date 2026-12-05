@@ -1951,7 +1951,7 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
 <!-- ══════════════ 검색 ══════════════ -->
 <div class="panel" id="panel-search">
   <div class="search-box">
-    <input type="text" id="search-kw" autocomplete="off" placeholder="약품명, 자재명, 작업내용, 장비, 작업자, 병 이름 검색 (자료실 포함)..." oninput="runSearch()">
+    <input type="text" id="search-kw" autocomplete="off" placeholder="약품명, 자재명, 작업내용, 장비, 작업자, 병 이름 검색 (자료실 포함)..." oninput="searchInput()" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();runSearch(true);}">
     <button class="btn btn-primary btn-sm" onclick="runSearch()">검색</button>
   </div>
   <div style="margin-bottom:10px;font-size:11px;color:#888;">최근 검색어: <span id="recent-chips"></span></div>
@@ -6757,14 +6757,23 @@ function hl(t,k){
 /* 검색어/대상 문자열 모두 공백을 제거하고 소문자로 통일해서 비교 —
    "8월 14일"처럼 원본에 띄어쓰기가 있어도 "8월14일"로 붙여서 검색하면 찾아지도록 함 */
 function _searchNorm(s){return (s==null?'':String(s)).toLowerCase().replace(/\s+/g,'');}
-function runSearch(){
+/* 입력 중에는 잠깐 멈췄을 때(0.25초) 한 번만 검색 — 한글 자모 하나 칠 때마다 전체 검색이 돌던 것 개선.
+   최근 검색어는 Enter·검색 버튼·칩 또는 1.5초 이상 멈췄을 때만 저장 (예전: 「페」「페어」「페어웨」… 글자마다 저장됨) */
+let _srchT=null, _srchSaveT=null, _srchPestKind=null;
+/* 예전에 글자마다 쌓인 최근 검색어 정리(1회): 다른 검색어의 앞부분인 것 제거 */
+setTimeout(()=>{ try{ const rc=gr(); const c=rc.filter(x=>!rc.some(y=>y!==x&&y.startsWith(x))); if(c.length!==rc.length){ sr(c); if(typeof renderRecentChips==='function') renderRecentChips(); } }catch(e){} },1500);
+function searchInput(){ clearTimeout(_srchT); clearTimeout(_srchSaveT); _srchT=setTimeout(()=>runSearch(false),250); _srchSaveT=setTimeout(_srchSaveRecent,1500); }
+function _srchSaveRecent(){ const kw=(document.getElementById('search-kw')?.value||'').trim(); if(!kw) return; let rc=gr().filter(x=>x!==kw && !kw.startsWith(x));   /* 치다 만 앞부분(「페어」 등)은 지움 */ rc.unshift(kw); if(rc.length>8) rc=rc.slice(0,8); sr(rc); renderRecentChips(); }
+function runSearch(commit){
+  clearTimeout(_srchT);
   const kw=document.getElementById('search-kw').value.trim();
   const el=document.getElementById('search-results');
   closeSearchDetail();
   if(!kw){el.innerHTML='<div class="no-res">검색어를 입력하세요</div>';return;}
-  let rc=gr().filter(x=>x!==kw);rc.unshift(kw);if(rc.length>8)rc=rc.slice(0,8);sr(rc);renderRecentChips();
+  if(commit!==false){ clearTimeout(_srchSaveT); _srchSaveRecent(); }
+  _srchPestKind=null;
 
-  const all=gd();const kwL=_searchNorm(kw);const results=[];
+  const all=gdRO();   /* 읽기 전용 캐시 — 검색은 기록을 바꾸지 않음 */const kwL=_searchNorm(kw);const results=[];
   const sCls={Mowing:'mow',Work:'wrk','기타':'etc','자재사용':'mat','날씨':'etc','비고':'etc','볼스피드':'etc','관수':'etc','예고':'etc','작업자':'etc'};
 
   all.forEach((r,ri)=>{
@@ -6837,9 +6846,8 @@ function runSearch(){
         let pestKind = '';
         if(item.type==='pest' && item.brandName){
           try{
-            const pl = getPestList();
-            const pd = pl.find(x=>x.name===item.brandName);
-            if(pd && pd.type) pestKind = pd.type;
+            if(!_srchPestKind){ _srchPestKind={}; getPestList().forEach(x=>{ if(x&&x.name&&x.type) _srchPestKind[x.name]=x.type; }); }   /* 검색 1회에 한 번만 읽음 (예전: 자재 항목마다 농약 목록 전체를 다시 읽어 느렸음) */
+            pestKind = _srchPestKind[item.brandName]||'';
           }catch(e){}
         }
 
@@ -6952,11 +6960,13 @@ function runSearch(){
 let _srchView='all';
 function _jarNameKeys(s){ return String(s||'').split(/[,，]/).map(x=>x.replace(/\(.*?\)/g,'').replace(/\s/g,'')).filter(Boolean); }
 /* 작업일보 농약 사용 기록: 이름 → [{ri,date,area,amount}] (최신순) */
+let _jarUseCache=null, _jarUseVer=-1;
 function _jarUseMap(){
-  const m={}; const all=gd();
+  if(_jarUseCache && _jarUseVer===_gdRoVer) return _jarUseCache;
+  const m={}; const all=gdRO();
   all.forEach((r,ri)=>(r.matUseRows||[]).forEach(b=>(b.items||[]).forEach(it=>{ const n=String(it.brandName||'').replace(/\(.*?\)/g,'').replace(/\s/g,''); if(!n) return;
     (m[n]=m[n]||[]).push({ri,date:r.date,iso:recIsoDate(r.date)||'',area:b.areaName||'',amount:it.amount||''}); })));
-  Object.values(m).forEach(a=>a.sort((x,y)=>y.iso.localeCompare(x.iso))); return m;
+  Object.values(m).forEach(a=>a.sort((x,y)=>y.iso.localeCompare(x.iso))); _jarUseCache=m; _jarUseVer=_gdRoVer; return m;
 }
 function _jarCalNow(d){
   try{ const now=new Date(), wk=now.getMonth()*4+Math.min(3,Math.floor((now.getDate()-1)/7.75)); const k=d.t.replace(/\s/g,'').slice(0,4);
@@ -11692,6 +11702,7 @@ function checkBackupReminder(){
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
   {date:'2026-12-05',items:[
+    '⚡ 검색 속도 개선: 입력이 잠깐 멈췄을 때만 검색(0.25초) · 자재 항목마다 농약 목록 전체를 다시 읽던 부분 제거 · 기록 읽기 캐시 사용 · 최근 검색어가 글자마다(「페」「페어」…) 저장되던 문제 수정 (Enter·검색 버튼·1.5초 멈춤 때만 저장)',
     '🔍 검색 탭이 📚 자료실까지 검색: 전체·작업일보·자료실 구분 · 약제 카드(성분·FRAC·㎡당·적용 병해별 효과 점수 + 작업일보 사용 날짜, 누르면 그날 일보) · 병 이름은 방제 약제 전부를 효과 높은 순으로(보유 약제 강조) · 살충제 카드',
     '📚 자료실 적용 살균제 표에 「효과」 점수 칸 추가(숫자 + 4칸 막대, 제목 누르면 높은 순 정렬)',
     '📚 자료실 탭 추가 — 종신 카탈로그(잔디 약제 자료) 정리: 병해 32종별 병원균·발병조건·증상·경종적 방제 + 적용 살균제 561건(성분·제형·FRAC·㎡당 사용량·주기·이동성·특징, 「보유」 표시) · 병 발생시기 달력(이번 주 표시) · 살충제 33종(IRAC) · FRAC 분류표 · 제형/혼용 순서/살포물량·노즐 가이드 · 통합 검색',
