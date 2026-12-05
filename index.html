@@ -11709,7 +11709,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-05',items:['병해 발생 위험: 피시움 루트디스펑션(그린)·피시움 루트랏(그린·티) 추가 — 감염/발현·고온강우/서늘과습 2개 규칙',
+  {date:'2026-12-05',items:['병해 발생 위험 추이: 발생 시기(달력)·온도 조건상 발병 가능성이 없는 병해는 기본 숨김 — 「발생 가능 병해만 / 모두 보기」 선택','병해 발생 위험: 피시움 루트디스펑션(그린)·피시움 루트랏(그린·티) 추가 — 감염/발현·고온강우/서늘과습 2개 규칙',
     '병해 발생 위험: 지온(5일)·강수+적설(7일) 값이 계산되지 않던 문제 수정 — 썸머패치·홍색설부병 위험도 정상화',
     '⚙️ 병해 발생 위험 「설정」: 병해별 위험도 판단 근거 팝업(발생 시기·기상 조건·예방 살포, 오늘 값으로 미리보기) + 기준값·조건 변수·구역·사용 여부 수정, 공통 기준(시기 가중치·예방 감소·효과 점수 기준) 수정 · 팀 공유 설정·내보내기 포함',
     '🛡️ 병해 발생 위험: 추이 차트에서 🛡️ 표시 병해를 누르면 예방 살포 내역 팝업(살포일·약제·처리지역·사용량·효과·경과/주기, 날짜 누르면 그날 일지) · 처음 화면은 그린(벤트) 기준',
@@ -20192,6 +20192,7 @@ function jarOpenDrugKey(k){ _jarTab='dict'; _jarDict.sel=k; _jarDict.kind='전�
    코스 초종: 그린 = 벤트그래스(B) · 티 = 켄터키블루그래스(K) · 페어웨이 = 한국잔디(Z)
    기상 캐시는 이 기기에만 저장(golf_dis_wx_v1, 내보내기·동기화 대상 아님) */
 const DZ_WX_KEY='golf_dis_wx_v1';
+let _dzShowAll=false;   /* 위험도 추이: 시기·온도상 해당 없는 병해 숨김(기본) */
 let _dzZone='B', _dzKey='', _dzFetching=false, _dzIsoCur='';   /* 처음엔 그린(벤트) */
 const DZ_ZONES={B:'그린(벤트)',K:'티(KB)',Z:'페어웨이(한국잔디)'};
 const _dzR=(x,a,b)=>x==null||isNaN(x)?0:Math.max(0,Math.min(1,(x-a)/(b-a)));            /* 경사 */
@@ -20386,6 +20387,15 @@ function _dzProtect(dz,iso){
 function _dzLevel(v){ return v>=75?['위험','#c0392b','#fdecea']:v>=50?['경계','#e67e22','#fff1e0']:v>=25?['주의','#d4a017','#fff9e0']:['낮음','#2e8b57','#eef8f0']; }
 function _dzCellCol(v){ return v>=75?'#c0392b':v>=50?'#e67e22':v>=25?'#f1c40f':v>=10?'#bfe3c6':'#eef3ee'; }
 function dzSetZone(z){ _dzZone=z; dzRender(true); }
+function dzToggleAll(){ _dzShowAll=!_dzShowAll; dzRender(true); }
+/* 그날 발생 시기(달력)와 온도 조건만 봤을 때 발병 가능성이 있는지 (습도·강우는 보지 않음) */
+const _DZ_TVARS=new Set(['tmax3','tmin3','tavg5','soil5']);
+function _dzSeasonTempOK(d,w,c){
+  if(_dzCal(d,c)<=_dzGlob().calOff) return false;
+  if(d.sk){ const T=w.tavg5; return T==null||(T>=d.sk.tLo&&T<=d.sk.tHi); }
+  return (d.sets||[]).some(S=>(S.f||[]).every(F=>{ const al=(F.alts||[]); if(!al.length||!al.every(a=>_DZ_TVARS.has(a.v))) return true;
+    if(al.some(a=>w[a.v]==null)) return true; return Math.max(...al.map(a=>_dzAlt(a,w)))>0; }));
+}
 function dzRender(force){
   const root=document.getElementById('dz-root'); if(!root||typeof JAR_DATA==='undefined') return;
   let iso=null; try{ iso=getPickerISO(); }catch(e){} if(!iso) iso=_dzIso(new Date());
@@ -20397,11 +20407,11 @@ function dzRender(force){
   const M=_dzDayMap(Array.from({length:13+7+fc},(_,i)=>_dzAdd(iso,i-19)).concat(cols));
   const own=typeof _jarOwnSet==='function'?_jarOwnSet():new Set();
   const list=DZ_DIS.filter(d=>!d.off&&(_dzZone==='all'||d.h.includes(_dzZone))).map(d=>{
-    const risk=cols.map(c=>{ const w=_dzWin(M,c); const [fit]=_dzFit(d,w); return Math.round(100*_dzCal(d,c)*fit); });
+    let ok=false; const risk=cols.map(c=>{ const w=_dzWin(M,c); const [fit]=_dzFit(d,w); if(!ok&&_dzSeasonTempOK(d,w,c)) ok=true; return Math.round(100*_dzCal(d,c)*fit); });
     const w=_dzWin(M,iso), [fit,why]=_dzFit(d,w), cal=_dzCal(d,iso), prot=_dzProtect(d,iso);
     let today_=Math.round(100*cal*fit); const raw=today_;
     if(prot){ const G=_dzGlob(); today_=Math.round(today_*(prot.days<=prot.cmin?G.protMin:G.protMax)); }
-    return {d,risk,raw,score:today_,fit,why,cal,prot,fut:risk.slice(14)};
+    return {d,risk,raw,score:today_,fit,why,cal,prot,fut:risk.slice(14),ok:ok||Math.max(...risk)>=10};
   }).sort((a,b)=>Math.max(b.score,...b.fut)-Math.max(a.score,...a.fut));
   const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const zones=d=>[...d.h].map(z=>DZ_ZONES[z].split('(')[0]).join('·');
@@ -20420,7 +20430,8 @@ function dzRender(force){
     </div>`; };
   /* 히트맵 */
   const head=`<tr><th style="position:sticky;left:0;background:#fff;z-index:1;text-align:left;padding:2px 6px;font-size:10.5px;">병해</th>${cols.map((c,i)=>`<th style="font-size:9.5px;font-weight:${c===iso?900:500};color:${i>13?'#a35b00':c===iso?'#1f4e79':'#888'};padding:1px 0;min-width:24px;${i===14?'border-left:2px dashed #e0a800;':''}">${dl(c)}</th>`).join('')}</tr>`;
-  const rows=list.map(x=>`<tr><td ${x.prot?`onclick="dzShowProt('${x.d.k}')" title="눌러서 예방 살포 내용 보기"`:''} style="position:sticky;left:0;background:#fff;z-index:1;font-size:11px;white-space:nowrap;padding:2px 6px;font-weight:700;${x.prot?'cursor:pointer;color:#1f4e79;text-decoration:underline dotted;':''}">${E(x.d.t)}${x.prot?' 🛡️':''}</td>${x.risk.map((v,i)=>`<td title="${dl(cols[i])} ${E(x.d.t)} 위험도 ${v}" style="background:${_dzCellCol(v)};color:${v>=50?'#fff':'#555'};font-size:9.5px;text-align:center;height:20px;border:1px solid #fff;${i===14?'border-left:2px dashed #e0a800;':''}${cols[i]===iso?'outline:2px solid #1f4e79;outline-offset:-2px;':''}">${v>=25?v:''}</td>`).join('')}</tr>`).join('');
+  const shown=_dzShowAll?list:list.filter(x=>x.ok), hidden=list.filter(x=>!x.ok);
+  const rows=shown.map(x=>`<tr><td ${x.prot?`onclick="dzShowProt('${x.d.k}')" title="눌러서 예방 살포 내용 보기"`:''} style="position:sticky;left:0;background:#fff;z-index:1;font-size:11px;white-space:nowrap;padding:2px 6px;font-weight:700;${x.prot?'cursor:pointer;color:#1f4e79;text-decoration:underline dotted;':''}">${E(x.d.t)}${x.prot?' 🛡️':''}</td>${x.risk.map((v,i)=>`<td title="${dl(cols[i])} ${E(x.d.t)} 위험도 ${v}" style="background:${_dzCellCol(v)};color:${v>=50?'#fff':'#555'};font-size:9.5px;text-align:center;height:20px;border:1px solid #fff;${i===14?'border-left:2px dashed #e0a800;':''}${cols[i]===iso?'outline:2px solid #1f4e79;outline-offset:-2px;':''}">${v>=25?v:''}</td>`).join('')}</tr>`).join('');
   /* 기상 띠 (SVG) */
   const W=cols.length*24, Hh=90, ws=cols.map(c=>M[c]||{});
   const tv=ws.flatMap(w=>[w.tmax,w.tmin]).filter(v=>v!=null); const tMin=Math.min(0,...tv,20)-2, tMax=Math.max(30,...tv)+2;
@@ -20443,7 +20454,9 @@ function dzRender(force){
         <button type="button" onclick="dzOpenCfg()" title="병해별 위험도 판단 근거 보기·수정" style="font-size:11px;padding:2px 8px;border-radius:6px;border:1px solid #1f4e79;background:#fff;color:#1f4e79;cursor:pointer;font-weight:700;">⚙️ 설정</button></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">${top.length?top.map(topCard).join(''):`<div style="font-size:12px;color:#2e8b57;padding:8px 10px;background:#eef8f0;border-radius:9px;">🟢 지금 기준으로 주의할 병해가 없습니다 (모든 병해 위험도 10 미만)</div>`}</div>
-    <div style="font-size:11px;font-weight:800;color:#1f4e79;margin:12px 0 4px;">📈 위험도 추이 — 최근 14일${fc?' + 앞으로 3일(점선 오른쪽)':''}</div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 4px;"><span style="font-size:11px;font-weight:800;color:#1f4e79;">📈 위험도 추이 — 최근 14일${fc?' + 앞으로 3일(점선 오른쪽)':''}</span>
+      ${hidden.length?`<span style="margin-left:auto;display:inline-flex;border:1.3px solid #1f4e79;border-radius:100px;overflow:hidden;">${[[false,'발생 가능 병해만'],[true,`모두 보기 (+${hidden.length})`]].map(([v,l])=>`<button type="button" onclick="${_dzShowAll===v?'':'dzToggleAll()'}" style="font-size:10.5px;font-weight:700;padding:2px 9px;border:none;cursor:pointer;background:${_dzShowAll===v?'#1f4e79':'#fff'};color:${_dzShowAll===v?'#fff':'#1f4e79'};">${l}</button>`).join('')}</span>`:''}</div>
+    ${hidden.length&&!_dzShowAll?`<div style="font-size:10px;color:#888;margin:-1px 0 4px;">시기·온도상 지금 발병 가능성이 없어 숨김: ${hidden.map(x=>E(x.d.t)).join(', ')}</div>`:''}
     <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e6ebe2;border-radius:8px;">
       <table style="border-collapse:collapse;">${head}${rows}
         <tr><td style="position:sticky;left:0;background:#fff;z-index:1;font-size:10px;padding:2px 6px;color:#666;vertical-align:top;">기상<br><span style="color:#e74c3c;">최고</span>·<span style="color:#3498db;">최저</span><br><span style="color:#16a085;">● 습도</span><br><span style="color:#5dade2;">■ 강우</span></td><td colspan="${cols.length}" style="padding:0;">${svg}</td></tr>
