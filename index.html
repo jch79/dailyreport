@@ -1283,6 +1283,7 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
 <div class="panel" id="panel-write">
 
   <!-- 상단 저장/초기화/되돌리기 버튼 + 퀵네비 바: nav 헤더 바로 아래에 함께 고정(엑셀 셀고정처럼) -->
+  <div id="dz-alarm-banner" style="display:none;"></div>
   <div id="write-sticky-top" style="position:sticky;z-index:590;background:#fff;padding-top:8px;">
     <div id="write-toolbar" style="display:flex;gap:8px;align-items:center;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;padding:2px 2px 10px;scrollbar-width:none;">
       <!-- 이전 기록 · 보고 있는 날짜 · 다음 기록 (날짜 이동 안전장치 적용) -->
@@ -11733,7 +11734,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-06',items:['작성 탭 상단 바: 「다음날로 복사」 버튼 삭제(날짜 달력에서 빈 날짜 선택 → 「복사해서 작성」으로 대체) · 「✓ 저장」을 그 자리(날짜 오른쪽)로 이동','병해 발생 위험 추이: 칸을 누르면 그 날 위험도 표시(살포로 낮춘 칸은 「날씨 69 → 예방 살포 ×0.4」) — 모바일에서도 확인 가능']},
+  {date:'2026-12-06',items:['병해 설정: 발생 시기를 월별로 직접 지정(달력 대신, 월 버튼을 눌러 비발생→가능→주 발생기) · 피시움블라이트 기본값 6월 가능·7~8월 주 발생·9월 가능','병해 설정(병해별 판단 근거) 상단에 「📝 ○○은 이렇게 판단합니다」 — 시기(주 발생기 달)·날씨 조건을 문장으로 풀고, 지금 날씨 조건별 점수와 가장 부족한 조건·예방 살포·경보 기준을 쉬운 말로 표시','병해 발생 위험: ① 비에 따른 약효 감소(비 10mm마다 경과 +1일, 접촉형 ×1.5·침투이행형 ×0.5) ② 병해·구역별 경보 기준 → 카드 「🔔 살포 권장」·히트맵 진한 테두리 ③ 누적 위험 지수(브라운패치·피시움·라지패치, 살포한 날 0) ④ 작성 탭 상단 경보 배너(오늘 기준·구역별, ✕로 오늘 숨김) ⑤ 설정 안 「📖 위험도 계산 방법」 팝업(단계 설명 + 실제 숫자로 따라가기)','작성 탭 상단 바: 「다음날로 복사」 버튼 삭제(날짜 달력에서 빈 날짜 선택 → 「복사해서 작성」으로 대체) · 「✓ 저장」을 그 자리(날짜 오른쪽)로 이동','병해 발생 위험 추이: 칸을 누르면 그 날 위험도 표시(살포로 낮춘 칸은 「날씨 69 → 예방 살포 ×0.4」) — 모바일에서도 확인 가능']},
   {date:'2026-12-05',items:['병해 발생 위험: 예방 살포 효과를 오늘 카드뿐 아니라 위험도 추이 칸·앞으로 3일에도 날짜별 적용(파란 밑줄 = 살포로 낮춘 칸, 괄호 = 날씨만의 값)','병해 예방 판단: 혼합제가 같은 조합으로 카탈로그에 없으면 성분 하나하나를 단일 성분 약제와 비교해 가장 효과 높은 성분 기준으로 판단(예: 그린팡 → 아족시스트로빈=헤리티지, 프로피코나졸=배너)','병해 예방 판단: 상표명이 종신 카탈로그에 없으면 같은 유효성분(조합 동일) 약제의 효과 점수·주기로 판단 — 팝업·카드에 「성분 동일 ○○ 기준」 표시','기상청 날씨 수신 보완: 기상청 서버가 응답 없이 멈추는 경우가 잦아 실측(AWS) 요청을 4.5초마다 최대 3번 재요청 · 오늘 최저·최고는 앞서 받은 실측 유지 · 중기예보 최신 발표분이 없으면(NO_DATA) 직전 발표분 사용(이번 주 예보 4~7일 빈칸 해결)','병해 발생 위험: 카드를 상위 3개 → 전체(위험도 순) 좌우 스크롤 · 카드 병해 이름 누르면 병해 정보 팝업 · 「방제 약제 보기」는 자료실 이동 대신 팝업(약제 줄 누르면 약제 정보, ‹ 뒤로)','🛡️ 예방 살포 팝업: 약제를 누르면 약제 정보(자료실 카드) + 그날 같이 살포한 비료·농약(같은 처리지역·다른 처리지역) 팝업','병해 발생 위험 추이: 발생 시기(달력)·온도 조건상 발병 가능성이 없는 병해는 기본 숨김 — 「발생 가능 병해만 / 모두 보기」 선택','병해 발생 위험: 피시움 루트디스펑션(그린)·피시움 루트랏(그린·티) 추가 — 감염/발현·고온강우/서늘과습 2개 규칙',
     '병해 발생 위험: 지온(5일)·강수+적설(7일) 값이 계산되지 않던 문제 수정 — 썸머패치·홍색설부병 위험도 정상화',
     '⚙️ 병해 발생 위험 「설정」: 병해별 위험도 판단 근거 팝업(발생 시기·기상 조건·예방 살포, 오늘 값으로 미리보기) + 기준값·조건 변수·구역·사용 여부 수정, 공통 기준(시기 가중치·예방 감소·효과 점수 기준) 수정 · 팀 공유 설정·내보내기 포함',
@@ -20231,7 +20232,7 @@ const DZ_VARS={tmax3:['최고기온(3일 평균)','℃'],tmin3:['최저기온·�
 const DZ_DEF_DIS=[
  {k:'dollar',t:'달라스팟',h:'BKZ',jar:'달라스팟',cal:['동전마름병'],sk:{b0:-11.4041,bRH:0.0894,bT:0.1932,tLo:10,tHi:35,p20:45},sets:[]},
  {k:'brown',t:'브라운패치',h:'BK',jar:'브라운패치',cal:['브라운패치'],sets:[{s:1,f:[{alts:[{v:'tmin3',t:'r',a:15,b:21}]},{alts:[{v:'rh3',t:'r',a:70,b:90},{v:'wet3',t:'r',a:6,b:14}]},{fl:0.3,alts:[{v:'tmax3',t:'r',a:22,b:28}]}]}]},
- {k:'pythium',t:'피시움블라이트',h:'BK',jar:'피시움블라이트',cal:['피시움 블라이트'],sets:[{s:1,f:[{alts:[{v:'tmax3',t:'r',a:27,b:32}]},{alts:[{v:'tmin3',t:'r',a:18,b:22}]},{alts:[{v:'rh3',t:'r',a:80,b:92},{v:'wet3',t:'r',a:12,b:14}]}]}]},
+ {k:'pythium',t:'피시움블라이트',h:'BK',jar:'피시움블라이트',cal:['피시움 블라이트'],mon:'-----LDDL---',sets:[{s:1,f:[{alts:[{v:'tmax3',t:'r',a:27,b:32}]},{alts:[{v:'tmin3',t:'r',a:18,b:22}]},{alts:[{v:'rh3',t:'r',a:80,b:92},{v:'wet3',t:'r',a:12,b:14}]}]}]},
  {k:'prd',t:'피시움 루트디스펑션',h:'B',jar:'피시움루트디스펑션',cal:['뿌리·관부'],sets:[{s:1,n:'뿌리 감염 (서늘·습윤, 지온 10~24℃)',f:[{alts:[{v:'soil5',t:'band',a:8,b:11,c:22,d:26}]},{fl:0.3,alts:[{v:'rain7',t:'r',a:15,b:50},{v:'wet3',t:'r',a:6,b:14}]}]},{s:0.9,n:'증상 발현 (고온기 감염 뿌리 고사)',f:[{alts:[{v:'tmax3',t:'r',a:29,b:33}]},{alts:[{v:'rh3',t:'r',a:70,b:88},{v:'wet3',t:'r',a:6,b:14}]}]}]},
  {k:'prr',t:'피시움 루트랏',h:'BK',jar:'피시움루트랏',cal:['뿌리·관부','피시움 블라이트'],sets:[{s:1,n:'고온 + 집중강우 (밤 20℃↑·낮 30℃↑)',f:[{alts:[{v:'tmin3',t:'r',a:19,b:23}]},{alts:[{v:'tmax3',t:'r',a:27,b:31}]},{alts:[{v:'rain7',t:'r',a:30,b:100},{v:'wet3',t:'r',a:8,b:16}]}]},{s:0.6,n:'서늘·과습 (12~21℃)',f:[{alts:[{v:'tavg5',t:'band',a:9,b:12,c:21,d:24}]},{alts:[{v:'rain7',t:'r',a:30,b:100},{v:'wet3',t:'r',a:8,b:16}]}]}]},
  {k:'anth',t:'탄저병',h:'BK',jar:'탄저병',cal:['탄저병'],sets:[{s:1,f:[{alts:[{v:'tmax3',t:'r',a:24,b:30}]},{alts:[{v:'rain3',t:'r',a:5,b:25},{v:'rh3',t:'r',a:70,b:88}]}]}]},
@@ -20250,12 +20251,14 @@ const DZ_DEF_DIS=[
  {k:'fairy',t:'페어리링',h:'BKZ',jar:'페어리링',cal:['페어리링'],sets:[{s:0.8,f:[{alts:[{v:'tavg5',t:'band',a:15,b:20,c:28,d:32}]},{fl:0.4,alts:[{v:'rain7',t:'r',a:10,b:40}]}]}]},
  {k:'algae',t:'조류',h:'B',jar:'조류',cal:[],sets:[{s:1,f:[{alts:[{v:'tavg5',t:'r',a:16,b:24}]},{alts:[{v:'wet3',t:'r',a:8,b:16}]}]}]},
 ];
-const DZ_DEF_GLOB={calD:1,calL:0.6,calOff:0.15,calNone:0.6,protMin:0.4,protMax:0.7,effMin:3,lookback:35};
+const DZ_DEF_GLOB={calD:1,calL:0.6,calOff:0.15,calNone:0.6,protMin:0.4,protMax:0.7,effMin:3,lookback:35,rainMm:10,rainContact:1.5,rainSys:0.5,alarm:50};
+/* 누적 위험 지수 기본 사용 병해·기준 (조건이 며칠 이어져야 터지는 병) */
+const _DZ_CUM_DEF={brown:15,pythium:12,prd:15,prr:15,large:15};
 const DZ_CFG_KEY='golf_dz_cfg_v1';
 function _dzCfg(){ try{ return JSON.parse(localStorage.getItem(DZ_CFG_KEY)||'{}')||{}; }catch(e){ return {}; } }
 function _dzGlob(){ return Object.assign({},DZ_DEF_GLOB,_dzCfg().glob||{}); }
 /* 기본 규칙 + 사용자 수정값 */
-function _dzList(){ const c=_dzCfg().dis||{}; return DZ_DEF_DIS.map(d=>{ const o=c[d.k]||{}; const m=JSON.parse(JSON.stringify(d)); if(o.h!=null) m.h=o.h; if(o.on===false) m.off=true; if(o.sets) m.sets=o.sets; if(o.sk) m.sk=Object.assign({},m.sk,o.sk); m.edited=!!(c[d.k]); return m; }); }
+function _dzList(){ const c=_dzCfg().dis||{}; return DZ_DEF_DIS.map(d=>{ const o=c[d.k]||{}; const m=JSON.parse(JSON.stringify(d)); if(o.h!=null) m.h=o.h; if(o.on===false) m.off=true; if(o.sets) m.sets=o.sets; if(o.sk) m.sk=Object.assign({},m.sk,o.sk); m.al=Object.assign({},o.al||{}); if(o.mon!==undefined) m.mon=o.mon; m.cum=o.cum?Object.assign({on:false,th:15},o.cum):(_DZ_CUM_DEF[d.k]?{on:true,th:_DZ_CUM_DEF[d.k]}:{on:false,th:15}); m.edited=!!(c[d.k]); return m; }); }
 let DZ_DIS=_dzList();
 function _dzSaveCfg(cfg){ localStorage.setItem(DZ_CFG_KEY,JSON.stringify(cfg)); DZ_DIS=_dzList(); _dzKey=''; if(typeof fbSaveSharedSettings==='function') setTimeout(fbSaveSharedSettings,300); dzRender(true); }
 function _dzAlt(al,w){ const x=w[al.v]; if(x==null||isNaN(x)) return 0; if(al.t==='band') return _dzBand(x,al.a,al.b,al.c,al.d); if(al.t==='rd') return 1-_dzR(x,al.a,al.b); return _dzR(x,al.a,al.b); }
@@ -20276,14 +20279,14 @@ function dzOpenCfg(){
   const g=_dzGlob(), cfg=_dzCfg(), L=_dzList();
   const iso=_dzIsoCur||_dzIso(new Date());
   _dzModal(`<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;"><b style="font-size:15px;">⚙️ 병해 발생 위험 설정</b><button onclick="document.getElementById('dz-cfg-pop').remove()" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
-    <div style="font-size:11.5px;color:#555;margin-bottom:8px;">병해를 누르면 위험도 판단 근거를 보고 기준값을 고칠 수 있습니다. 위험도 = <b>발생 시기 가중치</b> × <b>기상 적합도</b> (× 예방 살포 감소)</div>
+    <div style="font-size:11.5px;color:#555;margin-bottom:8px;">병해를 누르면 위험도 판단 근거를 보고 기준값을 고칠 수 있습니다. 위험도 = <b>발생 시기 가중치</b> × <b>기상 적합도</b> (× 예방 살포 감소) <button type="button" onclick="dzOpenHow()" style="margin-left:4px;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:100px;border:1.5px solid #3B6D11;background:#f4faee;color:#2d5016;cursor:pointer;">📖 위험도 계산 방법</button></div>
     <div style="display:flex;flex-direction:column;gap:4px;">${L.map(d=>`<div onclick="dzOpenDisCfg('${d.k}')" style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid ${d.edited?'#f3c58a':'#e3e8ee'};border-radius:9px;cursor:pointer;background:${d.off?'#f6f6f6':d.edited?'#fffaf0':'#fff'};">
       <b style="font-size:13px;${d.off?'color:#aaa;text-decoration:line-through;':''}">${_dzEsc(d.t)}</b><span style="font-size:10.5px;color:#777;">${[...d.h].map(z=>DZ_ZONES[z].split('(')[0]).join('·')||'구역 없음'}</span>
       <span style="font-size:10.5px;color:#999;">${d.sk?'Smith-Kerns 모델':`조건 ${d.sets.reduce((s,S)=>s+S.f.length,0)}개`}</span>${d.edited?'<span style="font-size:10px;font-weight:800;color:#a35b00;">수정됨</span>':''}<span style="margin-left:auto;color:#aaa;">›</span></div>`).join('')}</div>
     <div style="margin-top:12px;padding:10px;border:1px solid #e3e8ee;border-radius:10px;background:#f8fbff;">
       <b style="font-size:12.5px;">공통 기준</b>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 12px;margin-top:6px;font-size:11.5px;">
-        ${[['calD','시기 가중치 — 주 발생기'],['calL','시기 가중치 — 발생 가능'],['calOff','시기 가중치 — 비발생기'],['calNone','시기 가중치 — 달력 없는 병'],['protMin','예방 살포 감소 — 주기 최소 이내 ×'],['protMax','예방 살포 감소 — 주기 최대 이내 ×'],['effMin','예방 인정 효과 점수 (이상)'],['lookback','살포 기록 확인 기간 (일)']].map(([k,l])=>`<label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">${l}<input type="number" step="${k==='lookback'||k==='effMin'?'0.5':'0.05'}" data-g="${k}" value="${g[k]}" style="width:64px;padding:2px 4px;font-size:12px;"></label>`).join('')}
+        ${[['calD','시기 가중치 — 주 발생기'],['calL','시기 가중치 — 발생 가능'],['calOff','시기 가중치 — 비발생기'],['calNone','시기 가중치 — 달력 없는 병'],['protMin','예방 살포 감소 — 주기 최소 이내 ×'],['protMax','예방 살포 감소 — 주기 최대 이내 ×'],['effMin','예방 인정 효과 점수 (이상)'],['lookback','살포 기록 확인 기간 (일)'],['rainMm','비 — 이 mm마다 약효 경과 +1일'],['rainContact','비 영향 배율 — 접촉형 ×'],['rainSys','비 영향 배율 — 침투이행형 ×'],['alarm','🔔 경보 기준 위험도 (기본)']].map(([k,l])=>`<label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">${l}<input type="number" step="${k==='lookback'||k==='effMin'||k==='rainMm'||k==='alarm'?'0.5':'0.05'}" data-g="${k}" value="${g[k]}" style="width:64px;padding:2px 4px;font-size:12px;"></label>`).join('')}
       </div>
       <div style="display:flex;gap:6px;margin-top:8px;"><button class="btn btn-sm btn-primary" onclick="dzSaveGlob()">공통 기준 저장</button><button class="btn btn-sm" onclick="dzResetGlob()">기본값</button></div>
     </div>
@@ -20293,6 +20296,44 @@ function dzSaveGlob(){ const cfg=_dzCfg(); cfg.glob=cfg.glob||{}; document.query
 function dzResetGlob(){ const cfg=_dzCfg(); delete cfg.glob; _dzSaveCfg(cfg); showToast?.('공통 기준 기본값'); dzOpenCfg(); }
 let _dzEdit=null;
 function dzOpenDisCfg(k){ const d=_dzList().find(x=>x.k===k); if(!d) return; _dzEdit=JSON.parse(JSON.stringify(d)); _dzDrawDisCfg(); }
+/* 병해 설정 상단: 위험도 판단 근거를 말로 풀어 쓰기 (규칙 → 문장, 지금 값 → 무엇 때문에 높/낮은지) */
+function _dzPlain(d,w,cal,iso){
+  const g=_dzGlob(), E=_dzEsc, f1=v=>v==null||isNaN(v)?'-':(Math.round(v*10)/10);
+  const VL=v=>(DZ_VARS[v]||[v,''])[0], VU=v=>(DZ_VARS[v]||['',''])[1];
+  /* 발생 시기: 달력에서 주 발생기·발생 가능 달 */
+  const mon=new Set(), monL=new Set(); try{ JAR_DATA.cal.forEach(s=>s.r.forEach(([lab,p])=>{ if(d.cal.some(c=>lab.startsWith(c))) for(let i=0;i<48;i++){ if(p[i]==='D') mon.add(Math.floor(i/4)+1); else if(p[i]==='L') monL.add(Math.floor(i/4)+1); } })); }catch(e){}
+  const rng=set=>{ const a=[...set].sort((x,y)=>x-y); if(!a.length) return ''; const out=[]; let s=a[0],p=a[0]; for(let i=1;i<=a.length;i++){ if(a[i]===p+1){ p=a[i]; continue; } out.push(s===p?`${s}월`:`${s}~${p}월`); s=p=a[i]; } return out.join(', '); };
+  if(d.mon&&d.mon.length===12){ mon.clear(); monL.clear(); d.mon.split('').forEach((c,i)=>{ if(c==='D') mon.add(i+1); else if(c==='L') monL.add(i+1); }); }
+  const L=[...monL].filter(m=>!mon.has(m)); const calTxt=(d.cal.length||d.mon)?`${d.mon&&d.mon.length===12?'직접 지정한 시기로':'자료실 발생 달력상'} <b>주 발생기 ${rng(mon)||'없음'}</b>${L.length?`, 발생 가능 ${rng(new Set(L))}`:''}. 지금(${iso.slice(5).replace('-','/')}${d.mon&&d.mon.length===12?'':`, ${+iso.slice(5,7)}월 ${Math.min(4,Math.floor((+iso.slice(8,10)-1)/7.75)+1)}주차`})은 <b>${cal>=g.calD?'주 발생기':cal>=g.calL?'발생 가능 시기':'비발생기'}라 ×${cal}</b>${cal<g.calL?' — 날씨가 맞아도 위험도가 크게 낮게 나옵니다':''}.`:`발생 달력이 없어 항상 ×${g.calNone}로 봅니다.`;
+  const altTxt=al=>{ const u=VU(al.v), n=`<b>${E(VL(al.v))}</b>`; return al.t==='band'?`${n}: ${al.a}${u}부터 오르기 시작해 <b>${al.b}~${al.c}${u}에서 가장 위험</b>, ${al.d}${u}를 넘으면 0`:al.t==='rd'?`${n}: 낮을수록 위험 — ${al.b}${u} 이상이면 0, <b>${al.a}${u} 이하면 가장 위험</b>`:`${n}: ${al.a}${u}부터 위험이 오르기 시작해 <b>${al.b}${u} 이상이면 가장 위험</b>`; };
+  let wx='', now='';
+  if(d.sk){ const s=d.sk, p=Math.round(((_dzFit(d,w)[2]||{}).p||0)*100);
+    wx=`<b>최근 5일 평균 습도와 평균기온</b>으로 미국 대학 공개 통계식(Smith-Kerns)에 넣어 <b>발생 확률</b>을 구합니다. 습도·기온이 높을수록 확률이 오르고, 5일 평균기온이 ${s.tLo}℃ 미만·${s.tHi}℃ 초과면 활동이 거의 없다고 봐 ×0.2. 확률 20%를 위험도 ${s.p20||45}로 맞춰 둡니다.`;
+    now=`지금 5일 평균 ${f1(w.tavg5)}℃ · 습도 ${f1(w.rh5)}% → 발생 확률 <b>${p}%</b>.`; }
+  else {
+    const sets=d.sets||[], multi=sets.length>1;
+    wx=sets.map((S,si)=>{ const conds=S.f.map(F=>F.alts.map(altTxt).join(' <b style="color:#a35b00;">또는</b> ')+(F.fl?` <span style="color:#888;">(낮아도 최소 ${Math.round(F.fl*100)}% 반영)</span>`:''));
+      return `${multi?`<div style="margin-top:3px;"><b style="color:#1f4e79;">규칙 ${si+1}${S.n?' — '+E(S.n):''}</b>${S.s!=null&&S.s!==1?` (결과 ×${S.s})`:''}</div>`:''}<ul style="margin:2px 0 0 18px;padding:0;">${conds.map(c=>`<li>${c}</li>`).join('')}</ul>`; }).join('')
+      +`<div style="margin-top:3px;color:#555;">${sets.some(S=>S.f.length>1)?'→ 위 조건이 <b>모두 함께</b> 맞아야 위험이 높아집니다 (하나라도 0%면 0).':''}${multi?' 규칙끼리는 <b>더 높게 나온 쪽</b>을 씁니다.':''}</div>`;
+    /* 지금 값: 조건별 점수와 가장 부족한 조건 */
+    const fac=[]; sets.forEach((S,si)=>S.f.forEach(F=>{ let best=null; F.alts.forEach(al=>{ const v=_dzAlt(al,w); if(!best||v>best.v) best={v,al}; }); const eff=Math.max(F.fl||0,best?best.v:0); fac.push({si,eff,al:best.al,val:w[best.al.v]}); }));
+    const [fitNow]=_dzFit(d,w), lim=fac.slice().sort((a,b)=>a.eff-b.eff)[0];
+    now=fac.map(x=>`${E(VL(x.al.v))} ${f1(x.val)}${VU(x.al.v)} → <b style="color:${x.eff>=0.8?'#c0392b':x.eff>=0.3?'#d4a017':'#2e8b57'};">${Math.round(x.eff*100)}%</b>`).join(' · ')
+      +(lim?`<br>${fitNow<0.3?`→ <b>${E(VL(lim.al.v))}</b> 조건이 맞지 않아(기준 범위 밖) 기상 적합도가 <b>${Math.round(fitNow*100)}%</b>로 낮습니다.`:fitNow>=0.8?`→ 조건이 대부분 맞아 기상 적합도 <b>${Math.round(fitNow*100)}%</b> — 발병하기 좋은 날씨입니다.`:`→ 기상 적합도 <b>${Math.round(fitNow*100)}%</b> (가장 부족한 조건: ${E(VL(lim.al.v))})`}`:''); }
+  const [fit]=_dzFit(d,w), risk=Math.round(100*cal*fit), th=_dzAlarmTh(d,'all');
+  return `<div style="font-size:12px;line-height:1.7;padding:10px 12px;border-radius:10px;background:#fbfcfe;border:1px solid #dfe6ee;margin-bottom:8px;">
+    <div style="font-weight:900;font-size:13px;color:#1f4e79;margin-bottom:3px;">📝 ${E(d.t)} — 이렇게 판단합니다</div>
+    <div><b style="color:#3B6D11;">① 시기</b> — ${calTxt}</div>
+    <div style="margin-top:3px;"><b style="color:#2f80ed;">② 날씨</b> — ${wx}</div>
+    <div style="margin-top:3px;padding:5px 8px;background:#eef8f0;border-radius:7px;"><b>지금 날씨</b>: ${now}<br>→ 위험도 = 100 × 시기 ${cal} × 날씨 ${Math.round(fit*100)}% = <b style="font-size:13px;">${risk}</b> <span style="color:#777;">(살포 반영 전)</span></div>
+    <div style="margin-top:3px;"><b style="color:#1f4e79;">③ 예방 살포</b> — 이 병에 효과 ${g.effMin}점 이상인 약제를 같은 구역에 뿌렸으면, 카탈로그 주기 동안 위험도를 ×${g.protMin}(주기 앞쪽) / ×${g.protMax}(뒤쪽)로 낮춥니다. 비가 ${g.rainMm}mm 올 때마다 약효가 하루 더 지난 것으로 봅니다(접촉형은 더 빨리).</div>
+    <div style="margin-top:3px;"><b style="color:#c0392b;">④ 경보</b> — 최종 위험도가 <b>${th}</b> 이상${d.cum&&d.cum.on?`이거나, 하루 점수(0~4)를 더한 <b>누적 지수가 ${d.cum.th}</b>에 이르면`:'이면'} 🔔 살포 권장.</div>
+  </div>`;
+}
+/* 자료실 달력 → 월별 12칸 (한 주라도 주 발생기면 D, 발생 가능이면 L) */
+function _dzMonFromCal(d){ const a=Array(12).fill('-'); try{ JAR_DATA.cal.forEach(s=>s.r.forEach(([lab,p])=>{ if((d.cal||[]).some(c=>lab.startsWith(c))) for(let i=0;i<48;i++){ const m=Math.floor(i/4); if(p[i]==='D') a[m]='D'; else if(p[i]==='L'&&a[m]!=='D') a[m]='L'; } })); }catch(e){} return a.join(''); }
+function dzEditMon(on){ _dzEdit.mon=on?(_dzEdit.mon&&_dzEdit.mon.length===12?_dzEdit.mon:_dzMonFromCal(_dzEdit)):''; _dzDrawDisCfg(); }
+function dzMonCycle(i){ const a=(_dzEdit.mon||_dzMonFromCal(_dzEdit)).split(''); a[i]=a[i]==='-'?'L':a[i]==='L'?'D':'-'; _dzEdit.mon=a.join(''); _dzDrawDisCfg(); }
 function _dzDrawDisCfg(){
   const d=_dzEdit, g=_dzGlob(), iso=_dzIsoCur||_dzIso(new Date());
   /* 현재 날씨 값 (미리보기) */
@@ -20320,22 +20361,33 @@ function _dzDrawDisCfg(){
       </div>`).join('')}</div>`).join('');
   const calRows=[]; try{ JAR_DATA.cal.forEach(s=>s.r.forEach(([lab])=>{ if(d.cal.some(c=>lab.startsWith(c))) calRows.push(lab); })); }catch(e){}
   _dzModal(`<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;"><button onclick="dzOpenCfg()" style="border:none;background:none;font-size:16px;cursor:pointer;color:#1f4e79;">‹</button><b style="font-size:15px;">${_dzEsc(d.t)} — 위험도 판단 근거</b><button onclick="document.getElementById('dz-cfg-pop').remove()" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
+    ${_dzPlain(d,w,cal,iso)}
+    <div style="font-size:11px;color:#888;margin:2px 0 4px;">▼ 아래는 위 내용을 정하는 실제 기준값입니다. 고친 뒤 「저장」</div>
     <div style="font-size:12px;padding:8px 10px;border-radius:9px;background:#eef8f0;border:1px solid #cfe5c2;margin-bottom:8px;">
       <b>${iso.slice(5).replace('-','/')} 기준 미리보기:</b> 시기 ${cal} × 기상 ${Math.round(fit*100)}% = <b style="font-size:14px;">위험도 ${risk}</b> <span style="color:#777;">(예방 살포 감소 전)</span></div>
     <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px;margin-bottom:8px;">
       <label style="display:flex;align-items:center;gap:3px;"><input type="checkbox" ${d.off?'':'checked'} onchange="dzEditSet('off',!this.checked)"> 사용</label>
       <span>적용 구역:</span>${Object.entries(DZ_ZONES).map(([z,l])=>`<label style="display:flex;align-items:center;gap:2px;"><input type="checkbox" ${d.h.includes(z)?'checked':''} onchange="dzEditZone('${z}',this.checked)"> ${l}</label>`).join('')}
     </div>
-    <div style="font-size:11.5px;color:#555;margin-bottom:8px;line-height:1.6;"><b>① 발생 시기</b> — 자료실 발생 달력: ${calRows.length?calRows.map(_dzEsc).join(', '):'달력 없음 (공통 기준 「달력 없는 병」 값 사용)'} · 주 발생기 ${g.calD} / 발생 가능 ${g.calL} / 비발생기 ${g.calOff} (공통 기준)</div>
+    <div style="font-size:11.5px;color:#555;margin-bottom:8px;line-height:1.6;"><b>① 발생 시기</b> — ${d.mon&&d.mon.length===12?'<b style="color:#a35b00;">직접 지정</b> (자료실 달력 대신)':`자료실 발생 달력: ${calRows.length?calRows.map(_dzEsc).join(', '):'달력 없음 (공통 기준 「달력 없는 병」 값 사용)'}`} · 주 발생기 ${g.calD} / 발생 가능 ${g.calL} / 비발생기 ${g.calOff} (공통 기준)
+      <div style="margin-top:4px;"><label style="display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#3B6D11;"><input type="checkbox" ${d.mon&&d.mon.length===12?'checked':''} onchange="dzEditMon(this.checked)"> 시기를 월별로 직접 지정</label>
+      ${d.mon&&d.mon.length===12?`<div style="display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:4px;">${d.mon.split('').map((c,mi)=>`<button type="button" onclick="dzMonCycle(${mi})" title="눌러서 바꾸기: 비발생 → 발생 가능 → 주 발생기" style="padding:4px 0;border-radius:6px;cursor:pointer;font-size:10.5px;font-weight:800;border:1px solid ${c==='D'?'#2e7d4f':c==='L'?'#9ccf91':'#ddd'};background:${c==='D'?'#2e7d4f':c==='L'?'#cdeac4':'#f4f5f6'};color:${c==='D'?'#fff':c==='L'?'#2d5016':'#999'};${+iso.slice(5,7)-1===mi?'outline:2px solid #e0a800;':''}">${mi+1}월<br><span style="font-weight:500;font-size:9.5px;">${c==='D'?'주 발생':c==='L'?'가능':'-'}</span></button>`).join('')}</div><div style="font-size:10px;color:#888;margin-top:2px;">월을 누를 때마다 비발생 → 발생 가능 → 주 발생기 · 노란 테두리 = 일지 날짜의 달 · 체크를 끄면 자료실 달력으로 돌아감</div>`:''}</div></div>
     <div style="font-size:11.5px;color:#555;margin-bottom:4px;"><b>② 기상 적합도</b> — 각 조건 0~100%를 곱한 값 × 배율</div>
     ${body}
-    <div style="font-size:11.5px;color:#555;margin:4px 0 8px;"><b>③ 예방 살포</b> — 효과 ${g.effMin}점 이상 약제를 같은 구역에 주기 안에 뿌렸으면 ×${g.protMin}(주기 최소 이내) / ×${g.protMax}(최대 이내) (공통 기준)</div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm btn-primary" onclick="dzSaveDisCfg()">저장</button><button class="btn btn-sm" onclick="dzResetDisCfg()">기본값으로</button><button class="btn btn-sm" onclick="dzOpenCfg()">목록으로</button></div>`);
+    <div style="font-size:11.5px;color:#555;margin:4px 0 8px;"><b>③ 예방 살포</b> — 효과 ${g.effMin}점 이상 약제를 같은 구역에 주기 안에 뿌렸으면 ×${g.protMin}(주기 최소 이내) / ×${g.protMax}(최대 이내) · 비 ${g.rainMm}mm마다 경과 +1일(접촉형 ×${g.rainContact}, 침투이행형 ×${g.rainSys}) (공통 기준)</div>
+    <div style="border:1px solid #f3c58a;border-radius:10px;padding:8px 10px;margin-bottom:8px;background:#fffaf0;font-size:11.5px;">
+      <b style="color:#c0392b;">🔔 ④ 경보 기준</b> <span style="color:#777;">— 최종 위험도가 이 값 이상이면 「살포 권장」 (빈칸 = 기본 ${d.sk?(d.sk.p20||45)+' (확률 20%)':g.alarm})</span>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:5px;">${[...d.h].map(z=>`<label style="display:flex;align-items:center;gap:4px;">${DZ_ZONES[z]} <input type="number" step="1" placeholder="${d.sk?(d.sk.p20||45):g.alarm}" value="${d.al&&d.al[z]!=null?d.al[z]:''}" onchange="dzEditSet('al.${z}',this.value)" style="width:56px;padding:2px 3px;font-size:12px;text-align:center;"></label>`).join('')||'<span style="color:#999;">적용 구역 없음</span>'}</div>
+      <div style="margin-top:7px;padding-top:6px;border-top:1px dashed #f0d9b5;"><label style="display:inline-flex;align-items:center;gap:4px;font-weight:700;color:#8e44ad;"><input type="checkbox" ${d.cum&&d.cum.on?'checked':''} onchange="dzEditSet('cum.on',this.checked)"> ⑤ 누적 위험 지수 사용</label>
+        ${d.cum&&d.cum.on?` · 누적 기준 <input type="number" step="1" value="${d.cum.th}" onchange="dzEditSet('cum.th',this.value)" style="width:52px;padding:2px 3px;font-size:12px;text-align:center;"> <span style="color:#777;">(하루 0~4점을 더해 이 값에 이르면 경보, 살포한 날 0)</span>`:' <span style="color:#777;">(조건이 며칠 이어져야 터지는 병에 권장)</span>'}</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm btn-primary" onclick="dzSaveDisCfg()">저장</button><button class="btn btn-sm" onclick="dzResetDisCfg()">기본값으로</button><button class="btn btn-sm" onclick="dzOpenCfg()">목록으로</button><button class="btn btn-sm" onclick="dzOpenHow('${d.k}')">📖 계산 방법</button></div>`);
 }
 function dzEditSet(path,val){ const ks=path.split('.'); let o=_dzEdit; for(let i=0;i<ks.length-1;i++) o=o[ks[i]]; const last=ks[ks.length-1];
+  if(!(last==='v'||last==='t'||typeof val==='boolean')&&(val===''||isNaN(parseFloat(val)))){ delete o[last]; _dzDrawDisCfg(); return; }
   o[last]=(last==='v'||last==='t')?val:(typeof val==='boolean'?val:parseFloat(val)); if(last==='t'&&val==='band'&&o.c==null){ o.c=o.b; o.d=o.b+5; } _dzDrawDisCfg(); }
 function dzEditZone(z,on){ const s=new Set(_dzEdit.h); on?s.add(z):s.delete(z); _dzEdit.h=['B','K','Z'].filter(x=>s.has(x)).join(''); _dzDrawDisCfg(); }
-function dzSaveDisCfg(){ const d=_dzEdit, cfg=_dzCfg(); cfg.dis=cfg.dis||{}; cfg.dis[d.k]={h:d.h,on:!d.off,sets:d.sets,...(d.sk?{sk:d.sk}:{})}; _dzSaveCfg(cfg); showToast?.(`${d.t} 기준 저장`); dzOpenCfg(); }
+function dzSaveDisCfg(){ const d=_dzEdit, cfg=_dzCfg(); cfg.dis=cfg.dis||{}; cfg.dis[d.k]={h:d.h,on:!d.off,sets:d.sets,al:d.al||{},cum:d.cum,mon:d.mon||'',...(d.sk?{sk:d.sk}:{})}; _dzSaveCfg(cfg); showToast?.(`${d.t} 기준 저장`); dzOpenCfg(); }
 function dzResetDisCfg(){ const cfg=_dzCfg(); if(cfg.dis) delete cfg.dis[_dzEdit.k]; _dzSaveCfg(cfg); showToast?.('기본값으로 되돌림'); dzOpenDisCfg(_dzEdit.k); }
 
 const _dzIso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -20388,7 +20440,10 @@ function _dzWin(M,iso){
   W.soil5=W.soil!=null?W.soil:W.tavg5; W.prec7=sum(d7,x=>(x.rain==null&&x.snow==null)?null:(x.rain||0)+(x.snow||0)); return W;
 }
 function _dzCal(dz,iso){
-  const G=_dzGlob(); if(!dz.cal.length) return G.calNone;
+  const G=_dzGlob();
+  /* 병해별 직접 지정 시기(월별 12칸: D 주 발생기 · L 발생 가능 · - 비발생) — 있으면 자료실 달력보다 우선 */
+  if(dz.mon&&dz.mon.length===12){ const c=dz.mon[+iso.slice(5,7)-1]; return c==='D'?G.calD:c==='L'?G.calL:G.calOff; }
+  if(!dz.cal.length) return G.calNone;
   const d=new Date(iso+'T00:00:00'), wk=d.getMonth()*4+Math.min(3,Math.floor((d.getDate()-1)/7.75)); let best=0;
   JAR_DATA.cal.forEach(s=>s.r.forEach(([lab,p])=>{ if(dz.cal.some(c=>lab.startsWith(c))){ const c=p[wk]; best=Math.max(best,c==='D'?G.calD:c==='L'?G.calL:G.calOff); } }));
   return best||G.calOff;
@@ -20397,17 +20452,20 @@ function _dzDisIdx(dz){ if(!dz.jar) return -1; return JAR_DATA.d.findIndex(d=>d.
 /* 최근 예방 살포: 이 병에 효과 3점 이상인 약제를 주기 안에 사용했는지 */
 /* 처리지역 이름 → 초종 구역 (그린=B, 티=K, 페어웨이·러프·법면=Z, 모르면 전체) */
 function _dzAreaZone(a){ a=String(a||''); if(/그린|green/i.test(a)) return 'B'; if(/티|tee/i.test(a)) return 'K'; if(/F\/?W|페어웨이|러프|법면|R\/?H/i.test(a)) return 'Z'; return ''; }
-function _dzProtect(dz,iso){
+function _dzProtect(dz,iso,zone){
+  if(zone==null) zone=_dzZone;
   const di=_dzDisIdx(dz); if(di<0||typeof _jarEnt!=='function') return null;
-  let best=null; const all=[];
-  const G=_dzGlob(); gdRO().forEach(r=>{ const ri=recIsoDate(r.date); if(!ri||ri>iso||ri<_dzAdd(iso,-G.lookback)) return;
-    (r.matUseRows||[]).forEach((b,bi)=>{ const az=_dzAreaZone(b.areaName); if(_dzZone!=='all'&&az&&az!==_dzZone) return; (b.items||[]).forEach((it,ii)=>{ if(it.type&&it.type!=='pest') return; const e=it.brandName&&_jarEnt(it.brandName); let j=e&&e.js.find(x=>x.di===di&&_jarEffNum(x.r[11])>=G.effMin), via=null;
-      if(!j){ const m=_dzAiMatch(di,e,it); if(m&&_jarEffNum(m.r[11])>=G.effMin){ j=m; const nm=String(m.r[0]).split(/[,，]/)[0].trim(); via=m.comp?`성분 ${m.comp} → ${nm} 기준`:`성분 동일 ${nm} 기준`; } }
-      if(!j) return;
-      const cyc=String(j.r[12]||'').match(/(\d+)(?:\s*~\s*(\d+))?/); const cmin=cyc?+cyc[1]:14, cmax=cyc?+(cyc[2]||cyc[1]):14;
-      const days=Math.round((new Date(iso)-new Date(ri))/864e5);
-      const rec={iso:ri,days,cmin,cmax,name:it.brandName,eff:j.r[11],area:b.areaName||'',amount:it.amount||'',ai:j.r[1],frac:j.r[4],active:days<=cmax,date:r.date,bi,ii,via};
-      all.push(rec); if(days<=cmax && (!best||ri>best.iso)) best=rec; }); }); });
+  let best=null; const all=[]; const G=_dzGlob(), from=_dzAdd(iso,-G.lookback);
+  _dzPestIdx().forEach(P=>{ if(P.ri>iso||P.ri<from) return; if(zone!=='all'&&P.az&&P.az!==zone) return;
+    const it=P.it, e=it.brandName&&_jarEnt(it.brandName); let j=e&&e.js.find(x=>x.di===di&&_jarEffNum(x.r[11])>=G.effMin), via=null;
+    if(!j){ const m=_dzAiMatch(di,e,it); if(m&&_jarEffNum(m.r[11])>=G.effMin){ j=m; const nm=String(m.r[0]).split(/[,，]/)[0].trim(); via=m.comp?`성분 ${m.comp} → ${nm} 기준`:`성분 동일 ${nm} 기준`; } }
+    if(!j) return;
+    const cyc=String(j.r[12]||'').match(/(\d+)(?:\s*~\s*(\d+))?/); const cmin=cyc?+cyc[1]:14, cmax=cyc?+(cyc[2]||cyc[1]):14;
+    const days=Math.round((new Date(iso)-new Date(P.ri))/864e5);
+    /* 실효 경과일 = 경과일 + 비(mm) ÷ rainMm × 약제 이동성 배율 */
+    const rain=days>0?_dzRainSum(P.ri,iso):0, rf=_dzMobF(j.r[14],G), ed=Math.round((days+(G.rainMm>0?rain/G.rainMm*rf:0))*10)/10;
+    const rec={iso:P.ri,days,ed,rain,rf,mob:_dzMobL(j.r[14]),cmin,cmax,name:it.brandName,eff:j.r[11],area:P.b.areaName||'',amount:it.amount||'',ai:j.r[1],frac:j.r[4],active:ed<=cmax,date:P.date,bi:P.bi,ii:P.ii,via};
+    all.push(rec); if(ed<=cmax && (!best||P.ri>best.iso)) best=rec; });
   if(best) best.all=all.sort((a,b)=>b.iso.localeCompare(a.iso));
   return best;
 }
@@ -20443,6 +20501,125 @@ function _dzSeasonTempOK(d,w,c){
   return (d.sets||[]).some(S=>(S.f||[]).every(F=>{ const al=(F.alts||[]); if(!al.length||!al.every(a=>_DZ_TVARS.has(a.v))) return true;
     if(al.some(a=>w[a.v]==null)) return true; return Math.max(...al.map(a=>_dzAlt(a,w)))>0; }));
 }
+/* ── 살포 기록 색인 (일지 버전마다 한 번) — _dzProtect가 날짜마다 전체 일지를 다시 훑지 않도록 ── */
+let _dzPestC={v:-1,L:[]};
+function _dzPestIdx(){
+  if(_dzPestC.v===_gdRoVer) return _dzPestC.L; const L=[];
+  gdRO().forEach(r=>{ const ri=recIsoDate(r.date); if(!ri) return; (r.matUseRows||[]).forEach((b,bi)=>{ const az=_dzAreaZone(b.areaName); (b.items||[]).forEach((it,ii)=>{ if(it.type&&it.type!=='pest') return; if(!it.brandName&&!it.product) return; L.push({ri,b,bi,it,ii,az,date:r.date}); }); }); });
+  L.sort((a,b)=>a.ri.localeCompare(b.ri)); _dzPestC={v:_gdRoVer,L}; return L;
+}
+/* ── 비에 따른 약효 감소: 살포 다음날~그날까지 강수 합 (기상 자료 캐시) ── */
+let _dzRainC={k:'',m:{}};
+function _dzRainSum(a,b){
+  const k=_gdRoVer+'|'+((_dzWx()||{}).at||'')+'|'+Object.keys((typeof _weeklyForecastByISO!=='undefined'&&_weeklyForecastByISO)||{}).length;
+  if(_dzRainC.k!==k) _dzRainC={k,m:{}};
+  const L=[]; for(let d=_dzAdd(a,1); d<=b && L.length<120; d=_dzAdd(d,1)) L.push(d); if(!L.length) return 0;
+  const miss=L.filter(d=>!(d in _dzRainC.m)); if(miss.length){ const M=_dzDayMap(miss); miss.forEach(d=>_dzRainC.m[d]=M[d]?M[d].rain:null); }
+  return L.reduce((s,d)=>s+(_dzRainC.m[d]||0),0);
+}
+/* 약제 이동성(카탈로그) → 비 영향 배율: 접촉형은 잘 씻기고, 침투이행형은 덜 씻김 */
+function _dzMobF(s,G){ s=String(s||''); const c=/접촉/.test(s), sy=/이행|침투/.test(s); return c&&!sy?G.rainContact:(!c&&sy?G.rainSys:1); }
+function _dzMobL(s){ s=String(s||''); const c=/접촉/.test(s), sy=/이행|침투/.test(s); return c&&!sy?'접촉형':(!c&&sy?'침투이행형':(c&&sy?'접촉+침투':'이동성 미상')); }
+/* ── 경보 기준: 병해·구역별 (빈칸 = 기본: 공통 경보 기준, 달라스팟은 확률 20%에 해당하는 위험도) ── */
+function _dzAlarmTh(d,zone){
+  const G=_dzGlob(), def=d.sk?(d.sk.p20||45):G.alarm, th=z=>(d.al&&d.al[z]!=null&&!isNaN(d.al[z]))?+d.al[z]:def;
+  const zs=(zone&&zone!=='all')?[zone]:[...d.h]; return zs.length?Math.min(...zs.map(th)):def;
+}
+/* ── 병해 하나 계산 (화면·경보 공용): 날짜별 날씨 위험도 → 살포 반영 → 누적 지수 → 경보 ── */
+function _dzCalcDis(d,cols,M,iso,zone){
+  const G=_dzGlob(); let ok=false; const rawR=[], pf=[], fits=[], cum=[], dsv=[], pcs=[];
+  let acc=0, lastReset=null;
+  const risk=cols.map(c=>{ const w=_dzWin(M,c); const [fit]=_dzFit(d,w); fits.push(fit); if(!ok&&_dzSeasonTempOK(d,w,c)) ok=true;
+    const rv=Math.round(100*_dzCal(d,c)*fit); rawR.push(rv);
+    const pc=_dzProtect(d,c,zone); pcs.push(pc); const f=(pc&&rv>0)?(pc.ed<=pc.cmin?G.protMin:G.protMax):1; pf.push(pc&&rv>0?f:null);
+    /* 누적 위험 지수 (TOM-CAST 방식): 하루 점수 0~4 = 기상 적합도×4 × 시기 가중치, 효과 있는 살포를 한 날 0으로 */
+    if(d.cum&&d.cum.on){ const sp=pc?pc.iso:null;
+      if(sp&&sp!==lastReset&&sp<=c&&sp>=cols[0]){ acc=0; lastReset=sp; }
+      const v=Math.round(Math.min(4,4*fit*_dzCal(d,c))*10)/10; dsv.push(v); if(c!==lastReset) acc+=v; cum.push(Math.round(acc*10)/10); }
+    return Math.round(rv*f); });
+  const ti=Math.max(0,cols.indexOf(iso)), w=_dzWin(M,iso), [fit,why]=_dzFit(d,w), cal=_dzCal(d,iso), prot=pcs[ti];
+  const th=_dzAlarmTh(d,zone), cth=(d.cum&&d.cum.on)?(+d.cum.th||15):null, cumNow=cth!=null?cum[ti]:null;
+  const futIdx=cols.map((c,i)=>i).filter(i=>i>ti);
+  const al={over:risk[ti]>=th, cumHit:cth!=null&&cumNow>=cth, futOver:futIdx.filter(i=>risk[i]>=th).map(i=>cols[i]), futCum:cth!=null?futIdx.filter(i=>cum[i]>=cth).map(i=>cols[i]):[]};
+  al.on=al.over||al.cumHit; al.soon=!al.on&&(al.futOver.length||al.futCum.length);
+  return {d,ti,risk,rawR,pf,fits,cum,dsv,raw:rawR[ti],score:risk[ti],fit,why,cal,prot,th,cth,cumNow,al,
+    fut:risk.slice(ti+1),futRaw:rawR.slice(ti+1),ok:ok||Math.max(...rawR)>=10};
+}
+/* ── ① 앱 안 경보: 오늘 기준, 구역(그린·티·페어웨이)별로 살포 권장 병해를 작성 탭 상단 배너로 ── */
+let _dzAlarmKey='';
+function dzAlarmScan(){
+  const el=document.getElementById('dz-alarm-banner'); if(!el||typeof JAR_DATA==='undefined') return;
+  const today=_dzIso(new Date()), wx=_dzWx();
+  const key=[today,_gdRoVer,wx&&wx.at,JSON.stringify(_dzCfg()).length,Object.keys((typeof _weeklyForecastByISO!=='undefined'&&_weeklyForecastByISO)||{}).length].join('|');
+  if(key===_dzAlarmKey) return; _dzAlarmKey=key;
+  const cols=[]; for(let i=-13;i<=3;i++) cols.push(_dzAdd(today,i));
+  const M=_dzDayMap(Array.from({length:20},(_,i)=>_dzAdd(today,i-19)).concat(cols.slice(13)));
+  const hits=[];
+  ['B','K','Z'].forEach(z=>DZ_DIS.filter(d=>!d.off&&d.h.includes(z)).forEach(d=>{ const x=_dzCalcDis(d,cols,M,today,z); if(x.al.on||x.al.soon) hits.push({z,x}); }));
+  window._dzAlarmHits=hits;
+  const sig=hits.map(h=>h.z+h.x.d.k+(h.x.al.on?1:0)).join(',');
+  if(!hits.length||localStorage.getItem('golf_dz_alarm_hide')===today+'|'+sig){ el.style.display='none'; el.innerHTML=''; return; }
+  const E=_dzEsc, dl=s=>{ const d=new Date(s+'T00:00:00'); return `${d.getMonth()+1}/${d.getDate()}`; };
+  const now=hits.filter(h=>h.x.al.on), soon=hits.filter(h=>!h.x.al.on);
+  const item=h=>{ const x=h.x, a=x.al, why=[a.over?`위험도 ${x.score}≥${x.th}`:'', a.cumHit?`누적 ${x.cumNow}≥${x.cth}`:'', !a.on&&a.futOver.length?`${dl(a.futOver[0])} 위험도 기준 초과 예상`:'', !a.on&&!a.futOver.length&&a.futCum.length?`${dl(a.futCum[0])} 누적 기준 도달 예상`:''].filter(Boolean).join(' · ');
+    return `<span style="display:inline-block;margin:2px 6px 2px 0;white-space:nowrap;"><b>${DZ_ZONES[h.z].split('(')[0]}</b> ${E(x.d.t)}${x.prot?' 🛡️':''} <span style="color:#777;font-size:11px;">(${E(why)})</span></span>`; };
+  el.style.display='block';
+  el.innerHTML=`<div style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;margin:6px 0 2px;border-radius:10px;border:1.5px solid ${now.length?'#c0392b':'#e0a800'};background:${now.length?'#fdecea':'#fff9e0'};font-size:12px;cursor:pointer;" onclick="dzAlarmGo()">
+    <span style="font-size:16px;line-height:1.2;">🔔</span>
+    <div style="flex:1;min-width:0;">${now.length?`<b style="color:#c0392b;">병해 살포 권장 ${now.length}건</b> — ${now.map(item).join('')}`:''}${soon.length?`<div style="${now.length?'margin-top:2px;':''}"><b style="color:#a35b00;">예보상 곧 기준 초과 ${soon.length}건</b> — ${soon.map(item).join('')}</div>`:''}
+      <div style="font-size:10px;color:#888;margin-top:2px;">오늘 기준 · 병해 발생 위험 경보 기준(⚙️ 설정) · 눌러서 병해 섹션으로</div></div>
+    <button type="button" onclick="event.stopPropagation();localStorage.setItem('golf_dz_alarm_hide','${today}|${sig}');document.getElementById('dz-alarm-banner').style.display='none';" title="오늘은 그만 보기 (내용이 바뀌면 다시 표시)" style="border:none;background:none;font-size:16px;color:#888;cursor:pointer;padding:0 2px;">✕</button></div>`;
+}
+function dzAlarmGo(){
+  const h=(window._dzAlarmHits||[]).find(x=>x.x.al.on)||(window._dzAlarmHits||[])[0];
+  const go=()=>{ if(h&&_dzZone!==h.z&&_dzZone!=='all'){ _dzZone=h.z; } dzRender(true); const s=document.querySelector('[data-sec-id="disease"]'); if(s) s.scrollIntoView({behavior:'smooth',block:'start'}); };
+  let iso=null; try{ iso=getPickerISO(); }catch(e){}
+  if(iso&&iso!==_dzIso(new Date())&&typeof onDatePick==='function'){ Promise.resolve(onDatePick(_dzIso(new Date()))).then(()=>setTimeout(go,400)); } else go();
+}
+/* ── 📖 위험도 계산 방법 (설정 안 팝업) — 단계별 설명 + 오늘 실제 숫자로 따라가 보기 ── */
+function dzOpenHow(k){
+  const G=_dzGlob(), E=_dzEsc, list=(window._dzLastList||[]);
+  const sel=list.find(x=>x.d.k===k)||list.find(x=>x.score>0)||list[0];
+  const ramp=(t)=>{ const W=150,H=46,p=t==='r'?'10,38 55,38 105,8 145,8':t==='rd'?'10,8 55,8 105,38 145,38':'5,38 40,38 65,8 100,8 125,38 145,38';
+    const lab=t==='r'?['시작','최대']:t==='rd'?['최대','0']:['오르기','최대 구간','0'];
+    return `<svg width="${W}" height="${H+12}" style="display:block;"><line x1="5" y1="${H-8}" x2="${W-3}" y2="${H-8}" stroke="#ccc"/><polyline points="${p}" fill="none" stroke="#2f80ed" stroke-width="2.2"/><text x="2" y="10" font-size="8" fill="#888">100%</text><text x="2" y="${H-10}" font-size="8" fill="#888">0</text>
+      ${t==='band'?`<text x="38" y="${H+8}" font-size="8.5" fill="#555">a</text><text x="62" y="${H+8}" font-size="8.5" fill="#555">b</text><text x="97" y="${H+8}" font-size="8.5" fill="#555">c</text><text x="122" y="${H+8}" font-size="8.5" fill="#555">d</text>`:`<text x="52" y="${H+8}" font-size="8.5" fill="#555">a</text><text x="102" y="${H+8}" font-size="8.5" fill="#555">b</text>`}</svg>`; };
+  const step=(n,t,body,col)=>`<div style="display:flex;gap:10px;margin-bottom:10px;"><div style="flex:0 0 26px;height:26px;border-radius:50%;background:${col||'#1f4e79'};color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:13px;">${n}</div><div style="flex:1;min-width:0;"><b style="font-size:13px;">${t}</b><div style="font-size:11.8px;color:#444;line-height:1.65;margin-top:2px;">${body}</div></div></div>`;
+  let ex='';
+  if(sel){ const x=sel, d=x.d, iso=_dzIsoCur||_dzIso(new Date()), p=x.prot, f=p?(p.ed<=p.cmin?G.protMin:G.protMax):1;
+    ex=`<div style="border:1.5px solid #3B6D11;border-radius:11px;padding:10px 12px;background:#f6faf3;margin-top:4px;">
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><b style="font-size:13px;">🔎 실제로 따라가 보기</b><select onchange="dzOpenHow(this.value)" style="font-size:12px;padding:2px;">${list.map(y=>`<option value="${y.d.k}" ${y.d.k===d.k?'selected':''}>${E(y.d.t)} (${y.score})</option>`).join('')}</select><span style="font-size:11px;color:#777;">${iso.slice(5).replace('-','/')} · ${_dzZone==='all'?'전체':DZ_ZONES[_dzZone]}</span></div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px;margin-top:6px;">
+        <tr><td style="padding:4px 6px;color:#555;">① 발생 시기</td><td style="padding:4px 6px;">${x.cal>=G.calD?'주 발생기':x.cal>=G.calL?'발생 가능':'비발생기'}</td><td style="padding:4px 6px;text-align:right;font-weight:800;">× ${x.cal}</td></tr>
+        <tr style="background:#fff;"><td style="padding:4px 6px;color:#555;">② 기상 적합도</td><td style="padding:4px 6px;font-size:11px;">${x.why.filter(Boolean).map(E).join(' · ')||'-'}</td><td style="padding:4px 6px;text-align:right;font-weight:800;">× ${Math.round(x.fit*100)}%</td></tr>
+        <tr><td style="padding:4px 6px;color:#555;">③ 날씨 위험도</td><td style="padding:4px 6px;font-size:11px;">100 × ${x.cal} × ${Math.round(x.fit*100)}%</td><td style="padding:4px 6px;text-align:right;font-weight:800;">= ${x.raw}</td></tr>
+        <tr style="background:#fff;"><td style="padding:4px 6px;color:#555;">④ 예방 살포</td><td style="padding:4px 6px;font-size:11px;">${p?`${E(p.name)} ${p.iso.slice(5).replace('-','/')} · D+${p.days}${p.rain?` + 비 ${Math.round(p.rain)}mm(${p.mob}) → 실효 D+${p.ed}`:''} / 주기 ${p.cmin}~${p.cmax}일`:'유효한 살포 없음'}</td><td style="padding:4px 6px;text-align:right;font-weight:800;">× ${f}</td></tr>
+        <tr style="border-top:2px solid #3B6D11;"><td style="padding:5px 6px;"><b>최종 위험도</b></td><td style="padding:5px 6px;font-size:11px;">${x.raw} × ${f}</td><td style="padding:5px 6px;text-align:right;font-size:15px;font-weight:900;color:${_dzLevel(x.score)[1]};">${x.score} ${_dzLevel(x.score)[0]}</td></tr>
+        ${x.cth!=null?`<tr style="background:#fff;"><td style="padding:4px 6px;color:#555;">⑤ 누적 지수</td><td style="padding:4px 6px;font-size:11px;">최근 7일 하루 점수 ${x.dsv.slice(Math.max(0,x.ti-6),x.ti+1).join(' + ')}${x.prot&&x.prot.iso>=_dzAdd(_dzIsoCur,-13)?` (${x.prot.iso.slice(5).replace('-','/')} 살포로 0부터)`:''}</td><td style="padding:4px 6px;text-align:right;font-weight:800;">${x.cumNow} / ${x.cth}</td></tr>`:''}
+        <tr><td style="padding:4px 6px;color:#555;">⑥ 경보</td><td style="padding:4px 6px;font-size:11px;">위험도 기준 ${x.th}${x.cth!=null?` · 누적 기준 ${x.cth}`:''}</td><td style="padding:4px 6px;text-align:right;font-weight:800;color:${x.al.on?'#c0392b':x.al.soon?'#a35b00':'#2e8b57'};">${x.al.on?'🔔 살포 권장':x.al.soon?'곧 초과 예상':'해당 없음'}</td></tr>
+      </table>
+      <div style="margin-top:6px;"><button class="btn btn-sm" onclick="dzOpenDisCfg('${d.k}')">⚙️ ${E(d.t)} 기준 보기·수정</button></div></div>`; }
+  _dzModal(`<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;"><button onclick="dzOpenCfg()" style="border:none;background:none;font-size:16px;cursor:pointer;color:#1f4e79;">‹</button><b style="font-size:15px;">📖 위험도 계산 방법</b><button onclick="document.getElementById('dz-cfg-pop').remove()" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
+    <div style="font-size:12px;padding:8px 10px;border-radius:9px;background:#f3f6f9;margin-bottom:10px;line-height:1.7;text-align:center;">
+      <b>위험도</b> = 100 × <span style="color:#3B6D11;font-weight:800;">① 발생 시기</span> × <span style="color:#2f80ed;font-weight:800;">② 기상 적합도</span> × <span style="color:#1f4e79;font-weight:800;">④ 예방 살포 감소</span><br>
+      <span style="font-size:11px;color:#666;">+ ⑤ 누적 지수(일부 병해) → ⑥ 기준을 넘으면 🔔 경보</span></div>
+    ${step(1,'발생 시기 가중치',`자료실 「발생 시기」 달력에서 그 주가 <b>주 발생기 ×${G.calD}</b> / <b>발생 가능 ×${G.calL}</b> / <b>비발생기 ×${G.calOff}</b>. 달력이 없는 병해는 ×${G.calNone}.`,'#3B6D11')}
+    ${step(2,'기상 적합도 (0~100%)',`병해마다 정해진 <b>조건</b>을 지금 날씨에 대 봅니다. 조건 하나는 아래 셋 중 한 모양으로 0~100% 점수를 줍니다.
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0;"><div style="text-align:center;font-size:10.5px;">${ramp('r')}높을수록 ↑ (예: 최저기온)</div><div style="text-align:center;font-size:10.5px;">${ramp('rd')}낮을수록 ↑</div><div style="text-align:center;font-size:10.5px;">${ramp('band')}적정 구간 (예: 평균기온)</div></div>
+      · 조건끼리 <b>「그리고」 = 곱하기</b> (하나라도 0이면 0) · 한 조건 안 <b>「또는」 = 높은 쪽</b> · 규칙이 여럿이면 <b>높은 쪽 × 배율</b> · 「최소값」은 그 조건이 낮아도 남겨 두는 바닥값<br>
+      · 날씨 값: 최근 <b>3일 평균</b>(최고·최저기온, 습도, 다습 시간), <b>5일 평균</b>(평균기온, 습도, 지온), <b>7일 합계</b>(강수, 적설). 일지 실측 → 시간별 기상(Open-Meteo) → 기상청 예보 순으로 채움<br>
+      · 달라스팟만 공개 통계 모델(Smith-Kerns): 5일 평균 습도·기온으로 발생 확률 계산, 확률 20% ≈ 위험도 45`,'#2f80ed')}
+    ${step(3,'날씨 위험도',`100 × ① × ② — 살포를 빼고 날씨만 본 값 (히트맵 칸을 누르면 「날씨 ○」로 보임). 색: <span style="background:#f1c40f;padding:0 4px;border-radius:3px;">주의 25+</span> <span style="background:#e67e22;color:#fff;padding:0 4px;border-radius:3px;">경계 50+</span> <span style="background:#c0392b;color:#fff;padding:0 4px;border-radius:3px;">위험 75+</span>`)}
+    ${step(4,'예방 살포 감소',`그 구역 처리지역에 <b>이 병 효과 ${G.effMin}점 이상</b> 약제를 뿌렸으면(상표명 → 같은 성분 → 혼합제는 성분별 순으로 자료실 카탈로그와 대조), 카탈로그 <b>주기</b> 동안 위험도를 낮춥니다.<br>
+      · <b>실효 경과일</b> = 살포 후 일수 + 그동안 비 ÷ ${G.rainMm}mm × 약제 배율 (<b>접촉형 ×${G.rainContact}</b> · 침투이행형 ×${G.rainSys} · 섞임/미상 ×1)<br>
+      · 실효 경과일 ≤ 주기 최소 → <b>×${G.protMin}</b> · ≤ 주기 최대 → <b>×${G.protMax}</b>(재살포 시기) · 넘으면 효과 없음<br>
+      · 예) 다코닐(접촉형, 주기 7~14일) 5일 전 살포 + 비 40mm → 5 + 40÷${G.rainMm}×${G.rainContact} = 실효 ${Math.round((5+40/G.rainMm*G.rainContact)*10)/10}일`,'#1f4e79')}
+    ${step(5,'누적 위험 지수 (브라운패치·피시움·라지패치 등)',`조건이 며칠 이어져야 터지는 병해용. 하루 점수 = 기상 적합도 × 4 × 시기 가중치 (0~4점)를 매일 더하고, <b>효과 있는 살포를 한 날 0으로</b> 되돌립니다 (토마토 병해 예측 TOM-CAST 방식). 최근 14일 안에서 계산.`,'#8e44ad')}
+    ${step(6,'경보 🔔',`<b>최종 위험도 ≥ 경보 기준</b>(기본 ${G.alarm}, 달라스팟 45) 또는 <b>누적 지수 ≥ 누적 기준</b>이면 카드에 「🔔 살포 권장」과 작성 탭 상단 배너. 앞으로 3일 예보에서 넘으면 「곧 초과 예상」. 기준은 병해·구역별로 설정에서 조정.`,'#c0392b')}
+    ${ex}
+    <div style="font-size:10px;color:#999;margin-top:8px;">기준값은 해외 연구 모델·카탈로그 발병조건을 바탕으로 한 참고값입니다. 실제 발생과 비교하며 ⚙️ 설정에서 다듬으세요.</div>`);
+}
+
 function dzRender(force){
   const root=document.getElementById('dz-root'); if(!root||typeof JAR_DATA==='undefined') return;
   let iso=null; try{ iso=getPickerISO(); }catch(e){} if(!iso) iso=_dzIso(new Date());
@@ -20453,15 +20630,8 @@ function dzRender(force){
   const cols=[]; for(let i=-13;i<=fc;i++) cols.push(_dzAdd(iso,i));
   const M=_dzDayMap(Array.from({length:13+7+fc},(_,i)=>_dzAdd(iso,i-19)).concat(cols));
   const own=typeof _jarOwnSet==='function'?_jarOwnSet():new Set();
-  const list=DZ_DIS.filter(d=>!d.off&&(_dzZone==='all'||d.h.includes(_dzZone))).map(d=>{
-    /* 날짜마다: 날씨 위험도(raw) × 그날 기준 유효한 예방 살포 감소율 (주기 최소일까지 protMin, 최대일까지 protMax) */
-    const G=_dzGlob(); let ok=false; const rawR=[], pf=[];
-    const risk=cols.map(c=>{ const w=_dzWin(M,c); const [fit]=_dzFit(d,w); if(!ok&&_dzSeasonTempOK(d,w,c)) ok=true; const rv=Math.round(100*_dzCal(d,c)*fit); rawR.push(rv);
-      const pc=rv>0?_dzProtect(d,c):null; const f=pc?(pc.days<=pc.cmin?G.protMin:G.protMax):1; pf.push(pc?f:null); return Math.round(rv*f); });
-    const w=_dzWin(M,iso), [fit,why]=_dzFit(d,w), cal=_dzCal(d,iso), prot=_dzProtect(d,iso);
-    const ti=cols.indexOf(iso), raw=rawR[ti]; const today_=risk[ti];
-    return {d,risk,rawR,pf,raw,score:today_,fit,why,cal,prot,fut:risk.slice(14),futRaw:rawR.slice(14),ok:ok||Math.max(...rawR)>=10};
-  }).sort((a,b)=>Math.max(b.score,...b.fut)-Math.max(a.score,...a.fut));
+  const list=DZ_DIS.filter(d=>!d.off&&(_dzZone==='all'||d.h.includes(_dzZone))).map(d=>_dzCalcDis(d,cols,M,iso,_dzZone)).sort((a,b)=>Math.max(b.score,...b.fut)-Math.max(a.score,...a.fut));
+  window._dzLastList=list; setTimeout(()=>{ try{ dzAlarmScan(); }catch(e){ console.warn(e); } },30);
   const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const zones=d=>[...d.h].map(z=>DZ_ZONES[z].split('(')[0]).join('·');
   const dl=s=>{ const d=new Date(s+'T00:00:00'); return `${d.getMonth()+1}/${d.getDate()}`; };
@@ -20470,9 +20640,11 @@ function dzRender(force){
     let prods=[]; try{ if(di>=0) prods=_jarDisLines(di).filter(L=>L.names.some(n=>own.has(_jarN(n)))&&_jarEffNum(L.eff)>=3).sort((a,b)=>_jarEffNum(b.eff)-_jarEffNum(a.eff)).slice(0,3); }catch(e){}
     return `<div style="flex:0 0 250px;scroll-snap-align:start;box-sizing:border-box;border:1.5px solid ${col};background:${bg};border-radius:11px;padding:9px 10px;">
       <div style="display:flex;align-items:center;gap:6px;"><b ${di>=0?`onclick="dzDisPop(${di},'info','${x.d.k}')" title="병해 정보 보기"`:''} style="font-size:14px;color:#1a1a1a;${di>=0?'cursor:pointer;text-decoration:underline dotted #999;text-underline-offset:3px;':''}">${E(x.d.t)}</b><span style="font-size:10px;color:#666;">${zones(x.d)}</span><span style="margin-left:auto;font-size:11px;font-weight:900;color:${col};">${lv} ${x.score}</span></div>
+      ${x.al.on?`<div style="margin-top:4px;font-size:11px;font-weight:900;color:#fff;background:#c0392b;border-radius:6px;padding:2px 7px;display:inline-block;">🔔 ${x.prot?'기준 초과 (보호 중)':'살포 권장'} <span style="font-weight:500;font-size:10px;">${[x.al.over?`위험도 ${x.score}≥${x.th}`:'',x.al.cumHit?`누적 ${x.cumNow}≥${x.cth}`:''].filter(Boolean).join(' · ')}</span></div>`:x.al.soon?`<div style="margin-top:4px;font-size:10.5px;font-weight:800;color:#a35b00;background:#fff3d6;border:1px solid #f3c58a;border-radius:6px;padding:1px 7px;display:inline-block;">⏰ ${x.al.futOver.length?dl(x.al.futOver[0])+' 위험도 기준('+x.th+') 초과 예상':dl(x.al.futCum[0])+' 누적 기준 도달 예상'}</div>`:''}
       <div style="height:7px;background:#fff;border-radius:4px;margin:5px 0;overflow:hidden;"><div style="width:${x.score}%;height:100%;background:${col};"></div></div>
       <div style="display:flex;flex-wrap:wrap;gap:3px;">${x.why.filter(Boolean).map(t=>`<span style="font-size:10px;padding:0 6px;border-radius:100px;background:#fff;border:1px solid #e3e3e3;color:#444;white-space:nowrap;">${E(t)}</span>`).join('')}<span style="font-size:10px;padding:0 6px;border-radius:100px;background:#fff;border:1px solid #e3e3e3;color:#444;">시기 ${x.cal>=1?'주 발생기':x.cal>=0.6?'발생 가능':'비발생기'}</span></div>
-      ${x.prot?`<div style="font-size:10.5px;color:#1f4e79;margin-top:4px;">🛡️ 예방 중 — ${E(x.prot.name)}(효과 ${E(x.prot.eff)}${x.prot.via?` · ${E(x.prot.via)}`:''}) ${dl(x.prot.iso)} 살포 · D+${x.prot.days} / 주기 ${x.prot.cmin}~${x.prot.cmax}일${x.prot.days>=x.prot.cmin?' · <b style="color:#c0392b;">재살포 시기</b>':''} (위험도 ${x.raw}→${x.score})</div>`:''}
+      ${x.prot?`<div style="font-size:10.5px;color:#1f4e79;margin-top:4px;">🛡️ 예방 중 — ${E(x.prot.name)}(효과 ${E(x.prot.eff)}${x.prot.via?` · ${E(x.prot.via)}`:''}) ${dl(x.prot.iso)} 살포 · D+${x.prot.days}${x.prot.ed>x.prot.days?` · 비 ${Math.round(x.prot.rain)}mm → 실효 D+${x.prot.ed}`:''} / 주기 ${x.prot.cmin}~${x.prot.cmax}일${x.prot.ed>=x.prot.cmin?' · <b style="color:#c0392b;">재살포 시기</b>':''} (위험도 ${x.raw}→${x.score})</div>`:''}
+      ${x.cth!=null?`<div style="font-size:10.5px;color:#6c3483;margin-top:4px;display:flex;align-items:center;gap:5px;" title="하루 점수(0~4)를 더한 값 · 효과 있는 살포를 한 날 0">누적 ${x.cumNow}/${x.cth}<span style="flex:1;height:6px;background:#efe6f5;border-radius:3px;overflow:hidden;"><span style="display:block;height:100%;width:${Math.min(100,x.cumNow/x.cth*100)}%;background:${x.al.cumHit?'#c0392b':'#8e44ad'};"></span></span></div>`:''}
       ${x.fut.length?`<div style="font-size:10.5px;color:#555;margin-top:4px;">앞으로 3일: ${x.fut.map((v,i)=>`<span style="display:inline-block;min-width:34px;text-align:center;margin-right:2px;padding:0 4px;border-radius:5px;background:${_dzCellCol(v)};color:${v>=50?'#fff':'#333'};font-weight:800;">${dl(cols[14+i])} ${v}${x.futRaw[i]!==v?`<span style="font-weight:500;font-size:9px;opacity:.75;"> (${x.futRaw[i]})</span>`:''}</span>`).join('')}</div>`:''}
       ${prods.length?`<div style="font-size:10.5px;color:#2d5016;margin-top:4px;">💊 보유 약제: ${prods.map(L=>`<b>${E(L.names[0])}</b> ${E(L.eff)}`).join(' · ')}</div>`:''}
       ${di>=0?`<div style="margin-top:5px;"><span onclick="dzDisPop(${di},'drug','${x.d.k}')" style="font-size:10px;padding:2px 7px;border:1px solid #3B6D11;border-radius:5px;background:#fff;color:#3B6D11;cursor:pointer;font-weight:700;">📚 방제 약제 보기</span></div>`:''}
@@ -20480,7 +20652,7 @@ function dzRender(force){
   /* 히트맵 */
   const head=`<tr><th style="position:sticky;left:0;background:#fff;z-index:1;text-align:left;padding:2px 6px;font-size:10.5px;">병해</th>${cols.map((c,i)=>`<th style="font-size:9.5px;font-weight:${c===iso?900:500};color:${i>13?'#a35b00':c===iso?'#1f4e79':'#888'};padding:1px 0;min-width:24px;${i===14?'border-left:2px dashed #e0a800;':''}">${dl(c)}</th>`).join('')}</tr>`;
   const shown=_dzShowAll?list:list.filter(x=>x.ok), hidden=list.filter(x=>!x.ok);
-  const rows=shown.map(x=>`<tr><td ${x.prot?`onclick="dzShowProt('${x.d.k}')" title="눌러서 예방 살포 내용 보기"`:''} style="position:sticky;left:0;background:#fff;z-index:1;font-size:11px;white-space:nowrap;padding:2px 6px;font-weight:700;${x.prot?'cursor:pointer;color:#1f4e79;text-decoration:underline dotted;':''}">${E(x.d.t)}${x.prot?' 🛡️':''}</td>${x.risk.map((v,i)=>`<td onclick="dzCellInfo(this)" title="${dl(cols[i])} ${E(x.d.t)} 위험도 ${v}${x.pf[i]!=null&&x.rawR[i]!==v?` (날씨 ${x.rawR[i]} → 예방 살포 ×${x.pf[i]})`:''}" style="background:${_dzCellCol(v)};color:${v>=50?'#fff':'#555'};font-size:9.5px;text-align:center;height:20px;border:1px solid #fff;${x.pf[i]!=null&&x.rawR[i]>0?'box-shadow:inset 0 -3px 0 #2f80ed;':''}${i===14?'border-left:2px dashed #e0a800;':''}${cols[i]===iso?'outline:2px solid #1f4e79;outline-offset:-2px;':''}">${v>=25?v:''}</td>`).join('')}</tr>`).join('');
+  const rows=shown.map(x=>`<tr><td ${x.prot?`onclick="dzShowProt('${x.d.k}')" title="눌러서 예방 살포 내용 보기"`:''} style="position:sticky;left:0;background:#fff;z-index:1;font-size:11px;white-space:nowrap;padding:2px 6px;font-weight:700;${x.prot?'cursor:pointer;color:#1f4e79;text-decoration:underline dotted;':''}">${E(x.d.t)}${x.prot?' 🛡️':''}</td>${x.risk.map((v,i)=>`<td onclick="dzCellInfo(this)" title="${dl(cols[i])} ${E(x.d.t)} 위험도 ${v}${x.pf[i]!=null&&x.rawR[i]!==v?` (날씨 ${x.rawR[i]} → 예방 살포 ×${x.pf[i]})`:''}${x.cth!=null?` · 누적 ${x.cum[i]}/${x.cth}`:''}${v>=x.th?` · 🔔 경보 기준 ${x.th} 이상`:''}" style="background:${_dzCellCol(v)};color:${v>=50?'#fff':'#555'};font-size:9.5px;text-align:center;height:20px;border:1px solid #fff;${(()=>{ const sh=[]; if(x.pf[i]!=null&&x.rawR[i]>0) sh.push('inset 0 -3px 0 #2f80ed'); if(v>=x.th||(x.cth!=null&&x.cum[i]>=x.cth)) sh.push('inset 0 0 0 2px #7b0000'); return sh.length?'box-shadow:'+sh.join(',')+';':''; })()}${i===14?'border-left:2px dashed #e0a800;':''}${cols[i]===iso?'outline:2px solid #1f4e79;outline-offset:-2px;':''}">${v>=25?v:''}</td>`).join('')}</tr>`).join('');
   /* 기상 띠 (SVG) */
   const W=cols.length*24, Hh=90, ws=cols.map(c=>M[c]||{});
   const tv=ws.flatMap(w=>[w.tmax,w.tmin]).filter(v=>v!=null); const tMin=Math.min(0,...tv,20)-2, tMax=Math.max(30,...tv)+2;
@@ -20514,7 +20686,7 @@ function dzRender(force){
       <table style="border-collapse:collapse;">${head}${rows}
         <tr><td style="position:sticky;left:0;background:#fff;z-index:1;font-size:10px;padding:2px 6px;color:#666;vertical-align:top;">기상<br><span style="color:#e74c3c;">최고</span>·<span style="color:#3498db;">최저</span><br><span style="color:#16a085;">● 습도</span><br><span style="color:#5dade2;">■ 강우</span></td><td colspan="${cols.length}" style="padding:0;">${svg}</td></tr>
       </table></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:10px;color:#666;margin-top:5px;">${[['낮음','#bfe3c6'],['주의 25+','#f1c40f'],['경계 50+','#e67e22'],['위험 75+','#c0392b']].map(([l,c])=>`<span><span style="display:inline-block;width:10px;height:10px;background:${c};border-radius:2px;vertical-align:-1px;"></span> ${l}</span>`).join('')}<span>· 🛡️ 최근 예방 살포 반영 · <span style="display:inline-block;width:14px;height:9px;background:#eef3ee;box-shadow:inset 0 -3px 0 #2f80ed;vertical-align:-1px;"></span> 살포 효과로 낮춘 칸(눌러 보면 날씨만의 값) · ${E(src.join(' · '))}</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:10px;color:#666;margin-top:5px;">${[['낮음','#bfe3c6'],['주의 25+','#f1c40f'],['경계 50+','#e67e22'],['위험 75+','#c0392b']].map(([l,c])=>`<span><span style="display:inline-block;width:10px;height:10px;background:${c};border-radius:2px;vertical-align:-1px;"></span> ${l}</span>`).join('')}<span>· 🛡️ 최근 예방 살포 반영 · <span style="display:inline-block;width:14px;height:9px;background:#eef3ee;box-shadow:inset 0 -3px 0 #2f80ed;vertical-align:-1px;"></span> 살포 효과로 낮춘 칸(눌러 보면 날씨만의 값) · <span style="display:inline-block;width:12px;height:10px;box-shadow:inset 0 0 0 2px #7b0000;vertical-align:-1px;"></span> 경보 기준 이상 · ${E(src.join(' · '))}</span></div>
     <div style="font-size:9.5px;color:#999;margin-top:3px;">위험도 = 발생 시기(자료실 달력) × 기상 적합도(카탈로그 발병조건·Smith-Kerns 달라스팟 모델 기반 참고 규칙). 실제 발생과 비교하며 참고하세요.</div>`;
   if(_dzSL){ const c=document.getElementById('dz-cards'); if(c) c.scrollLeft=_dzSL; }
 }
@@ -20531,11 +20703,11 @@ function dzShowProt(k){
   w.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:14px 16px;">
     <div style="display:flex;align-items:center;gap:6px;"><b style="font-size:15px;">🛡️ ${E(dz.t)} — 예방 살포 내역</b><button onclick="document.getElementById('dz-prot-pop').remove()" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
     <div style="font-size:11.5px;color:#555;margin:4px 0 8px;">${dl(iso)} 기준 최근 35일 · ${_dzZone==='all'?'전체 구역':DZ_ZONES[_dzZone]+' 처리지역'} · 이 병에 효과 ${_dzGlob().effMin}점 이상 약제만 (효과 점수·주기 = 자료실 종신 자료 · 카탈로그에 없는 상표는 같은 성분 약제, 혼합제는 성분별 최고 효과 기준)</div>
-    <div style="padding:8px 10px;border-radius:9px;background:${p.days>=p.cmin?'#fff1e0':'#eef5ff'};border:1px solid ${p.days>=p.cmin?'#f3c58a':'#a9c6ea'};font-size:12px;margin-bottom:8px;">
-      지금 유효: <a href="javascript:void(0)" onclick="dzDrugPop('${k}','${p.iso}',${p.bi},${p.ii})" style="color:#185FA5;font-weight:800;">${E(p.name)}</a>${p.via?` <span style="font-size:11px;color:#a35b00;">(${E(p.via)})</span>`:''} (효과 ${E(p.eff)}) · ${dl(p.iso)} 살포 · <b>D+${p.days}</b> / 주기 ${p.cmin}~${p.cmax}일 ${p.days>=p.cmin?'→ <b style="color:#c0392b;">재살포 시기</b>':`→ 약 ${p.cmin-p.days}일 더 유효`}</div>
+    <div style="padding:8px 10px;border-radius:9px;background:${p.ed>=p.cmin?'#fff1e0':'#eef5ff'};border:1px solid ${p.ed>=p.cmin?'#f3c58a':'#a9c6ea'};font-size:12px;margin-bottom:8px;">
+      지금 유효: <a href="javascript:void(0)" onclick="dzDrugPop('${k}','${p.iso}',${p.bi},${p.ii})" style="color:#185FA5;font-weight:800;">${E(p.name)}</a>${p.via?` <span style="font-size:11px;color:#a35b00;">(${E(p.via)})</span>`:''} (효과 ${E(p.eff)}) · ${dl(p.iso)} 살포 · <b>D+${p.days}</b>${p.ed>p.days?` + 비 ${Math.round(p.rain)}mm(${p.mob} ×${p.rf}) → <b>실효 D+${p.ed}</b>`:''} / 주기 ${p.cmin}~${p.cmax}일 ${p.ed>=p.cmin?'→ <b style="color:#c0392b;">재살포 시기</b>':`→ 약 ${Math.max(0,Math.floor(p.cmin-p.ed))}일 더 유효`}</div>
     <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
       <tr style="background:#f3f6f9;"><th style="text-align:left;padding:5px;">살포일</th><th style="text-align:left;padding:5px;">약제</th><th style="text-align:left;padding:5px;">처리지역 · 사용량</th><th style="padding:5px;">효과</th><th style="padding:5px;">경과 / 주기</th></tr>
-      ${p.all.map(a=>`<tr style="border-bottom:1px solid #eee;${a.active?'':'color:#999;'}"><td style="padding:5px;white-space:nowrap;"><a href="javascript:void(0)" onclick="document.getElementById('dz-prot-pop').remove();dzGoDate('${a.iso}')" style="color:#185FA5;">${dl(a.iso)}</a></td><td style="padding:5px;"><a href="javascript:void(0)" onclick="dzDrugPop('${k}','${a.iso}',${a.bi},${a.ii})" title="약제 정보 · 같이 뿌린 자재 보기" style="color:#185FA5;font-weight:800;">${E(a.name)} ›</a>${a.via?`<div style="font-size:10.5px;color:#a35b00;">↳ ${E(a.via)} 효과</div>`:''}<div style="font-size:10.5px;color:#888;">${E(a.ai)} · FRAC ${E(a.frac)}</div></td><td style="padding:5px;">${E(a.area)}${a.amount?` · ${E(a.amount)}/㎡`:''}</td><td style="padding:5px;text-align:center;font-weight:800;">${E(a.eff)}</td><td style="padding:5px;text-align:center;white-space:nowrap;">D+${a.days} / ${a.cmin}~${a.cmax}일${a.active?'':'<br><span style="font-size:10px;">만료</span>'}</td></tr>`).join('')}
+      ${p.all.map(a=>`<tr style="border-bottom:1px solid #eee;${a.active?'':'color:#999;'}"><td style="padding:5px;white-space:nowrap;"><a href="javascript:void(0)" onclick="document.getElementById('dz-prot-pop').remove();dzGoDate('${a.iso}')" style="color:#185FA5;">${dl(a.iso)}</a></td><td style="padding:5px;"><a href="javascript:void(0)" onclick="dzDrugPop('${k}','${a.iso}',${a.bi},${a.ii})" title="약제 정보 · 같이 뿌린 자재 보기" style="color:#185FA5;font-weight:800;">${E(a.name)} ›</a>${a.via?`<div style="font-size:10.5px;color:#a35b00;">↳ ${E(a.via)} 효과</div>`:''}<div style="font-size:10.5px;color:#888;">${E(a.ai)} · FRAC ${E(a.frac)}</div></td><td style="padding:5px;">${E(a.area)}${a.amount?` · ${E(a.amount)}/㎡`:''}</td><td style="padding:5px;text-align:center;font-weight:800;">${E(a.eff)}</td><td style="padding:5px;text-align:center;white-space:nowrap;">D+${a.days}${a.ed>a.days?`<br><span style="font-size:10px;color:#1f6fa8;">비 ${Math.round(a.rain)}mm → 실효 ${a.ed}</span>`:''} / ${a.cmin}~${a.cmax}일${a.active?'':'<br><span style="font-size:10px;">만료</span>'}</td></tr>`).join('')}
     </table>
     <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">${di>=0?`<button class="btn btn-sm" onclick="dzDisPop(${di},'drug','${k}')">📚 ${E(dz.t)} 방제 약제 보기</button>`:''}<button class="btn btn-sm" onclick="document.getElementById('dz-prot-pop').remove()">닫기</button></div>
   </div>`;
