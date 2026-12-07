@@ -1544,8 +1544,8 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
     <div id="gp-tab-gp">
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
       <select id="gp-area-sel" onchange="onGpAreaChange()" style="font-size:11px;padding:4px 7px;border:1.5px solid #c8c8c8;border-radius:6px;background:#fff;"></select>
-      <span style="font-size:10px;color:#888;">GP=100% 기준 주간 목표 N(g)</span>
-      <input type="number" id="gp-target-input" placeholder="예: 20" step="0.1" onchange="onGpTargetChange()"
+      <span style="font-size:10px;color:#888;">GP=100% 기준 주간 목표 N(g/㎡)</span>
+      <input type="number" id="gp-target-input" placeholder="예: 0.6" step="0.01" onchange="onGpTargetChange()"
         style="width:64px;font-size:11px;padding:3px 6px;border:1.5px solid #c8c8c8;border-radius:6px;">
     </div>
     <div id="gp-write-box"></div>
@@ -9416,10 +9416,10 @@ function tempNav(dir){
 /* ══════════════════════════════════════════
    🌱 GP(Growth Potential, 생육잠재력) — PACE Turf 공식
    한지형 잔디(벤트그라스) 최적 생육온도 20°C 기준 종형(가우스) 곡선, 0~1 값
-   GP = EXP( -0.5 × ((일평균기온 - 20) / 4)² )
+   GP = EXP( -0.5 × ((일평균기온 - 20) / 5.5)² )   (겔레르터·스토웰 한지형 기준: Topt 20℃, 편차 5.5)
    ══════════════════════════════════════════ */
 const GP_TOPT=20;   /* 한지형(벤트그라스) 최적 생육온도(°C), PACE Turf 기준 */
-const GP_SIGMA=4;
+const GP_SIGMA=5.5;   /* 2026-12: 4 → 5.5 (4는 여름 GP가 과소 — 평균 28℃에서 14% → 35%) */
 function calcGP(tempC){
   if(tempC===null||tempC===undefined||isNaN(tempC))return null;
   return Math.exp(-0.5*Math.pow((tempC-GP_TOPT)/GP_SIGMA,2));
@@ -9653,6 +9653,10 @@ function showTempYearDayDetail(mm,dd){
 
 /* GP=1.0 기준 처리지역별 주간 목표 질소량(g) 저장 */
 const GP_TARGET_KEY='golf_gp_target_n_v1';
+/* 주간 목표 N 기본값(g/㎡) — 2026 시에나 좌·우그린 실제 연간 N 10.62g/㎡에 맞춘 값(ΣGP/7 = 20.4주 → 0.52).
+   저장값이 없거나 예전 g 단위의 큰 값(5 초과)이면 이 값을 씀. 직접 입력하면 그 값이 우선 */
+const GP_DEF_TARGET=0.5;
+function gpEffTarget(targets,area){ const v=targets[area]; return (v!==undefined&&v!==null&&!isNaN(v)&&v>0&&v<=5)?+v:GP_DEF_TARGET; }
 function getGpTargets(){
   try{return JSON.parse(localStorage.getItem(GP_TARGET_KEY)||'{}');}catch(e){return{};}
 }
@@ -9702,6 +9706,58 @@ function getDailyNByArea(areaId){
   return map;
 }
 
+/* 입상(완효성) 비료는 준 날 하루가 아니라 GP_GRAN_DAYS일에 고르게 나눠 계산한 일별 N (액상·분상은 준 날 그대로)
+   — 판정 보조용. 실제 기록·기본 판정은 getDailyNByArea(준 날 기준) 그대로 */
+const GP_GRAN_DAYS=21;
+/* 판정 근거 팝업: 14일 일별 GP·시비 N, 권장 계산식, 비율·기준, 판정 생략/분산/누적 규칙을 실제 숫자로 */
+function gpShowWhy(){
+  const c=window._gpWhyCtx; if(!c) return;
+  const f2=v=>(+v||0).toFixed(2), pc=v=>v==null?'-':v.toFixed(0)+'%', md=d=>`${+d.slice(5,7)}/${+d.slice(8,10)}`;
+  const lab=r=>c.lowGp?['판정 생략','#888']:r==null?['-','#888']:r>130?['과다','#c0392b']:r<70?['부족','#B8690A']:['적정','#3B6D11'];
+  const L1=lab(c.ratio), L2=lab(c.spRatio);
+  const y0=c.iso.slice(0,4)+'-01-01'; let cumRec=0,cumAct=0; Object.keys(c.gpMap).forEach(d=>{ if(d>=y0&&d<=c.iso) cumRec+=c.gpMap[d]*c.target/7; }); Object.keys(c.nMap).forEach(d=>{ if(d>=y0&&d<=c.iso) cumAct+=c.nMap[d]; });
+  const rows=c.week.map(d=>{ const g=c.gpMap[d], n=c.nMap[d]||0, sp=c.nSp[d]||0; return `<tr style="border-bottom:1px solid #f0f0f0;${d===c.iso?'background:#fff8e1;':''}"><td style="padding:3px 5px;">${md(d)}</td><td style="padding:3px 5px;text-align:right;">${g==null?'-':(g*100).toFixed(0)+'%'}</td><td style="padding:3px 5px;text-align:right;">${g==null?'-':f2(g*c.target/7)}</td><td style="padding:3px 5px;text-align:right;${n?'color:#185FA5;font-weight:700;':'color:#ccc;'}">${n?f2(n):'0'}</td><td style="padding:3px 5px;text-align:right;color:#777;">${sp?f2(sp):'0'}</td></tr>`; }).join('');
+  const sumDayRec=c.week.reduce((s,d)=>s+(c.gpMap[d]!=null?c.gpMap[d]*c.target/7:0),0);
+  document.getElementById('gp-why-pop')?.remove();
+  const w=document.createElement('div'); w.id='gp-why-pop';
+  w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10050;display:flex;align-items:center;justify-content:center;padding:12px;';
+  w.onclick=e=>{ if(e.target===w) w.remove(); };
+  const box=(t,b,bg)=>`<div style="background:${bg||'#f6f8fa'};border-radius:9px;padding:8px 10px;margin-top:8px;font-size:12px;line-height:1.7;"><b>${t}</b><div>${b}</div></div>`;
+  w.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3);">
+    <div style="display:flex;align-items:center;"><b style="font-size:15px;">🌱 시비 판정 근거 — ${md(c.iso)}</b><button onclick="document.getElementById('gp-why-pop').remove()" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
+    <div style="font-size:11.5px;color:#666;margin-top:2px;">${document.querySelector('#gp-area-sel option:checked')?.textContent||''} · 주간 목표 <b>${c.target}g/㎡</b>${c.isDef?' (기본값)':''} · 기간 ${md(c.week[0])}~${md(c.iso)} (14일)</div>
+    ${box('① 권장 N (GP만큼 줄인 목표)',`권장 = 14일 평균 GP × 주간 목표 × 2<br>= ${(c.weekGpAvg*100).toFixed(0)}% × ${c.target} × 2 = <b>${f2(c.recommended)}g/㎡</b><br><span style="color:#888;font-size:11px;">GP = 그날 평균기온이 최적 20℃에서 얼마나 떨어졌는지로 정한 생육 정도(편차 5.5). GP 100%일 때 일주일에 목표만큼 준다는 뜻</span>`)}
+    ${box('② 실제 N (준 날 기준)',`14일 동안 준 비료의 순질소 합 = <b>${f2(c.weekNSum)}g/㎡</b><br>비율 = ${f2(c.weekNSum)} ÷ ${f2(c.recommended)} = <b style="color:${L1[1]};">${pc(c.ratio)} → ${L1[0]}</b><br><span style="color:#888;font-size:11px;">70% 미만 부족 · 70~130% 적정 · 130% 초과 과다</span>`,c.lowGp?'#f3f3f3':'#eef6e8')}
+    ${c.lowGp?box('⚠️ 판정 생략 이유',`14일 평균 GP가 ${(c.weekGpAvg*100).toFixed(0)}%로 10% 미만입니다. 권장량이 ${f2(c.recommended)}g처럼 거의 0이라, 조금만 줘도 비율이 수백 %로 부풀어 판정 딱지를 빼고 숫자만 보여줍니다.`,'#fff8e1'):''}
+    ${box('③ 입상 비료 21일 분산 기준 (참고)',`입상(완효성) 비료는 몇 주에 걸쳐 녹아 나오므로, 준 양을 21일에 고르게 나눠 그 14일에 들어온 몫만 셉니다(액상·분상은 준 날 그대로).<br>분산 실제 N = <b>${f2(c.spSum)}g/㎡</b> → <b style="color:${L2[1]};">${pc(c.spRatio)} ${L2[0]}</b>`)}
+    ${box('④ 연초(1/1)부터 누적',`누적 권장 = Σ(일별 GP × ${c.target} ÷ 7) = <b>${f2(cumRec)}</b> · 누적 실제 = <b>${f2(cumAct)}</b> g/㎡ → <b>${cumRec>0?(cumAct/cumRec*100).toFixed(0)+'%':'-'}</b><br><span style="color:#888;font-size:11px;">100% 근처면 연간 계획대로. 기본값 0.5는 2026 실제 연간 N 10.62g/㎡에 맞춘 값</span>`)}
+    <div style="font-size:11.5px;font-weight:800;margin:10px 0 3px;">📅 14일 일별 내역 (g/㎡)</div>
+    <table style="width:100%;border-collapse:collapse;font-size:11.5px;"><tr style="background:#f3f6f9;"><th style="padding:4px 5px;text-align:left;">날짜</th><th style="padding:4px 5px;text-align:right;">GP</th><th style="padding:4px 5px;text-align:right;">일별 권장</th><th style="padding:4px 5px;text-align:right;">준 N</th><th style="padding:4px 5px;text-align:right;">분산 N</th></tr>${rows}
+      <tr style="font-weight:800;border-top:2px solid #ccc;"><td style="padding:4px 5px;">합계</td><td style="padding:4px 5px;text-align:right;">평균 ${(c.weekGpAvg*100).toFixed(0)}%</td><td style="padding:4px 5px;text-align:right;">${f2(sumDayRec)}</td><td style="padding:4px 5px;text-align:right;color:#185FA5;">${f2(c.weekNSum)}</td><td style="padding:4px 5px;text-align:right;color:#777;">${f2(c.spSum)}</td></tr></table>
+    <div style="font-size:10.5px;color:#999;margin-top:4px;">일별 권장 = GP × 목표 ÷ 7 · 실제 시비 칸에 다른 값을 넣으면 위 비율이 바뀐 값으로 다시 계산됩니다(기록은 그대로).</div>
+  </div>`;
+  document.body.appendChild(w);
+}
+function getDailyNByAreaSpread(areaId){
+  const names=gpAreaNames(areaId), map={};
+  const add=(iso,v)=>{ map[iso]=(map[iso]||0)+v; };
+  const shift=(iso,k)=>{ const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+k); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+  gd().forEach(r=>{
+    const m=r.date?.match(/(\d+)년\s*(\d+)월\s*(\d+)일/); if(!m)return;
+    const yy=parseInt(m[1]); const yyyy=yy<50?2000+yy:1900+yy;
+    const iso=`${yyyy}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+    (r.matUseRows||[]).forEach(block=>{
+      if(!names.some(x=>String(block.areaName||'').trim()===x))return;
+      (block.items||[]).forEach(item=>{
+        if(item.type!=='fert')return;
+        const nutr=calcFertNutr(item), nE=nutr&&nutr.find(x=>x.n==='N'); if(!nE||!nE.g)return;
+        if(/입상/.test(String(item.form||''))){ const per=nE.g/GP_GRAN_DAYS; for(let k=0;k<GP_GRAN_DAYS;k++) add(shift(iso,k),per); }
+        else add(iso,nE.g);
+      });
+    });
+  });
+  return map;
+}
 /* 처리지역 선택 드롭다운 공통 채우기 (좌그린 기준 / 우그린 기준 고정 2개) */
 function populateGpAreaSelect(selId){
   const sel=document.getElementById(selId);
@@ -9716,7 +9772,7 @@ function onGpAreaChange(){
   const area=document.getElementById('gp-area-sel')?.value||'';
   const targets=getGpTargets();
   const inp=document.getElementById('gp-target-input');
-  if(inp)inp.value=targets[area]!==undefined?targets[area]:'';
+  if(inp)inp.value=gpEffTarget(targets,area);
   renderGpWriteBox();
 }
 function onGpTargetChange(){
@@ -9732,6 +9788,7 @@ function recalcGpJudge(){
   const inp=document.getElementById('gp-actual-n-input');
   const badge=document.getElementById('gp-judge-badge');
   if(!inp||!badge)return;
+  if(badge.dataset.skip==='1') return;   /* GP 낮은 시기: 판정 생략 유지 */
   const recommended=parseFloat(badge.dataset.recommended)||0;
   const val=parseFloat(inp.value);
   if(isNaN(val)){ badge.textContent=''; return; }
@@ -9912,46 +9969,66 @@ function renderGpWriteBox(){
   const targets=getGpTargets();
   const targetInp=document.getElementById('gp-target-input');
   if(targetInp && document.activeElement!==targetInp)
-    targetInp.value=targets[area]!==undefined?targets[area]:'';
+    targetInp.value=gpEffTarget(targets,area);
 
   const iso=getPickerISO()||(()=>{const t=new Date();return`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;})();
   const gpToday=getGpForISO(iso);
   const gpMap=getDailyGPMap();
   const nMap=getDailyNByArea(area);
 
-  /* 최근 7일(선택 날짜 포함) 평균 GP · 실제 시비 합계 */
+  /* 최근 14일(선택 날짜 포함) 평균 GP · 실제 시비 합계 — 2026-12: 7일 → 14일 (권장 = 14일 평균 GP × 주간 목표 × 2) */
   const d0=new Date(iso);
   const week=[];
-  for(let i=6;i>=0;i--){const d=new Date(d0);d.setDate(d.getDate()-i);week.push(d.toISOString().slice(0,10));}
+  for(let i=13;i>=0;i--){const d=new Date(d0);d.setDate(d.getDate()-i);week.push(d.toISOString().slice(0,10));}
   const weekGpVals=week.map(w=>gpMap[w]).filter(v=>v!==undefined);
   const weekGpAvg=weekGpVals.length?weekGpVals.reduce((s,v)=>s+v,0)/weekGpVals.length:null;
   const weekNSum=week.reduce((s,w)=>s+(nMap[w]||0),0);
 
-  const target=targets[area];
-  const weekAvgHtml=`<div style="font-size:11px;color:#444;margin-top:4px;">최근7일 평균GP <b style="color:#3B6D11;">${weekGpAvg!==null?(weekGpAvg*100).toFixed(0)+'%':'--'}</b></div>`;
+  const target=gpEffTarget(targets,area), isDefTarget=!(targets[area]>0&&targets[area]<=5);
+  /* 예전 g 단위로 저장된 큰 목표값 안내 (g/㎡ 주간 목표는 보통 0.3~1.5) */
+  const oldUnitWarn=(targets[area]!==undefined&&targets[area]>5)?`<div style="font-size:10.5px;color:#c0392b;background:#fdecea;border-radius:6px;padding:3px 7px;margin-top:4px;">⚠️ 저장된 목표 ${targets[area]}은(는) 예전 g 단위 값으로 보입니다 — 지금은 기본값 0.5g/㎡로 계산합니다. 필요하면 다시 입력해 주세요.</div>`:(isDefTarget?`<div style="font-size:10px;color:#888;margin-top:2px;">주간 목표 기본값 0.5g/㎡ 적용 중 (2026 실제 연간 N 10.62g/㎡ 기준) — 직접 입력하면 그 값으로 계산</div>`:'');
+  const weekAvgHtml=`<div style="font-size:11px;color:#444;margin-top:4px;">최근14일 평균GP <b style="color:#3B6D11;">${weekGpAvg!==null?(weekGpAvg*100).toFixed(0)+'%':'--'}</b></div>`+oldUnitWarn;
+  /* 연초(1/1)부터 누적: 권장 = Σ 일별 GP × 주간목표/7, 실제 = Σ 일별 시비 N */
+  let cumHtml='';
+  if(target){
+    const y0=iso.slice(0,4)+'-01-01'; let cumRec=0, cumAct=0;
+    Object.keys(gpMap).forEach(d=>{ if(d>=y0&&d<=iso) cumRec+=gpMap[d]*target/7; });
+    Object.keys(nMap).forEach(d=>{ if(d>=y0&&d<=iso) cumAct+=nMap[d]; });
+    const cr=cumRec>0?cumAct/cumRec*100:null;
+    cumHtml=`<div style="font-size:11px;color:#444;margin-top:4px;">연초(1/1)부터 누적 — 권장 N <b>${cumRec.toFixed(2)}g/㎡</b> · 실제 N <b>${cumAct.toFixed(2)}g/㎡</b>${cr!==null?` <span style="color:${cr>130?'#c0392b':cr<70?'#B8690A':'#3B6D11'};font-weight:700;">(${cr.toFixed(0)}%)</span>`:''}</div>`;
+  }
   let judgeHtml='';
   if(target && weekGpAvg!==null){
-    const recommended=target*weekGpAvg;
+    const recommended=target*2*weekGpAvg;
     const ratio=recommended>0?(weekNSum/recommended*100):null;
+    /* GP가 아주 낮은 시기(14일 평균 GP 10% 미만): 권장량이 거의 0이라 조금만 줘도 비율이 수백 %로 부풀어 → 숫자는 그대로 두고 판정 딱지만 생략 */
+    const lowGp=weekGpAvg<0.10;
     let color='#3B6D11',label='적정';
     if(ratio!==null){
       if(ratio>130){color='#c0392b';label='과다';}
       else if(ratio<70){color='#B8690A';label='부족';}
     }
+    if(lowGp){ color='#888'; }
+    /* 보조 판정: 입상(완효성) 비료를 21일에 나눠 계산 */
+    const nSp=getDailyNByAreaSpread(area), spSum=week.reduce((s,w)=>s+(nSp[w]||0),0), spRatio=recommended>0?spSum/recommended*100:null;
+    const spLab=lowGp?['판정 생략','#888']:spRatio==null?['','#888']:spRatio>130?['과다','#c0392b']:spRatio<70?['부족','#B8690A']:['적정','#3B6D11'];
+    const spreadHtml=Math.abs(spSum-weekNSum)>0.005||Object.keys(nSp).length!==Object.keys(nMap).length?`<div style="font-size:11px;color:#555;margin-top:3px;">입상 비료 ${GP_GRAN_DAYS}일 분산 기준 — 실제 N <b>${spSum.toFixed(2)}g/㎡</b> <span style="background:${spLab[1]}1a;color:${spLab[1]};font-weight:700;border-radius:100px;padding:1px 8px;">${spLab[0]}${!lowGp&&spRatio!=null?` (${spRatio.toFixed(0)}%)`:''}</span> <span style="font-size:10px;color:#999;">완효성은 몇 주에 걸쳐 녹아 나오므로 참고용</span></div>`:'';
     /* 실제 시비 N을 입력칸으로 바꿔서, 기록된 값이 기본으로 채워지되
        다른 값을 넣어보면서 "이만큼 줬으면 어땠을까"를 바로 계산해볼 수 있게 함.
        실제 기록(자재사용량)은 건드리지 않고 이 화면의 계산에만 쓰이는 값. */
+    window._gpWhyCtx={area,iso,target,isDef:isDefTarget,week,gpMap,nMap,nSp,weekGpAvg,recommended,weekNSum,spSum,ratio,spRatio,lowGp};
     judgeHtml=`<div style="font-size:11px;color:#444;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px;">
-      <span>권장 N <b>${recommended.toFixed(1)}g</b></span>
-      <span style="display:flex;align-items:center;gap:3px;">실제 시비 N
-        <input type="number" id="gp-actual-n-input" value="${weekNSum.toFixed(1)}" data-actual="${weekNSum.toFixed(2)}" step="0.1" min="0"
-          oninput="recalcGpJudge()" style="width:52px;font-size:11px;padding:1px 4px;border:1px solid #ccc;border-radius:4px;">g
+      <span>14일 권장 N <b>${recommended.toFixed(2)}g/㎡</b></span>
+      <span style="display:flex;align-items:center;gap:3px;">14일 실제 시비 N
+        <input type="number" id="gp-actual-n-input" value="${weekNSum.toFixed(2)}" data-actual="${weekNSum.toFixed(2)}" step="0.01" min="0"
+          oninput="recalcGpJudge()" style="width:58px;font-size:11px;padding:1px 4px;border:1px solid #ccc;border-radius:4px;">g/㎡
         <button onclick="resetGpActualN()" title="실제 기록값으로 되돌리기" style="border:none;background:none;color:#888;cursor:pointer;font-size:11px;padding:0 2px;">↺</button>
       </span>
-      <span id="gp-judge-badge" data-recommended="${recommended}" style="background:${color}1a;color:${color};font-weight:700;border-radius:100px;padding:2px 10px;">${ratio!==null?`${label} (${ratio.toFixed(0)}%)`:''}</span>
-    </div>`;
+      <span id="gp-judge-badge" data-recommended="${recommended}" data-skip="${lowGp?1:0}" onclick="gpShowWhy()" title="판정 근거 보기" style="cursor:pointer;background:${color}1a;color:${color};font-weight:700;border-radius:100px;padding:2px 10px;">${lowGp?'GP 낮음 — 판정 생략':ratio!==null?`${label} (${ratio.toFixed(0)}%)`:''}</span>
+      <a href="javascript:void(0)" onclick="gpShowWhy()" style="font-size:10.5px;color:#185FA5;font-weight:700;">ⓘ 판정 근거</a>
+    </div>`+spreadHtml+cumHtml;
   } else {
-    judgeHtml=`<div style="font-size:10px;color:#888;margin-top:4px;">목표 시비율을 입력하면 실제 시비량과 과부족을 비교해줘요</div>`;
+    judgeHtml=`<div style="font-size:10px;color:#888;margin-top:4px;">목표 시비율(g/㎡)을 입력하면 최근 14일 실제 시비량과 과부족을 비교해줘요</div>`;
   }
 
   box.innerHTML=`
@@ -10108,7 +10185,7 @@ function buildGpNChartSVG(dates,gpMap,nMap,navInfo){
     const x=xPos(i)-barW/2;
     const y=yPosN(v);
     bars+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${(PT+cH-y).toFixed(1)}" fill="#185FA5" opacity="0.55"/>`;
-    bars+=`<text x="${xPos(i).toFixed(1)}" y="${(y-2.8).toFixed(1)}" font-size="8.4" fill="#185FA5" text-anchor="middle" font-weight="700">${v.toFixed(1)}g</text>`;
+    bars+=`<text x="${xPos(i).toFixed(1)}" y="${(y-2.8).toFixed(1)}" font-size="8.4" fill="#185FA5" text-anchor="middle" font-weight="700">${v.toFixed(2)}</text>`;
   });
 
   /* GP 라인 + 점 */
@@ -10229,7 +10306,7 @@ function buildGpNChartSVG(dates,gpMap,nMap,navInfo){
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
         <span style="display:flex;align-items:center;gap:2px;"><span style="width:10px;height:2px;background:#3B6D11;border-radius:1px;display:inline-block;"></span>GP(생육잠재력)</span>
         <span style="display:flex;align-items:center;gap:2px;"><span style="width:10px;height:0;border-top:1.5px dashed #E67E22;display:inline-block;"></span>GP 7일 이동평균</span>
-        <span style="display:flex;align-items:center;gap:2px;"><span style="width:7px;height:7px;background:#185FA5;opacity:0.55;display:inline-block;"></span>일일 시비 N(g)</span>
+        <span style="display:flex;align-items:center;gap:2px;"><span style="width:7px;height:7px;background:#185FA5;opacity:0.55;display:inline-block;"></span>일일 시비 N(g/㎡)</span>
         <button onclick="toggleGpCompareYear(${curYear-1})" style="font-size:9.5px;padding:3px 8px;border-radius:100px;cursor:pointer;border:1.3px solid ${_gpCompareYears.has(curYear-1)?'#8E44AD':'#ccc'};background:${_gpCompareYears.has(curYear-1)?'#8E44AD':'#fff'};color:${_gpCompareYears.has(curYear-1)?'#fff':'#888'};font-weight:700;">${String(curYear-1).slice(2)}년 이동평균</button>
         <button onclick="toggleGpCompareYear(${curYear-2})" style="font-size:9.5px;padding:3px 8px;border-radius:100px;cursor:pointer;border:1.3px solid ${_gpCompareYears.has(curYear-2)?'#7F8C8D':'#ccc'};background:${_gpCompareYears.has(curYear-2)?'#7F8C8D':'#fff'};color:${_gpCompareYears.has(curYear-2)?'#fff':'#888'};font-weight:700;">${String(curYear-2).slice(2)}년 이동평균</button>
         <span id="gp-compare-status" style="color:#B45309;font-size:9.5px;"></span>
@@ -10318,10 +10395,10 @@ function showGpCalcModal(iso){
         <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #f0f0f0;font-size:12px;">
           <span style="color:#333;">${x.name}</span>
           <span style="color:#888;">${x.amount}</span>
-          <span style="color:#185FA5;font-weight:700;">N ${x.nGrams.toFixed(2)}g</span>
+          <span style="color:#185FA5;font-weight:700;">N ${x.nGrams.toFixed(2)}g/㎡</span>
         </div>`).join('')}
       <div style="display:flex;justify-content:space-between;padding:5px 0;font-size:12px;font-weight:700;">
-        <span>합계 순질소(N)</span><span style="color:#185FA5;">${fertNSum.toFixed(2)}g</span>
+        <span>합계 순질소(N)</span><span style="color:#185FA5;">${fertNSum.toFixed(2)}g/㎡</span>
       </div>` : '';
     body.innerHTML=`
       <div style="font-weight:700;font-size:14px;margin-bottom:8px;">${iso}</div>
@@ -11891,7 +11968,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-07',items:['적산온도 생장조정제 카운터: 상표명뿐 아니라 일지 분류·유효성분(트리넥사팍에틸 등)·자재정보 종류(생조제)로 판별 — 분류가 비어 있던 래스모맥스 반영 · 구역별 지난 처리 간격(GDD0) 표시','GP·질소시비 가이드 섹션에 「🌡️ 적산온도」 탭: 1/1부터 누적(0℃/10℃ 기준), 작년·재작년 비교선과 「작년보다 ○일 빠름」, 예보 점선, 생장조정제(프리모맥스·트리미트 등) 살포 후 GDD0 카운터(기준 200, 재처리 예상일), 새포아풀 이삭(GDD0 110~280)·바랭이(GDD10 140~280) 시기 상태 — 기준값은 설정에서 수정·팀 공유·내보내기 포함','병해 발생 위험: 카드 아래 「위험도 높은 순 · 좌우로 넘겨 보기」 자리에 보고 있는 날짜까지의 최근 방제 약제(선택 구역, 최근 살포일 3개, 날짜·약제(성분)) 표시 — 날짜 누르면 그날 일지, 약제 누르면 약제 정보·같이 뿌린 자재']},
+  {date:'2026-12-07',items:['GP 시비 판정에 「ⓘ 판정 근거」 팝업: 권장 N 계산식·실제 N 비율·판정 기준·판정 생략 이유·입상 21일 분산·연초 누적 + 14일 일별 GP/권장/준 N 표','GP 주간 목표 N 기본값 0.5g/㎡ — 입력하지 않아도 바로 판정·누적 표시(2026 실제 연간 N 10.62g/㎡ 기준). 예전 g 단위 큰 값(5 초과)이 저장돼 있어도 0.5로 계산','GP 시비 판정: 14일 평균 GP 10% 미만이면 「GP 낮음 — 판정 생략」(숫자는 그대로) · 입상(완효성) 비료를 21일에 나눠 계산한 보조 판정 한 줄 추가(기본 판정은 준 날 기준 그대로)','GP·질소시비 가이드: GP 편차 4 → 5.5(겔레르터·스토웰 한지형, 28℃에서 14% → 35%) · 목표·권장·실제 N 단위 g → g/㎡(소수 둘째 자리) · 판정 기간 7일 → 14일(14일 평균 GP × 주간 목표 × 2) · 연초부터 누적 권장 N/실제 N 표시 · 예전 g 단위 큰 목표값(5 초과) 재입력 안내','적산온도 생장조정제 카운터: 상표명뿐 아니라 일지 분류·유효성분(트리넥사팍에틸 등)·자재정보 종류(생조제)로 판별 — 분류가 비어 있던 래스모맥스 반영 · 구역별 지난 처리 간격(GDD0) 표시','GP·질소시비 가이드 섹션에 「🌡️ 적산온도」 탭: 1/1부터 누적(0℃/10℃ 기준), 작년·재작년 비교선과 「작년보다 ○일 빠름」, 예보 점선, 생장조정제(프리모맥스·트리미트 등) 살포 후 GDD0 카운터(기준 200, 재처리 예상일), 새포아풀 이삭(GDD0 110~280)·바랭이(GDD10 140~280) 시기 상태 — 기준값은 설정에서 수정·팀 공유·내보내기 포함','병해 발생 위험: 카드 아래 「위험도 높은 순 · 좌우로 넘겨 보기」 자리에 보고 있는 날짜까지의 최근 방제 약제(선택 구역, 최근 살포일 3개, 날짜·약제(성분)) 표시 — 날짜 누르면 그날 일지, 약제 누르면 약제 정보·같이 뿌린 자재']},
   {date:'2026-12-06',items:['병해 설정: 발생 시기를 월별로 직접 지정(달력 대신, 월 버튼을 눌러 비발생→가능→주 발생기) · 피시움블라이트 기본값 6월 가능·7~8월 주 발생·9월 가능','병해 설정(병해별 판단 근거) 상단에 「📝 ○○은 이렇게 판단합니다」 — 시기(주 발생기 달)·날씨 조건을 문장으로 풀고, 지금 날씨 조건별 점수와 가장 부족한 조건·예방 살포·경보 기준을 쉬운 말로 표시','병해 발생 위험: ① 비에 따른 약효 감소(비 10mm마다 경과 +1일, 접촉형 ×1.5·침투이행형 ×0.5) ② 병해·구역별 경보 기준 → 카드 「🔔 살포 권장」·히트맵 진한 테두리 ③ 누적 위험 지수(브라운패치·피시움·라지패치, 살포한 날 0) ④ 작성 탭 상단 경보 배너(오늘 기준·구역별, ✕로 오늘 숨김) ⑤ 설정 안 「📖 위험도 계산 방법」 팝업(단계 설명 + 실제 숫자로 따라가기)','작성 탭 상단 바: 「다음날로 복사」 버튼 삭제(날짜 달력에서 빈 날짜 선택 → 「복사해서 작성」으로 대체) · 「✓ 저장」을 그 자리(날짜 오른쪽)로 이동','병해 발생 위험 추이: 칸을 누르면 그 날 위험도 표시(살포로 낮춘 칸은 「날씨 69 → 예방 살포 ×0.4」) — 모바일에서도 확인 가능']},
   {date:'2026-12-05',items:['병해 발생 위험: 예방 살포 효과를 오늘 카드뿐 아니라 위험도 추이 칸·앞으로 3일에도 날짜별 적용(파란 밑줄 = 살포로 낮춘 칸, 괄호 = 날씨만의 값)','병해 예방 판단: 혼합제가 같은 조합으로 카탈로그에 없으면 성분 하나하나를 단일 성분 약제와 비교해 가장 효과 높은 성분 기준으로 판단(예: 그린팡 → 아족시스트로빈=헤리티지, 프로피코나졸=배너)','병해 예방 판단: 상표명이 종신 카탈로그에 없으면 같은 유효성분(조합 동일) 약제의 효과 점수·주기로 판단 — 팝업·카드에 「성분 동일 ○○ 기준」 표시','기상청 날씨 수신 보완: 기상청 서버가 응답 없이 멈추는 경우가 잦아 실측(AWS) 요청을 4.5초마다 최대 3번 재요청 · 오늘 최저·최고는 앞서 받은 실측 유지 · 중기예보 최신 발표분이 없으면(NO_DATA) 직전 발표분 사용(이번 주 예보 4~7일 빈칸 해결)','병해 발생 위험: 카드를 상위 3개 → 전체(위험도 순) 좌우 스크롤 · 카드 병해 이름 누르면 병해 정보 팝업 · 「방제 약제 보기」는 자료실 이동 대신 팝업(약제 줄 누르면 약제 정보, ‹ 뒤로)','🛡️ 예방 살포 팝업: 약제를 누르면 약제 정보(자료실 카드) + 그날 같이 살포한 비료·농약(같은 처리지역·다른 처리지역) 팝업','병해 발생 위험 추이: 발생 시기(달력)·온도 조건상 발병 가능성이 없는 병해는 기본 숨김 — 「발생 가능 병해만 / 모두 보기」 선택','병해 발생 위험: 피시움 루트디스펑션(그린)·피시움 루트랏(그린·티) 추가 — 감염/발현·고온강우/서늘과습 2개 규칙',
     '병해 발생 위험: 지온(5일)·강수+적설(7일) 값이 계산되지 않던 문제 수정 — 썸머패치·홍색설부병 위험도 정상화',
