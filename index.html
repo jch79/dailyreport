@@ -1176,6 +1176,27 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
 /* 요청: 주간예보 불러오기도 열람자가 사용 가능하게 — fetchWeeklyForecast()는 조회만 하고
    저장 기능이 전혀 없는 읽기 전용 기능이라 통째로 풀어도 안전함 */
 .write-sec-wrap.sec-locked button[onclick="fetchWeeklyForecast()"]{pointer-events:auto!important;opacity:1!important;}
+/* 요청(12/08): 열람자도 GP·질소 / 적산온도 / 병해 위험 섹션의 '보기용' 버튼·팝업은 사용 가능 — 탭 전환, 판정·산출 근거·계산 방법 팝업,
+   적산온도 기준·기간 전환, 처리지역 선택, 병해 정보·약제·보호 팝업, 구역 선택, 모두 보기, 카드 이동, 기상 조회.
+   숫자를 바꾸는 것(주간 목표·실제 시비 N 입력과 ↺, 적산온도 기준값 입력, 병해 ⚙️ 설정)은 계속 잠금. */
+.write-sec-wrap.sec-locked [onclick^="gpSetTab("],
+.write-sec-wrap.sec-locked [onclick^="gpShowWhy("],
+.write-sec-wrap.sec-locked [onclick^="gpNBankWhy("],
+.write-sec-wrap.sec-locked [onclick^="gpNBankBasis("],
+.write-sec-wrap.sec-locked [onclick^="_gddBase="],
+.write-sec-wrap.sec-locked [onclick^="_gddRange="],
+.write-sec-wrap.sec-locked [onclick^="dzDisPop("],
+.write-sec-wrap.sec-locked [onclick^="dzDrugPop("],
+.write-sec-wrap.sec-locked [onclick^="dzShowProt("],
+.write-sec-wrap.sec-locked [onclick^="dzCellInfo("],
+.write-sec-wrap.sec-locked [onclick^="dzSetZone("],
+.write-sec-wrap.sec-locked [onclick^="dzToggleAll("],
+.write-sec-wrap.sec-locked [onclick^="dzFetchWx("],
+.write-sec-wrap.sec-locked [onclick^="dzGoDate("],
+.write-sec-wrap.sec-locked [onclick^="document.getElementById('dz-cards')"],
+.write-sec-wrap.sec-locked #gp-area-sel,
+.write-sec-wrap.sec-locked [data-sec-id] details > summary,
+.write-sec-wrap.sec-locked details > summary{pointer-events:auto!important;opacity:1!important;cursor:pointer;}
 /* 요청: 관수 기록 차트의 이전/이후 30일 이동(양쪽 사이드바·페이지 점)도 열람자 사용 가능하게 — 보기 범위만 바꾸는 조회 전용.
    같은 성격인 볼스피드 차트·강우 차트의 좌우 이동도 함께 허용 (막대를 눌러 여는 수정 팝업은 계속 잠금) */
 .write-sec-wrap.sec-locked [onclick^="irrNav("],
@@ -9746,6 +9767,146 @@ function gpFertForm(item){
     if(p&&p.form) return String(p.form); }catch(e){}
   return String(item.form||'');
 }
+/* ══════ 질소 통장(여유) · 다음 시비 예측 — GP·질소 탭 ══════
+   매일 필요량 = GP × 주간목표 ÷ 7 이 빠져나가고, 비료를 주면 들어옴(입상은 21일에 나눠 들어옴).
+   잔액 상한 = 주간목표 × 2(2주치 — 한 번에 많이 줘도 그 이상은 이월 안 함), 하한 = −주간목표(1주치 부족에서 멈춤).
+   1/1 잔액 0에서 시작. 잔액이 0 아래로 내려가는 날 = 다음 시비 예상일.
+   미래 GP: 기록이 있으면 실측 → 기상청 주간예보 기온 → 작년 같은 날 GP → 최근 7일 평균 */
+function _nbAdd(iso,k){ const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+k); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function gpNBank(area,iso,target,gpMap,nMap,nSp){
+  const today=(()=>{ const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`; })();
+  const cap=target*2, floor=-target, Y=iso.slice(0,4);
+  const last7=[]; for(let k=0;k<7;k++){ const v=gpMap[_nbAdd(iso,-k)]; if(v!=null) last7.push(v); }
+  const avg7=last7.length?last7.reduce((s,v)=>s+v,0)/last7.length:0.5;
+  const gpOf=(d)=>{ if(d<=iso||d<=today){ if(gpMap[d]!=null) return {g:gpMap[d],src:'obs'}; }
+    const f=(typeof _weeklyForecastByISO!=='undefined')&&_weeklyForecastByISO[d];
+    if(f&&f.tmax!=null&&f.tmin!=null&&!isNaN(f.tmax)) return {g:calcGP((+f.tmax + +f.tmin)/2),src:'fc'};
+    const ly=(+d.slice(0,4)-1)+d.slice(4); if(gpMap[ly]!=null) return {g:gpMap[ly],src:'ly'};
+    return {g:avg7,src:'avg'}; };
+  let bal=0; const pts=[];
+  const start=`${Y}-01-01`, end=_nbAdd(iso,28), viewFrom=_nbAdd(iso,-34);
+  let nextDate=null, lastFert=null; const tot={in:0,out:0,overCap:0,underFloor:0};
+  for(let d=start; d<=end; d=_nbAdd(d,1)){
+    const G=gpOf(d), need=G.g*target/7, fut=d>iso;
+    const sup=fut?0:(nSp[d]||0);           /* 미래는 시비 없음 가정(이미 준 입상의 남은 몫은 포함) */
+    const supF=fut?(nSp[d]||0):0;
+    const prev=bal, raw=bal+sup+supF-need;
+    bal=Math.max(floor,Math.min(cap,raw));
+    const clip=raw>cap?'cap':raw<floor?'floor':'';
+    if(!fut){ tot.in+=sup; tot.out+=need; if(raw>cap) tot.overCap+=raw-cap; if(raw<floor) tot.underFloor+=floor-raw; }
+    if(!fut&&(nMap[d]||0)>0) lastFert=d;
+    if(fut&&!nextDate&&bal<0) nextDate=d;
+    if(d>=viewFrom) pts.push({d,bal,prev,need,inN:sup+supF,g:G.g,give:nMap[d]||0,fut,src:G.src,clip});
+  }
+  const now=pts.find(p=>p.d===iso);
+  if(now&&now.bal<0) nextDate=iso;   /* 이미 부족이면 지금 */
+  /* 다음 1주 필요량(시비량 제안) */
+  let wkNeed=0; for(let k=1;k<=7;k++) wkNeed+=gpOf(_nbAdd(iso,k)).g*target/7;
+  return {pts,now:now?now.bal:0,nextDate,lastFert,wkNeed,cap,floor,tot};
+}
+function gpNBankHtml(area,iso,target,gpMap,nMap,nSp){
+  const B=gpNBank(area,iso,target,gpMap,nMap,nSp), md=d=>d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'-';
+  const lf=B.lastFert, lfN=lf?(nMap[lf]||0):0;
+  window._nbCtx={B,iso,target,area,nMap,nSp};
+  const st=B.now<0?['부족','#c0392b']:B.nextDate&&B.nextDate<=_nbAdd(iso,3)?['곧 시비','#d4740a']:['여유','#3B6D11'];
+  /* 차트 */
+  const _bw=(document.getElementById('gp-write-box')||{}).clientWidth||760;
+  const P=B.pts, W=Math.max(320,Math.min(1100,_bw)), H=W<520?160:180, L=W<520?40:46, R=10, T=12, Bm=24;
+  const ymax=Math.max(B.cap,...P.map(p=>p.bal),0.05), ymin=Math.min(B.floor,...P.map(p=>p.bal));
+  const X=i=>L+i/(P.length-1||1)*(W-L-R), Yv=v=>T+(ymax-v)/(ymax-ymin)*(H-T-Bm);
+  const ii=P.findIndex(p=>p.d===iso);
+  const path=(arr)=>arr.map((p,k)=>`${k?'L':'M'}${X(P.indexOf(p)).toFixed(1)},${Yv(p.bal).toFixed(1)}`).join('');
+  const past=P.filter(p=>!p.fut), fut=P.filter(p=>p.fut); if(past.length&&fut.length) fut.unshift(past[past.length-1]);
+  const area0=(arr,pos)=>arr.length?`M${X(P.indexOf(arr[0]))},${Yv(0)} `+arr.map(p=>`L${X(P.indexOf(p)).toFixed(1)},${Yv(pos?Math.max(0,p.bal):Math.min(0,p.bal)).toFixed(1)}`).join(' ')+` L${X(P.indexOf(arr[arr.length-1]))},${Yv(0)} Z`:'';
+  const ticks=P.map((p,i)=>(p.d.slice(8)==='01'||p.d.slice(8)==='15')?`<text x="${X(i)}" y="${H-6}" text-anchor="middle" font-size="10" fill="#999">${md(p.d)}</text>`:'').join('');
+  const gives=P.map((p,i)=>p.give>0?`<line x1="${X(i)}" x2="${X(i)}" y1="${H-Bm}" y2="${H-Bm-Math.min(40,p.give/target*30)}" stroke="#185FA5" stroke-width="4" stroke-opacity="0.55"><title>${md(p.d)} 시비 N ${p.give.toFixed(2)}g/㎡</title></line>`:'').join('');
+  const ni=B.nextDate?P.findIndex(p=>p.d===B.nextDate):-1;
+  const svg=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:100%;height:auto;display:block;" font-size="10">
+    ${[B.cap,0,B.floor].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Yv(v)}" y2="${Yv(v)}" stroke="${v===0?'#999':'#eee'}" ${v===0?'':'stroke-dasharray="3 3"'}/><text x="${L-5}" y="${Yv(v)+3}" text-anchor="end" fill="#999">${v>0?'+':''}${v.toFixed(2)}</text>`).join('')}
+    <path d="${area0(past,true)}" fill="#3B6D11" fill-opacity="0.18"/><path d="${area0(past,false)}" fill="#c0392b" fill-opacity="0.18"/>
+    <path d="${path(past)}" fill="none" stroke="#3B6D11" stroke-width="2"/>
+    ${fut.length>1?`<path d="${path(fut)}" fill="none" stroke="#3B6D11" stroke-width="2" stroke-dasharray="4 3"/>`:''}
+    ${gives}
+    ${ii>=0?`<line x1="${X(ii)}" x2="${X(ii)}" y1="${T}" y2="${H-Bm}" stroke="#e0a800" stroke-dasharray="3 3"/>`:''}
+    ${ni>=0?`<circle cx="${X(ni)}" cy="${Yv(0)}" r="4" fill="#c0392b"/><text x="${X(ni)>W-90?X(ni)-6:X(ni)+6}" text-anchor="${X(ni)>W-90?'end':'start'}" y="${Yv(0)-7}" font-size="11" font-weight="700" fill="#c0392b" paint-order="stroke" stroke="#fff" stroke-width="3">다음 시비 ${md(B.nextDate)}</text>`:''}
+    ${ticks}
+    <text x="${L+4}" y="${T+9}" font-size="10" fill="#3B6D11">여유(+)</text><text x="${L+4}" y="${Yv(B.floor)-3}" font-size="10" fill="#c0392b">부족(−)</text>
+  </svg>`;
+  return `<div style="margin-top:10px;padding-top:8px;border-top:1px dashed #dfe6d8;">
+    <div style="font-size:11px;font-weight:800;color:#3B6D11;margin-bottom:3px;">🧮 질소 여유 · 다음 시비 예측 <a href="javascript:void(0)" onclick="gpNBankWhy()" style="font-size:10.5px;color:#185FA5;font-weight:700;margin-left:4px;">ⓘ 계산 방법</a> <a href="javascript:void(0)" onclick="gpNBankBasis()" style="font-size:10.5px;color:#185FA5;font-weight:700;margin-left:4px;">📋 산출 근거</a></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:11.5px;color:#333;">
+      <span>마지막 시비 <b>${md(lf)}</b>${lf?` <span style="color:#888;">(N ${lfN.toFixed(2)}g/㎡)</span>`:''}</span>
+      <span>지금 여유 <b style="color:${st[1]};">${B.now>=0?'+':''}${B.now.toFixed(2)}g/㎡</b> <span style="font-size:10.5px;font-weight:700;color:${st[1]};background:${st[1]}1a;border-radius:100px;padding:0 7px;">${st[0]}</span></span>
+      <span>다음 시비 예상 <b style="color:#c0392b;">${B.nextDate?md(B.nextDate)+(B.nextDate===iso?' (지금)':''):'4주 안 없음'}</b></span>
+      <span style="color:#666;">다음 7일 필요 N ${B.wkNeed.toFixed(2)}g/㎡</span>
+    </div>
+    ${svg}
+    <div style="font-size:10px;color:#999;">최근 5주 + 앞으로 4주 · 실선 = 기록, 점선 = 예측(예보 기온 → 작년 같은 날 GP) · 파란 막대 = 시비 · 입상 비료는 21일에 나눠 들어옴</div>
+  </div>`;
+}
+function gpNBankWhy(){
+  document.getElementById('gp-nb-pop')?.remove();
+  const w=document.createElement('div'); w.id='gp-nb-pop'; w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10050;display:flex;align-items:center;justify-content:center;padding:12px;'; w.onclick=e=>{ if(e.target===w) w.remove(); };
+  w.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:14px 16px;font-size:12px;line-height:1.75;">
+    <div style="display:flex;"><b style="font-size:15px;">🧮 질소 여유 계산 방법</b><button onclick="document.getElementById('gp-nb-pop').remove()" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
+    <p style="margin:6px 0;">잔디가 쓰는 질소를 <b>통장</b>처럼 계산합니다.</p>
+    <ul style="margin:0 0 0 16px;padding:0;">
+      <li><b>매일 빠져나감</b> = 그날 GP × 주간 목표 ÷ 7 (GP가 높을수록 많이 씀)</li>
+      <li><b>들어옴</b> = 비료의 순질소. 입상(완효성)은 21일에 나눠 들어옴</li>
+      <li>1월 1일 잔액 0에서 시작. 잔액은 <b>최대 2주치(주간 목표 × 2)</b>까지만 모이고, <b>1주치 부족(−주간 목표)</b>에서 더 내려가지 않음 — 한 번에 많이 줘도 오래 이월되지 않고, 오래 안 줘도 부족이 끝없이 쌓이지 않게</li>
+      <li><b>다음 시비 예상일</b> = 앞으로 비료를 안 준다고 볼 때 잔액이 0 아래로 내려가는 날</li>
+      <li>앞날 GP: 기상청 주간예보 기온 → 없으면 작년 같은 날 GP → 최근 7일 평균</li>
+      <li><b>다음 7일 필요 N</b> = 다음 시비 때 줄 양의 참고값</li>
+    </ul>
+    <p style="margin:6px 0;color:#888;font-size:11px;">주간 목표(기본 0.5g/㎡)를 바꾸면 빠져나가는 속도가 같이 바뀝니다. 실제 관리 판단(색·생육·병해)과 함께 참고하세요.</p></div>`;
+  document.body.appendChild(w);
+}
+
+function gpNBankBasis(){
+  const c=window._nbCtx; if(!c) return; const B=c.B, t=c.target;
+  const f2=v=>(+v||0).toFixed(2), sg=v=>(v>=0?'+':'')+f2(v), md=d=>d?`${+d.slice(5,7)}/${+d.slice(8,10)}`:'-';
+  const SRC={obs:['기록','#333'],fc:['예보','#185FA5'],ly:['작년','#8e44ad'],avg:['7일평균','#888']};
+  const P=B.pts, ii=P.findIndex(p=>p.d===c.iso);
+  /* 표 범위: 보는 날 14일 전 ~ 다음 시비 예상일 +2일(없으면 +14일) */
+  let endI=B.nextDate?P.findIndex(p=>p.d===B.nextDate)+2:ii+14; endI=Math.min(P.length-1,Math.max(endI,ii+3));
+  const rows=P.slice(Math.max(0,ii-13),endI+1).map(p=>{
+    const s=SRC[p.src]||SRC.avg, isNow=p.d===c.iso, isNext=p.d===B.nextDate;
+    const note=p.clip==='cap'?'<span style="color:#B8690A;">상한(2주치)에 걸림</span>':p.clip==='floor'?'<span style="color:#c0392b;">하한(−1주치)에 걸림</span>':p.give>0?`<span style="color:#185FA5;">시비 ${f2(p.give)}</span>`:'';
+    return `<tr style="border-bottom:1px solid #f0f0f0;${isNow?'background:#fff8e1;':isNext?'background:#fdecea;':p.fut?'color:#555;':''}">
+      <td style="padding:3px 4px;white-space:nowrap;">${md(p.d)}${isNow?' <b>오늘</b>':''}${isNext&&!isNow?' <b style="color:#c0392b;">▶</b>':''}</td>
+      <td style="padding:3px 4px;text-align:right;">${(p.g*100).toFixed(0)}% <span style="font-size:10px;color:${s[1]};">${s[0]}</span></td>
+      <td style="padding:3px 4px;text-align:right;color:#c0392b;">−${f2(p.need)}</td>
+      <td style="padding:3px 4px;text-align:right;${p.inN?'color:#185FA5;font-weight:700;':'color:#ccc;'}">${p.inN?'+'+f2(p.inN):'0'}</td>
+      <td style="padding:3px 4px;text-align:right;font-weight:700;color:${p.bal<0?'#c0392b':'#3B6D11'};">${sg(p.bal)}</td>
+      <td style="padding:3px 4px;font-size:10.5px;">${note}</td></tr>`; }).join('');
+  /* 다음 시비일까지 계산 과정 */
+  let walk='';
+  if(B.nextDate&&B.nextDate!==c.iso){
+    const fu=P.filter(p=>p.fut&&p.d<=B.nextDate), needS=fu.reduce((s,p)=>s+p.need,0), inS=fu.reduce((s,p)=>s+p.inN,0);
+    walk=`지금 잔액 <b>${sg(B.now)}</b><br>+ 이미 준 입상 비료가 앞으로 녹아 들어올 몫 <b>+${f2(inS)}</b> (${md(fu[0].d)}~${md(B.nextDate)})<br>− 그 기간(${fu.length}일) 잔디가 쓸 양 <b>−${f2(needS)}</b> (일 평균 GP ${(fu.reduce((s,p)=>s+p.g,0)/fu.length*100).toFixed(0)}%)<br>= <b style="color:#c0392b;">${sg(fu[fu.length-1].bal)}</b> → 이날 처음 0 아래로 내려가서 <b style="color:#c0392b;">다음 시비 ${md(B.nextDate)}</b>`;
+  } else if(B.nextDate===c.iso){
+    walk=`보고 있는 날 잔액이 이미 <b style="color:#c0392b;">${sg(B.now)}</b>로 0 아래라 <b style="color:#c0392b;">지금 시비</b>로 표시합니다.`;
+  } else walk=`앞으로 4주 안에 잔액이 0 아래로 내려가지 않습니다(이미 준 비료 + 낮은 GP).`;
+  const fut7=[]; for(let k=1;k<=7;k++){ const p=P.find(x=>x.d===_nbAdd(c.iso,k)); if(p) fut7.push(p); }
+  const srcCnt=fut7.reduce((o,p)=>(o[p.src]=(o[p.src]||0)+1,o),{});
+  const srcTxt=Object.keys(srcCnt).map(k=>`${(SRC[k]||SRC.avg)[0]} ${srcCnt[k]}일`).join(' · ');
+  const box=(tt,b,bg)=>`<div style="background:${bg||'#f6f8fa'};border-radius:9px;padding:8px 10px;margin-top:8px;font-size:12px;line-height:1.7;"><b>${tt}</b><div>${b}</div></div>`;
+  const T=B.tot, bal0=T.in-T.out-T.overCap+T.underFloor;
+  document.getElementById('gp-nbb-pop')?.remove();
+  const w=document.createElement('div'); w.id='gp-nbb-pop'; w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10050;display:flex;align-items:center;justify-content:center;padding:12px;'; w.onclick=e=>{ if(e.target===w) w.remove(); };
+  w.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:600px;width:100%;max-height:88vh;overflow:auto;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.3);">
+    <div style="display:flex;align-items:center;"><b style="font-size:15px;">📋 질소 여유 산출 근거 — ${md(c.iso)}</b><button onclick="document.getElementById('gp-nbb-pop').remove()" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
+    <div style="font-size:11.5px;color:#666;margin-top:2px;">${document.querySelector('#gp-area-sel option:checked')?.textContent||''} · 주간 목표 <b>${t}g/㎡</b> · 상한 +${f2(B.cap)} / 하한 ${f2(B.floor)} (g/㎡)</div>
+    ${box('① 지금 잔액은 어떻게 나왔나 (1/1 ~ '+md(c.iso)+')',`1/1 잔액 0<br>+ 들어온 N (입상은 21일 분산) <b style="color:#185FA5;">+${f2(T.in)}</b><br>− 잔디가 쓴 N (Σ 일별 GP × ${t} ÷ 7) <b style="color:#c0392b;">−${f2(T.out)}</b><br>${T.overCap>0.005?`− 상한(2주치)을 넘어 이월 안 된 양 <b style="color:#B8690A;">−${f2(T.overCap)}</b><br>`:''}${T.underFloor>0.005?`+ 하한(−1주치) 아래로는 안 쌓인 양 <b>+${f2(T.underFloor)}</b><br>`:''}= <b style="color:${B.now<0?'#c0392b':'#3B6D11'};">${sg(bal0)} g/㎡</b>`,'#eef6e8')}
+    ${box('② 다음 시비 예상일',walk,B.nextDate?'#fdecea':'#f6f8fa')}
+    ${box('③ 다음 7일 필요 N',`Σ(앞 7일 GP × ${t} ÷ 7) = <b>${f2(B.wkNeed)}g/㎡</b><br><span style="color:#888;font-size:11px;">앞날 GP 출처: ${srcTxt||'-'} — 기록 > 기상청 예보 기온 > 작년 같은 날 > 최근 7일 평균 순</span>`)}
+    ${B.lastFert?box('④ 마지막 시비',`${md(B.lastFert)} · 순질소 <b>${f2(c.nMap[B.lastFert]||0)}g/㎡</b>`):''}
+    <div style="font-size:11.5px;font-weight:800;margin:10px 0 3px;">📅 일별 통장 내역 (g/㎡) — 지난 14일 + 앞날</div>
+    <div style="overflow-x:auto;"><table style="width:100%;min-width:340px;border-collapse:collapse;font-size:11px;"><tr style="background:#f3f6f9;"><th style="padding:4px;text-align:left;">날짜</th><th style="padding:4px;text-align:right;">GP</th><th style="padding:4px;text-align:right;">쓴 N</th><th style="padding:4px;text-align:right;">들어온 N</th><th style="padding:4px;text-align:right;">잔액</th><th style="padding:4px;text-align:left;">비고</th></tr>${rows}</table></div>
+    <div style="font-size:10.5px;color:#999;margin-top:4px;">노란 줄 = 보고 있는 날 · 빨간 줄 = 다음 시비 예상일 · 오늘 이후는 비료를 더 안 준다고 가정(이미 준 입상의 남은 몫만 들어옴) · 들어온 N은 입상 21일 분산 값이라 준 날 양과 다를 수 있음</div>
+  </div>`;
+  document.body.appendChild(w);
+}
 /* 처리지역의 입상 비료 살포 목록 [{iso,area,name,n}] */
 function gpGranList(areaId){
   const names=gpAreaNames(areaId), L=[];
@@ -9759,7 +9920,7 @@ function gpGranList(areaId){
   });
   return L.sort((a,b)=>a.iso.localeCompare(b.iso));
 }
-function getDailyNByAreaSpread(areaId){
+function getDailyNByAreaSpread(areaId,uptoIso){
   const names=gpAreaNames(areaId), map={};
   const add=(iso,v)=>{ map[iso]=(map[iso]||0)+v; };
   const shift=(iso,k)=>{ const d=new Date(iso+'T00:00:00'); d.setDate(d.getDate()+k); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
@@ -9767,6 +9928,7 @@ function getDailyNByAreaSpread(areaId){
     const m=r.date?.match(/(\d+)년\s*(\d+)월\s*(\d+)일/); if(!m)return;
     const yy=parseInt(m[1]); const yyyy=yy<50?2000+yy:1900+yy;
     const iso=`${yyyy}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+    if(uptoIso&&iso>uptoIso)return;   /* 예측용: 보는 날짜 이후에 준 비료는 빼고 */
     (r.matUseRows||[]).forEach(block=>{
       if(!names.some(x=>String(block.areaName||'').trim()===x))return;
       (block.items||[]).forEach(item=>{
@@ -9894,6 +10056,9 @@ function _poaFall(Y,M,uptoIso){
   }
   return {d21,d19,lastAvg};
 }
+/* 봄 새포아풀 발아 시작 신호: 2/1 이후 5일 평균기온이 처음 10℃ 이상인 날 (기록 → 예보) */
+const POA_SPRING_T=10;
+function _poaSpring(Y,M){ for(let d=`${Y}-02-01`; d<=`${Y}-06-30`; d=_gddIsoAdd(d,1)){ const v=[0,1,2,3,4].map(k=>{ const t=M[_gddIsoAdd(d,-k)]||((typeof _weeklyForecastByISO!=='undefined')&&_weeklyForecastByISO[_gddIsoAdd(d,-k)]); return t&&t.tmax!=null?(+t.tmax + +t.tmin)/2:null; }).filter(x=>x!=null); if(v.length<4) continue; if(v.reduce((a,b)=>a+b,0)/v.length>=POA_SPRING_T) return d; } return null; }
 function _poa5Avg(M,iso){ const v=[0,1,2,3,4].map(k=>{ const t=M[_gddIsoAdd(iso,-k)]||((typeof _weeklyForecastByISO!=='undefined')&&_weeklyForecastByISO[_gddIsoAdd(iso,-k)]); return t&&t.tmax!=null?(t.tmax+t.tmin)/2:null; }).filter(x=>x!=null); return v.length>=3?v.reduce((s,x)=>s+x,0)/v.length:null; }
 /* 그날 그린 TDR 지온(있으면) */
 function _poaSoil(iso){ try{ const r=gdRO().find(x=>recIsoDate(x.date)===iso); const t=r&&r.tdr; if(!t) return null; const v=['green-left','green-right'].map(k=>parseFloat(t[k]&&t[k].temp)).filter(x=>!isNaN(x)); return v.length?v.reduce((s,x)=>s+x,0)/v.length:null; }catch(e){ return null; } }
@@ -9996,7 +10161,8 @@ function renderGddBox(){
     ${obs.length?`<path d="${path(obs)}" fill="none" stroke="#c0392b" stroke-width="2.4"/>`:''}
     ${fcs.length>1?`<path d="${path(fcs)}" fill="none" stroke="#c0392b" stroke-width="2" stroke-dasharray="4 3"/>`:''}
     ${range==='year'?[[PS.prev.d21,'#9db3c9',`작년 포아 ${_gddMD(PS.prev.d21)}`,1],[PS.cur.d21,'#2e7d4f',`포아 발아 전 처리 ${_gddMD(PS.cur.d21)}`,0]].filter(a=>a[0]&&doy(a[0])<=maxD).map(([d,c,l,o])=>`<line x1="${X(doy(d))}" x2="${X(doy(d))}" y1="${T}" y2="${H-B}" stroke="${c}" stroke-width="1.5" stroke-dasharray="5 3"/><text x="${X(doy(d))-4}" y="${T+10+o*12}" text-anchor="end" font-size="10" font-weight="700" fill="${c}">${l}</text>`).join(''):''}
-    ${doy(iso)<=maxD?`<line x1="${X(doy(iso))}" x2="${X(doy(iso))}" y1="${T}" y2="${H-B}" stroke="#e0a800" stroke-dasharray="3 3"/><circle cx="${X(doy(iso))}" cy="${Yp(nowAcc)}" r="3.5" fill="#c0392b"/><text x="${X(doy(iso))+5}" y="${Yp(nowAcc)-6}" fill="#c0392b" font-weight="700" font-size="11">${Math.round(nowAcc).toLocaleString()}</text>`:''}
+    ${(()=>{ const sp=_poaSpring(Y,M); if(!sp||doy(sp)>maxD) return ''; const x=X(doy(sp)); return `<line x1="${x}" x2="${x}" y1="${T}" y2="${H-B}" stroke="#2e7d4f" stroke-width="1.5" stroke-dasharray="5 3"><title>5일 평균기온이 처음 ${POA_SPRING_T}℃ 이상 — 봄 새포아풀 발아 시작. 발아 전 처리는 이보다 1~2주 앞서</title></line><text x="${x+4}" y="${T+10}" font-size="10" font-weight="700" fill="#2e7d4f" paint-order="stroke" stroke="#fff" stroke-width="3">봄 포아 발아 ${_gddMD(sp)}</text>`; })()}
+    ${doy(iso)<=maxD?`<line x1="${X(doy(iso))}" x2="${X(doy(iso))}" y1="${T}" y2="${H-B}" stroke="#e0a800" stroke-dasharray="3 3"/><circle cx="${X(doy(iso))}" cy="${Yp(nowAcc)}" r="3.5" fill="#c0392b"/><text x="${X(doy(iso))>W-R-50?X(doy(iso))-6:X(doy(iso))+5}" text-anchor="${X(doy(iso))>W-R-50?'end':'start'}" y="${Yp(nowAcc)-6}" fill="#c0392b" font-weight="700" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">${Math.round(nowAcc).toLocaleString()}</text>`:''}
   </svg>`;
   const btn=(on,label,fn)=>`<button type="button" onclick="${fn}" style="font-size:10.5px;font-weight:700;padding:2px 9px;border:none;cursor:pointer;background:${on?'#3B6D11':'#fff'};color:${on?'#fff':'#3B6D11'};">${label}</button>`;
   const seg=(items)=>`<span style="display:inline-flex;border:1.3px solid #3B6D11;border-radius:100px;overflow:hidden;">${items.join('')}</span>`;
@@ -10116,7 +10282,8 @@ function renderGpWriteBox(){
       ${gpToday!==null?`<div style="flex:1;min-width:80px;max-width:160px;height:6px;background:#e8e8e8;border-radius:100px;overflow:hidden;"><div style="width:${(gpToday*100).toFixed(0)}%;height:100%;background:#3B6D11;"></div></div>`:''}
     </div>
     ${weekAvgHtml}
-    ${judgeHtml}`;
+    ${judgeHtml}
+    ${(()=>{ try{ return gpNBankHtml(area,iso,target,gpMap,nMap,getDailyNByAreaSpread(area,iso)); }catch(e){ console.warn(e); return ''; } })()}`;
 
   renderGpWriteChart(area,iso,gpMap,nMap);
 }
@@ -12046,6 +12213,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
+  {date:'2026-12-08',items:['열람자 계정: GP·질소·적산온도·병해 위험 섹션의 보기용 버튼과 근거 팝업 사용 가능(탭 전환·판정/산출 근거·기간/구역 선택·약제 정보 등). 숫자를 바꾸는 입력과 설정은 계속 잠금','적산온도 그래프에 봄 새포아풀 발아 세로줄 추가 — 5일 평균기온이 처음 10℃ 이상인 날(발아 전 처리는 1~2주 앞서)','GP·질소 탭 질소 여유에 📋 산출 근거 팝업 추가 — 지금 잔액 계산(들어온 N·쓴 N·상한/하한), 다음 시비일까지 계산 과정, 일별 통장 내역','GP·질소 탭에 「🧮 질소 여유 · 다음 시비 예측」: 매일 GP×주간목표÷7 이 빠지고 비료(입상 21일 분산)가 들어오는 질소 통장 — 지금 여유·다음 시비 예상일·다음 7일 필요 N, 최근 5주+앞으로 4주 여유 그래프(예보 기온→작년 GP로 예측), 계산 방법 팝업','모바일: 적산온도 차트 오른쪽 끝 현재값 숫자 잘림 수정 · 예방 살포 내역 표 좌우 스크롤(글자 세로 쪼개짐 방지)']},
   {date:'2026-12-07',items:['GP 입상 비료 판별: 일지에 저장된 제형 대신 자재정보의 현재 제형을 먼저 사용 — 자재정보에서 분상으로 바꾼 패스트솔·울트라솔이 지난 기록에서도 분산 계산·입상 목록에서 빠짐','GP 시비 판정: 입상 21일 분산 줄 아래에 최근 60일 입상 비료 내역(날짜·제품·처리지역·N)과 14일 판정 포함 여부(포함 ○/21일 → ○g / 제외) 표시','적산온도 작업 시기 표: 모바일에서 작업 이름이 한 글자씩 세로로 쪼개지던 문제 수정(열 너비 고정·단어 단위 줄바꿈)','가을 새포아풀 발아 전 처리 시기: 5일 평균기온 21℃↓(본격 발아 19.4℃↓) — 적산온도 탭 작업 시기 표에 한 줄(올해·작년·재작년 날짜, TDR 지온) · 연간 차트 세로선 · 8/15~11/30 작성 탭 상단 알림(22℃ 이하 준비 / 21℃ 아래 적기)','GP 시비 판정에 「ⓘ 판정 근거」 팝업: 권장 N 계산식·실제 N 비율·판정 기준·판정 생략 이유·입상 21일 분산·연초 누적 + 14일 일별 GP/권장/준 N 표','GP 주간 목표 N 기본값 0.5g/㎡ — 입력하지 않아도 바로 판정·누적 표시(2026 실제 연간 N 10.62g/㎡ 기준). 예전 g 단위 큰 값(5 초과)이 저장돼 있어도 0.5로 계산','GP 시비 판정: 14일 평균 GP 10% 미만이면 「GP 낮음 — 판정 생략」(숫자는 그대로) · 입상(완효성) 비료를 21일에 나눠 계산한 보조 판정 한 줄 추가(기본 판정은 준 날 기준 그대로)','GP·질소시비 가이드: GP 편차 4 → 5.5(겔레르터·스토웰 한지형, 28℃에서 14% → 35%) · 목표·권장·실제 N 단위 g → g/㎡(소수 둘째 자리) · 판정 기간 7일 → 14일(14일 평균 GP × 주간 목표 × 2) · 연초부터 누적 권장 N/실제 N 표시 · 예전 g 단위 큰 목표값(5 초과) 재입력 안내','적산온도 생장조정제 카운터: 상표명뿐 아니라 일지 분류·유효성분(트리넥사팍에틸 등)·자재정보 종류(생조제)로 판별 — 분류가 비어 있던 래스모맥스 반영 · 구역별 지난 처리 간격(GDD0) 표시','GP·질소시비 가이드 섹션에 「🌡️ 적산온도」 탭: 1/1부터 누적(0℃/10℃ 기준), 작년·재작년 비교선과 「작년보다 ○일 빠름」, 예보 점선, 생장조정제(프리모맥스·트리미트 등) 살포 후 GDD0 카운터(기준 200, 재처리 예상일), 새포아풀 이삭(GDD0 110~280)·바랭이(GDD10 140~280) 시기 상태 — 기준값은 설정에서 수정·팀 공유·내보내기 포함','병해 발생 위험: 카드 아래 「위험도 높은 순 · 좌우로 넘겨 보기」 자리에 보고 있는 날짜까지의 최근 방제 약제(선택 구역, 최근 살포일 3개, 날짜·약제(성분)) 표시 — 날짜 누르면 그날 일지, 약제 누르면 약제 정보·같이 뿌린 자재']},
   {date:'2026-12-06',items:['병해 설정: 발생 시기를 월별로 직접 지정(달력 대신, 월 버튼을 눌러 비발생→가능→주 발생기) · 피시움블라이트 기본값 6월 가능·7~8월 주 발생·9월 가능','병해 설정(병해별 판단 근거) 상단에 「📝 ○○은 이렇게 판단합니다」 — 시기(주 발생기 달)·날씨 조건을 문장으로 풀고, 지금 날씨 조건별 점수와 가장 부족한 조건·예방 살포·경보 기준을 쉬운 말로 표시','병해 발생 위험: ① 비에 따른 약효 감소(비 10mm마다 경과 +1일, 접촉형 ×1.5·침투이행형 ×0.5) ② 병해·구역별 경보 기준 → 카드 「🔔 살포 권장」·히트맵 진한 테두리 ③ 누적 위험 지수(브라운패치·피시움·라지패치, 살포한 날 0) ④ 작성 탭 상단 경보 배너(오늘 기준·구역별, ✕로 오늘 숨김) ⑤ 설정 안 「📖 위험도 계산 방법」 팝업(단계 설명 + 실제 숫자로 따라가기)','작성 탭 상단 바: 「다음날로 복사」 버튼 삭제(날짜 달력에서 빈 날짜 선택 → 「복사해서 작성」으로 대체) · 「✓ 저장」을 그 자리(날짜 오른쪽)로 이동','병해 발생 위험 추이: 칸을 누르면 그 날 위험도 표시(살포로 낮춘 칸은 「날씨 69 → 예방 살포 ×0.4」) — 모바일에서도 확인 가능']},
   {date:'2026-12-05',items:['병해 발생 위험: 예방 살포 효과를 오늘 카드뿐 아니라 위험도 추이 칸·앞으로 3일에도 날짜별 적용(파란 밑줄 = 살포로 낮춘 칸, 괄호 = 날씨만의 값)','병해 예방 판단: 혼합제가 같은 조합으로 카탈로그에 없으면 성분 하나하나를 단일 성분 약제와 비교해 가장 효과 높은 성분 기준으로 판단(예: 그린팡 → 아족시스트로빈=헤리티지, 프로피코나졸=배너)','병해 예방 판단: 상표명이 종신 카탈로그에 없으면 같은 유효성분(조합 동일) 약제의 효과 점수·주기로 판단 — 팝업·카드에 「성분 동일 ○○ 기준」 표시','기상청 날씨 수신 보완: 기상청 서버가 응답 없이 멈추는 경우가 잦아 실측(AWS) 요청을 4.5초마다 최대 3번 재요청 · 오늘 최저·최고는 앞서 받은 실측 유지 · 중기예보 최신 발표분이 없으면(NO_DATA) 직전 발표분 사용(이번 주 예보 4~7일 빈칸 해결)','병해 발생 위험: 카드를 상위 3개 → 전체(위험도 순) 좌우 스크롤 · 카드 병해 이름 누르면 병해 정보 팝업 · 「방제 약제 보기」는 자료실 이동 대신 팝업(약제 줄 누르면 약제 정보, ‹ 뒤로)','🛡️ 예방 살포 팝업: 약제를 누르면 약제 정보(자료실 카드) + 그날 같이 살포한 비료·농약(같은 처리지역·다른 처리지역) 팝업','병해 발생 위험 추이: 발생 시기(달력)·온도 조건상 발병 가능성이 없는 병해는 기본 숨김 — 「발생 가능 병해만 / 모두 보기」 선택','병해 발생 위험: 피시움 루트디스펑션(그린)·피시움 루트랏(그린·티) 추가 — 감염/발현·고온강우/서늘과습 2개 규칙',
@@ -21036,10 +21204,10 @@ function dzShowProt(k){
     <div style="font-size:11.5px;color:#555;margin:4px 0 8px;">${dl(iso)} 기준 최근 35일 · ${_dzZone==='all'?'전체 구역':DZ_ZONES[_dzZone]+' 처리지역'} · 이 병에 효과 ${_dzGlob().effMin}점 이상 약제만 (효과 점수·주기 = 자료실 종신 자료 · 카탈로그에 없는 상표는 같은 성분 약제, 혼합제는 성분별 최고 효과 기준)</div>
     <div style="padding:8px 10px;border-radius:9px;background:${p.ed>=p.cmin?'#fff1e0':'#eef5ff'};border:1px solid ${p.ed>=p.cmin?'#f3c58a':'#a9c6ea'};font-size:12px;margin-bottom:8px;">
       지금 유효: <a href="javascript:void(0)" onclick="dzDrugPop('${k}','${p.iso}',${p.bi},${p.ii})" style="color:#185FA5;font-weight:800;">${E(p.name)}</a>${p.via?` <span style="font-size:11px;color:#a35b00;">(${E(p.via)})</span>`:''} (효과 ${E(p.eff)}) · ${dl(p.iso)} 살포 · <b>D+${p.days}</b>${p.ed>p.days?` + 비 ${Math.round(p.rain)}mm(${p.mob} ×${p.rf}) → <b>실효 D+${p.ed}</b>`:''} / 주기 ${p.cmin}~${p.cmax}일 ${p.ed>=p.cmin?'→ <b style="color:#c0392b;">재살포 시기</b>':`→ 약 ${Math.max(0,Math.floor(p.cmin-p.ed))}일 더 유효`}</div>
-    <table style="width:100%;border-collapse:collapse;font-size:11.5px;">
-      <tr style="background:#f3f6f9;"><th style="text-align:left;padding:5px;">살포일</th><th style="text-align:left;padding:5px;">약제</th><th style="text-align:left;padding:5px;">처리지역 · 사용량</th><th style="padding:5px;">효과</th><th style="padding:5px;">경과 / 주기</th></tr>
+    <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px;"><table style="width:100%;min-width:560px;border-collapse:collapse;font-size:11.5px;word-break:keep-all;">
+      <tr style="background:#f3f6f9;white-space:nowrap;"><th style="text-align:left;padding:5px;">살포일</th><th style="text-align:left;padding:5px;">약제</th><th style="text-align:left;padding:5px;">처리지역 · 사용량</th><th style="padding:5px;">효과</th><th style="padding:5px;">경과 / 주기</th></tr>
       ${p.all.map(a=>`<tr style="border-bottom:1px solid #eee;${a.active?'':'color:#999;'}"><td style="padding:5px;white-space:nowrap;"><a href="javascript:void(0)" onclick="document.getElementById('dz-prot-pop').remove();dzGoDate('${a.iso}')" style="color:#185FA5;">${dl(a.iso)}</a></td><td style="padding:5px;"><a href="javascript:void(0)" onclick="dzDrugPop('${k}','${a.iso}',${a.bi},${a.ii})" title="약제 정보 · 같이 뿌린 자재 보기" style="color:#185FA5;font-weight:800;">${E(a.name)} ›</a>${a.via?`<div style="font-size:10.5px;color:#a35b00;">↳ ${E(a.via)} 효과</div>`:''}<div style="font-size:10.5px;color:#888;">${E(a.ai)} · FRAC ${E(a.frac)}</div></td><td style="padding:5px;">${E(a.area)}${a.amount?` · ${E(a.amount)}/㎡`:''}</td><td style="padding:5px;text-align:center;font-weight:800;">${E(a.eff)}</td><td style="padding:5px;text-align:center;white-space:nowrap;">D+${a.days}${a.ed>a.days?`<br><span style="font-size:10px;color:#1f6fa8;">비 ${Math.round(a.rain)}mm → 실효 ${a.ed}</span>`:''} / ${a.cmin}~${a.cmax}일${a.active?'':'<br><span style="font-size:10px;">만료</span>'}</td></tr>`).join('')}
-    </table>
+    </table></div>
     <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">${di>=0?`<button class="btn btn-sm" onclick="dzDisPop(${di},'drug','${k}')">📚 ${E(dz.t)} 방제 약제 보기</button>`:''}<button class="btn btn-sm" onclick="document.getElementById('dz-prot-pop').remove()">닫기</button></div>
   </div>`;
   document.body.appendChild(w);
