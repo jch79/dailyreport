@@ -10179,6 +10179,18 @@ function _wkTimelineHtml(Y,M,iso,PS){
   return `<div style="display:flex;align-items:baseline;gap:6px;margin:10px 0 3px;"><span style="font-size:10.5px;font-weight:800;color:#444;">📅 작업 시기 — ${md(iso)}(${dw(iso)}) 기준 ±${WK_RANGE/7}주</span><span style="font-size:9.5px;color:#aaa;">줄을 누르면 산출 근거 · 알약 선택과 관계없이 전체</span></div>${body}
     ${nextTxt?`<div style="font-size:11px;color:#555;margin-top:4px;">▶ 다음: ${nextTxt}</div>`:''}
     <div style="font-size:9.5px;color:#aaa;margin-top:2px;">처리 기록 = 적기 앞뒤 10일 안 일지에서 그 병·작업에 쓰는 성분/생장조정제를 해당 구역(그린·티·FW)에서 찾음 · 아직 안 온 날짜는 지난 3년 평균으로 예상</div>`; }
+
+
+/* ── 속도: 같은 자료(일지 버전·예보·기준값, 같은 기온 묶음)로 반복 계산되는 5일 평균·신호일·창을 기억 (12/10 점검) ── */
+let _tvStamp='', _tvC={v:null,m:new Map()}, _tvIds=new WeakMap(), _tvN=0;
+const _tvMid=M=>{ if(!M||typeof M!=='object') return '-'; let i=_tvIds.get(M); if(!i){ i=++_tvN; _tvIds.set(M,i); } return i; };
+function _tvMemo(fn,mi,keyf){ return function(...a){ const v=_gdRoVer+'#'+_tvStamp; if(_tvC.v!==v) _tvC={v,m:new Map()}; const k=fn.name+'|'+_tvMid(a[mi])+'|'+keyf(...a); if(_tvC.m.has(k)) return _tvC.m.get(k); const r=fn.apply(this,a); _tvC.m.set(k,r); return r; }; }
+_poa5Avg=_tvMemo(_poa5Avg,0,(M,iso)=>iso);
+_poaFall=_tvMemo(_poaFall,1,(Y,M,u)=>Y+'|'+(u||''));
+_poaSpring=_tvMemo(_poaSpring,1,Y=>Y);
+_spWin=_tvMemo(_spWin,1,Y=>Y);
+_sdWin=_tvMemo(_sdWin,2,(r,Y)=>r.k+'|'+Y);
+_sdWinFor=_tvMemo(_sdWinFor,2,(r,Y,M,iso)=>r.k+'|'+Y+'|'+(r.k==='poa'?iso:''));
 function gddGddWhy(k){
   const c=window._gddPoaCtx, r=SD_RULES.find(x=>x.k===k); if(!c||!r||!r.gdd) return; const {Y,M,iso}=c, cfg=_gddCfg(), A=+cfg[r.gdd.a], Z=+cfg[r.gdd.z], base=r.gdd.b;
   const md=d=>d?_gddMD(d):'-', f1=v=>v==null||isNaN(v)?'-':(Math.round(v*10)/10).toFixed(1), dd=(a,b)=>Math.round((new Date(a+'T00:00:00')-new Date(b+'T00:00:00'))/864e5);
@@ -10323,7 +10335,9 @@ function gddPoaWhy(kind){
   document.body.appendChild(w); _soilPopFix(w,Y);
 }
 /* 그날 그린 TDR 지온(있으면) */
-function _poaSoil(iso){ try{ const r=gdRO().find(x=>recIsoDate(x.date)===iso); const t=r&&r.tdr; if(!t) return null; const v=['green-left','green-right'].map(k=>parseFloat(t[k]&&t[k].temp)).filter(x=>!isNaN(x)); return v.length?v.reduce((s,x)=>s+x,0)/v.length:null; }catch(e){ return null; } }
+let _poaSoilC={v:null,m:null};
+function _poaSoil(iso){ if(_poaSoilC.v!==_gdRoVer){ const m={}; try{ gdRO().forEach(r=>{ const t=r.tdr; if(!t) return; const v=['green-left','green-right'].map(k=>parseFloat(t[k]&&t[k].temp)).filter(x=>!isNaN(x)); if(v.length){ const d=recIsoDate(r.date); if(d) m[d]=v.reduce((a,b)=>a+b,0)/v.length; } }); }catch(e){} _poaSoilC={v:_gdRoVer,m}; } const x=_poaSoilC.m[iso]; return x==null?null:x; }
+function _poaSoil_old(iso){ try{ const r=gdRO().find(x=>recIsoDate(x.date)===iso); const t=r&&r.tdr; if(!t) return null; const v=['green-left','green-right'].map(k=>parseFloat(t[k]&&t[k].temp)).filter(x=>!isNaN(x)); return v.length?v.reduce((s,x)=>s+x,0)/v.length:null; }catch(e){ return null; } }
 function _poaStatus(Y,M,iso){
   const cur=_poaFall(Y,M,iso), prev=_poaFall(Y-1,M,`${Y-1}-12-31`), prev2=_poaFall(Y-2,M,`${Y-2}-12-31`), avg=_poa5Avg(M,iso);
   const passed=cur.d19&&_gddIsoAdd(cur.d19,5)<=iso;
@@ -10350,6 +10364,7 @@ function poaAlarmGo(){ try{ gpSetTab('gdd'); _gddRange='year'; renderGddBox(); c
 
 function renderGddBox(){
   const el=document.getElementById('gdd-box'); if(!el) return;
+  _tvStamp=Object.keys((typeof _weeklyForecastByISO!=='undefined'&&_weeklyForecastByISO)||{}).length+'|'+(localStorage.getItem(GDD_CFG_KEY)||'');
   if(localStorage.getItem('golf_gp_tab')!=='gdd') return;
   const cfg=_gddCfg(), M=_gddTempMap();
   const iso=(typeof getPickerISO==='function'&&getPickerISO())||_gddIsoAdd(new Date().toISOString().slice(0,10),0);
@@ -12493,7 +12508,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-10',items:['적산온도 탭 「적산온도 기준 작업 시기」 표를 「📅 작업 시기(작성일 ±3주)」로 변경 — 지온 병해·포아·GDD 처리 적기를 D-day/지금 적기/지남으로, 적기 앞뒤 일지에서 해당 약제 처리 기록(✅/⚠️) 확인, 아직 안 온 날짜는 3년 평균 예상, 3주 밖은 「다음」 한 줄. 줄 누르면 산출 근거']},
+  {date:'2026-12-10',items:['속도 개선 — 적산온도 탭: TDR 지온 조회를 한 번만 읽도록, 5일 평균·신호일·병해 창 계산 결과를 기억해 같은 계산 반복 제거','적산온도 탭 「적산온도 기준 작업 시기」 표를 「📅 작업 시기(작성일 ±3주)」로 변경 — 지온 병해·포아·GDD 처리 적기를 D-day/지금 적기/지남으로, 적기 앞뒤 일지에서 해당 약제 처리 기록(✅/⚠️) 확인, 아직 안 온 날짜는 3년 평균 예상, 3주 밖은 「다음」 한 줄. 줄 누르면 산출 근거']},
 {date:'2026-12-08',items:['기상청 지중온도 사용 취소(관측소가 코스와 멀어서) — 지온 병해·포아는 5일 평균기온으로 계산하고, TDR 그린 지온이 5일 중 4일 이상 있는 기간만 TDR 지온 사용. 관측소·보정값 설정 제거, 팝업 기온표에 TDR 지온 칸','적산온도 차트의 가로 띠(이삭 억제 110~280·바랭이 140~280) 제거 → 알약 「이삭 억제(GDD)」「바랭이(GDD)」로 이동(기본 꺼짐). 켜면 세로 띠(올해 이삭 3/17~4/4)와 산출 근거 팝업(일 GDD·누적표, 3년 비교, 처리 기록)','적산온도 차트 아래 🌡 지온 병해 알약 선택 — 썸머패치(기본)·포아 발아·라지패치·테이크올패치·네크로틱링스팟·PRD/페어리링·피시움 루트랏. 체크한 병만 차트에 띠/세로선(이름표 자동 배치), 요약 줄·띠를 누르면 산출 근거 팝업(봄/가을 탭·기온표·3년 비교·처리 기록)','적산온도 그래프에 썸머패치 감염 창 표시 — 봄(5일 평균 18.3℃↑ 5일 유지 ~ 21.1℃↑)·가을 2차(21.1℃↓ ~ 18.3℃↓) 갈색 띠, 버튼·산출 근거 팝업(기온표·3년 비교·티/그린 예방 살균제 기록). 모바일은 그래프 좌우 스크롤(넓게 보기)','적산온도 그래프 포아 문구 겹침 수정 — 그래프 위는 짧게(봄/가을/작년 날짜, 줄 높이 분리), 그래프 아래 🌱봄 포아 발아 · 🍂가을 발아 전 처리 버튼으로 산출 근거 팝업','적산온도 그래프의 봄·가을 포아 세로줄을 누르면 산출 근거 팝업 — 기준, 계산 결과, 기준일 앞뒤 기온표, 3년 비교, 올해 발아 전 처리 기록과 기준일 차이','열람자 계정: 병해 ⚙️ 설정 팝업도 열어 볼 수 있음 — 입력칸·월 지정은 비활성, 저장·기본값 버튼은 숨김(👁️ 열람 전용 표시). 설정·적산온도 기준값 저장 함수도 열람자는 차단','열람자 계정: GP·질소·적산온도·병해 위험 섹션의 보기용 버튼과 근거 팝업 사용 가능(탭 전환·판정/산출 근거·기간/구역 선택·약제 정보 등). 숫자를 바꾸는 입력과 설정은 계속 잠금','적산온도 그래프에 봄 새포아풀 발아 세로줄 추가 — 5일 평균기온이 처음 10℃ 이상인 날(발아 전 처리는 1~2주 앞서)','GP·질소 탭 질소 여유에 📋 산출 근거 팝업 추가 — 지금 잔액 계산(들어온 N·쓴 N·상한/하한), 다음 시비일까지 계산 과정, 일별 통장 내역','GP·질소 탭에 「🧮 질소 여유 · 다음 시비 예측」: 매일 GP×주간목표÷7 이 빠지고 비료(입상 21일 분산)가 들어오는 질소 통장 — 지금 여유·다음 시비 예상일·다음 7일 필요 N, 최근 5주+앞으로 4주 여유 그래프(예보 기온→작년 GP로 예측), 계산 방법 팝업','모바일: 적산온도 차트 오른쪽 끝 현재값 숫자 잘림 수정 · 예방 살포 내역 표 좌우 스크롤(글자 세로 쪼개짐 방지)']},
   {date:'2026-12-07',items:['GP 입상 비료 판별: 일지에 저장된 제형 대신 자재정보의 현재 제형을 먼저 사용 — 자재정보에서 분상으로 바꾼 패스트솔·울트라솔이 지난 기록에서도 분산 계산·입상 목록에서 빠짐','GP 시비 판정: 입상 21일 분산 줄 아래에 최근 60일 입상 비료 내역(날짜·제품·처리지역·N)과 14일 판정 포함 여부(포함 ○/21일 → ○g / 제외) 표시','적산온도 작업 시기 표: 모바일에서 작업 이름이 한 글자씩 세로로 쪼개지던 문제 수정(열 너비 고정·단어 단위 줄바꿈)','가을 새포아풀 발아 전 처리 시기: 5일 평균기온 21℃↓(본격 발아 19.4℃↓) — 적산온도 탭 작업 시기 표에 한 줄(올해·작년·재작년 날짜, TDR 지온) · 연간 차트 세로선 · 8/15~11/30 작성 탭 상단 알림(22℃ 이하 준비 / 21℃ 아래 적기)','GP 시비 판정에 「ⓘ 판정 근거」 팝업: 권장 N 계산식·실제 N 비율·판정 기준·판정 생략 이유·입상 21일 분산·연초 누적 + 14일 일별 GP/권장/준 N 표','GP 주간 목표 N 기본값 0.5g/㎡ — 입력하지 않아도 바로 판정·누적 표시(2026 실제 연간 N 10.62g/㎡ 기준). 예전 g 단위 큰 값(5 초과)이 저장돼 있어도 0.5로 계산','GP 시비 판정: 14일 평균 GP 10% 미만이면 「GP 낮음 — 판정 생략」(숫자는 그대로) · 입상(완효성) 비료를 21일에 나눠 계산한 보조 판정 한 줄 추가(기본 판정은 준 날 기준 그대로)','GP·질소시비 가이드: GP 편차 4 → 5.5(겔레르터·스토웰 한지형, 28℃에서 14% → 35%) · 목표·권장·실제 N 단위 g → g/㎡(소수 둘째 자리) · 판정 기간 7일 → 14일(14일 평균 GP × 주간 목표 × 2) · 연초부터 누적 권장 N/실제 N 표시 · 예전 g 단위 큰 목표값(5 초과) 재입력 안내','적산온도 생장조정제 카운터: 상표명뿐 아니라 일지 분류·유효성분(트리넥사팍에틸 등)·자재정보 종류(생조제)로 판별 — 분류가 비어 있던 래스모맥스 반영 · 구역별 지난 처리 간격(GDD0) 표시','GP·질소시비 가이드 섹션에 「🌡️ 적산온도」 탭: 1/1부터 누적(0℃/10℃ 기준), 작년·재작년 비교선과 「작년보다 ○일 빠름」, 예보 점선, 생장조정제(프리모맥스·트리미트 등) 살포 후 GDD0 카운터(기준 200, 재처리 예상일), 새포아풀 이삭(GDD0 110~280)·바랭이(GDD10 140~280) 시기 상태 — 기준값은 설정에서 수정·팀 공유·내보내기 포함','병해 발생 위험: 카드 아래 「위험도 높은 순 · 좌우로 넘겨 보기」 자리에 보고 있는 날짜까지의 최근 방제 약제(선택 구역, 최근 살포일 3개, 날짜·약제(성분)) 표시 — 날짜 누르면 그날 일지, 약제 누르면 약제 정보·같이 뿌린 자재']},
   {date:'2026-12-06',items:['병해 설정: 발생 시기를 월별로 직접 지정(달력 대신, 월 버튼을 눌러 비발생→가능→주 발생기) · 피시움블라이트 기본값 6월 가능·7~8월 주 발생·9월 가능','병해 설정(병해별 판단 근거) 상단에 「📝 ○○은 이렇게 판단합니다」 — 시기(주 발생기 달)·날씨 조건을 문장으로 풀고, 지금 날씨 조건별 점수와 가장 부족한 조건·예방 살포·경보 기준을 쉬운 말로 표시','병해 발생 위험: ① 비에 따른 약효 감소(비 10mm마다 경과 +1일, 접촉형 ×1.5·침투이행형 ×0.5) ② 병해·구역별 경보 기준 → 카드 「🔔 살포 권장」·히트맵 진한 테두리 ③ 누적 위험 지수(브라운패치·피시움·라지패치, 살포한 날 0) ④ 작성 탭 상단 경보 배너(오늘 기준·구역별, ✕로 오늘 숨김) ⑤ 설정 안 「📖 위험도 계산 방법」 팝업(단계 설명 + 실제 숫자로 따라가기)','작성 탭 상단 바: 「다음날로 복사」 버튼 삭제(날짜 달력에서 빈 날짜 선택 → 「복사해서 작성」으로 대체) · 「✓ 저장」을 그 자리(날짜 오른쪽)로 이동','병해 발생 위험 추이: 칸을 누르면 그 날 위험도 표시(살포로 낮춘 칸은 「날씨 69 → 예방 살포 ×0.4」) — 모바일에서도 확인 가능']},
