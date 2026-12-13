@@ -430,12 +430,10 @@ function fbUpdateUI(){
     const roleLabel = {admin:'🔑 관리자', member:'✏️ 팀원', partial:'🧩 부분편집자', viewer:'👁️ 열람자'}[_fbRole] || '알수없음';
     const roleColor = {admin:'#c0392b', member:'#185FA5', partial:'#B8690A', viewer:'#888'}[_fbRole] || '#888';
     bar.innerHTML = `
-      <span style="font-size:11px;color:#555;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${_fbUser.email}">
+      <span onclick="openSettingsModal()" style="font-size:11px;color:#555;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;" title="${_fbUser.email} — 눌러서 계정·동기화 설정">
         ☁️ <b style="color:${roleColor};">${roleLabel}</b> · ${_fbUser.email.split('@')[0]}
       </span>
-      ${_fbRole==='admin' ? `<button onclick="fbShowAdminModal()" style="font-size:11px;padding:3px 8px;border:1.5px solid #c0392b;border-radius:6px;background:#fff5f5;color:#c0392b;cursor:pointer;font-weight:600;">👥 팀 관리</button>` : ''}
-      <button onclick="fbShowSyncModal()" style="font-size:11px;padding:3px 8px;border:1.5px solid #3B6D11;border-radius:6px;background:#f0f8f0;color:#3B6D11;cursor:pointer;font-weight:600;">🔄 동기화</button>
-      <button onclick="fbLogout()" style="font-size:11px;padding:3px 8px;border:1.5px solid #888;border-radius:6px;background:#f5f5f5;color:#666;cursor:pointer;">로그아웃</button>`;
+`;
   }
 
   /* 열람자: 저장/초기화/되돌리기 모두 잠금 유지 — "비료·농약·모래 자재 사용" 섹션은
@@ -1270,7 +1268,6 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
   <!-- 2행: 탭 + 액션 버튼 (가로 스크롤) -->
   <div class="nav-row2">
     <div class="nav-tab" onclick="showPanel('write',this)">✏️ 작성</div>
-    <div class="nav-tab" onclick="showPanel('search',this)">🔍 검색</div>
     <div class="nav-tab active" onclick="showPanel('history',this)">📋 기록</div>
     <div class="nav-tab" onclick="showPanel('stats',this)">📊 통계</div>
     <div class="nav-tab" onclick="showPanel('materials',this)">🌿 자재정보</div>
@@ -1278,6 +1275,7 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
     <div class="nav-tab" onclick="showPanel('sk',this)">📦 자재입출고</div>
     <div class="nav-tab" onclick="showPanel('dil',this)">🧮 희석계산</div>
     <div class="nav-tab" onclick="showPanel('jar',this)">📚 자료실</div>
+    <div class="nav-tab" onclick="showPanel('search',this)">🔍 검색</div>
     <div class="nav-tab" id="nav-tab-notice" onclick="showPanel('notice',this)">📢 공지<span class="nt-dot" style="display:none;width:7px;height:7px;border-radius:50%;background:#e74c3c;margin-left:1px;"></span></div>
     <!-- ☁️ Firebase 인증 바 -->
     <div id="fb-auth-bar" style="display:flex;align-items:center;gap:5px;flex-shrink:0;padding-right:4px;">
@@ -1285,22 +1283,9 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
     </div>
 
     <div style="display:flex;gap:4px;padding-left:8px;border-left:1px solid #e0e0e0;margin-left:4px;flex-shrink:0;">
-      <button onclick="exportDataFile()" title="모든 기록을 파일로 저장"
-        style="font-size:11px;padding:4px 9px;border:1.5px solid #185FA5;border-radius:6px;background:#185FA5;color:#fff;cursor:pointer;font-weight:600;white-space:nowrap;">
-        💾 내보내기
-      </button>
-      <button type="button" onclick="triggerImportFile('import-file-input-nav')" title="다른 PC에서 내보낸 파일을 불러오기"
-        style="font-size:11px;padding:4px 9px;border:1.5px solid #3B6D11;border-radius:6px;background:#3B6D11;color:#fff;cursor:pointer;font-weight:600;white-space:nowrap;">
-        📥 가져오기
-      </button>
-      <input type="file" id="import-file-input-nav" accept=".json,.html" onchange="importDataFile(event)" style="display:none;">
-      <button onclick="openSettingsModal()" title="설정"
-        style="font-size:11px;padding:4px 9px;border:1.5px solid #888;border-radius:6px;background:#f5f5f5;color:#555;cursor:pointer;font-weight:600;white-space:nowrap;">
-        ⚙️ 설정
-      </button>
-      <button onclick="printCurrentTab()" title="현재 탭 인쇄"
-        style="font-size:11px;padding:4px 9px;border:1.5px solid #555;border-radius:6px;background:#333;color:#fff;cursor:pointer;font-weight:600;white-space:nowrap;">
-        🖨️ 인쇄
+      <button id="btn-settings-top" onclick="openSettingsModal()" title="설정 — 계정·동기화·팀 관리·내보내기·가져오기·인쇄"
+        style="position:relative;font-size:12px;padding:4px 11px;border:1.5px solid #888;border-radius:6px;background:#f5f5f5;color:#444;cursor:pointer;font-weight:700;white-space:nowrap;">
+        ⚙️ 설정<span id="set-dot" style="display:none;position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:#e74c3c;border:1.5px solid #fff;"></span>
       </button>
     </div>
   </div>
@@ -2282,7 +2267,7 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
 
 <!-- 설정 모달 -->
 <div id="settings-modal" onclick="closeSettingsModal(event)" style="display:none;position:fixed;inset:0;z-index:9500;background:rgba(0,0,0,.5);align-items:center;justify-content:center;">
-  <div onclick="event.stopPropagation()" style="background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);width:92%;max-width:400px;overflow:hidden;">
+  <div onclick="event.stopPropagation()" style="background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.25);width:94%;max-width:440px;overflow:hidden;">
     <!-- 헤더 -->
     <div style="background:#444;color:#fff;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;">
       <div style="display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;">
@@ -2291,37 +2276,8 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
       <button onclick="closeSettingsModal(null)" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;padding:0;line-height:1;">✕</button>
     </div>
 
-    <!-- 내보내기 / 가져오기 -->
-    <div style="padding:16px 18px;border-bottom:1px solid #f0f0f0;">
-      <div style="font-size:11px;font-weight:700;color:#888;margin-bottom:10px;letter-spacing:.5px;">데이터 관리</div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <button onclick="exportDataFile()" style="flex:1;min-width:120px;padding:10px 12px;border:1.5px solid #185FA5;border-radius:8px;background:#f0f6ff;color:#185FA5;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;">
-          💾 내보내기
-        </button>
-        <button type="button" onclick="triggerImportFile('import-file-input-settings')" style="flex:1;min-width:120px;padding:10px 12px;border:1.5px solid #3B6D11;border-radius:8px;background:#f0f8f0;color:#3B6D11;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;">
-          📥 가져오기
-        </button>
-        <input type="file" id="import-file-input-settings" accept=".json,.html" onchange="importDataFile(event)" style="display:none;">
-      </div>
-    </div>
-
-    <!-- 초기화 -->
-    <div style="padding:16px 18px;border-bottom:1px solid #f0f0f0;">
-      <div style="font-size:11px;font-weight:700;color:#888;margin-bottom:10px;letter-spacing:.5px;">데이터 초기화</div>
-      <div style="background:#fff5f5;border:1.5px solid #f5c6c6;border-radius:10px;padding:12px 14px;">
-        <div style="font-size:12px;color:#c0392b;font-weight:700;margin-bottom:4px;">⚠️ 이 기기의 저장 자료 초기화</div>
-        <div style="font-size:11px;color:#888;margin-bottom:12px;line-height:1.6;">이 기기(브라우저)에 저장된 일보·자재정보·설정을 지웁니다. <b>클라우드 자료는 지워지지 않으며</b>, 로그인 상태면 새로고침 후 클라우드에서 다시 내려받습니다.<br>로그인하지 않고 쓰는 경우엔 되돌릴 수 없으니 먼저 <b>내보내기</b>로 백업하세요.</div>
-        <button onclick="confirmResetAll()" style="width:100%;padding:10px;border:none;border-radius:8px;background:#c0392b;color:#fff;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:.5px;">
-          🗑️ 이 기기 자료 초기화
-        </button>
-      </div>
-    </div>
-
-    <!-- 앱 정보 -->
-    <div style="padding:14px 18px;display:flex;align-items:center;justify-content:space-between;">
-      <div style="font-size:11px;color:#aaa;">코스관리 작업일보 v78</div>
-      <button onclick="closeSettingsModal(null)" style="padding:7px 18px;border:1.5px solid #c8c8c8;border-radius:8px;background:#fff;font-size:12px;cursor:pointer;color:#555;">닫기</button>
-    </div>
+    <div id="set-body" style="max-height:78vh;overflow-y:auto;"></div>
+    <input type="file" id="import-file-input-settings" accept=".json,.html" onchange="importDataFile(event)" style="display:none;">
   </div>
 </div>
 
@@ -10995,8 +10951,47 @@ function printCurrentTab(){
 
 /* ── 설정 모달 ── */
 function openSettingsModal(){
-  document.getElementById('settings-modal').style.display='flex';
+  document.getElementById('settings-modal').style.display='flex'; _setRender();
 }
+function _setLocalOnlyN(){ try{ return gdRO().filter(r=>r&&r._cloudBase).length; }catch(e){ return 0; } }
+function _setGo(fn){ document.getElementById('settings-modal').style.display='none'; setTimeout(fn,60); }
+async function setCloudRefetch(){ if(!_fbUser){ showToast('로그인 후 이용 가능합니다.'); return; }
+  if(!confirm('클라우드의 전체 자료(일보·자재정보·설정)를 다시 받아 이 기기를 맞춥니다.\n이 기기에만 저장한(아직 안 올린) 기록은 그대로 둡니다.\n\n진행할까요?')) return;
+  const st=document.getElementById('set-refetch-st'); if(st) st.textContent='☁️ 받아오는 중…';
+  try{ await fbFullSyncFromCloud(); if(st) st.textContent=`✅ 완료 — 일보 ${gd().length}건`; showToast('☁️ 클라우드 자료를 다시 받았습니다'); }catch(e){ if(st) st.textContent='❌ 실패: '+(e.message||e); } }
+function _setRender(){
+  const el=document.getElementById('set-body'); if(!el) return;
+  const viewer=_fbUser&&_fbRole==='viewer', admin=_fbUser&&_fbRole==='admin', lo=_setLocalOnlyN();
+  const sec=(t,b)=>`<div style="padding:13px 18px;border-bottom:1px solid #f0f0f0;"><div style="font-size:11px;font-weight:800;color:#888;margin-bottom:8px;letter-spacing:.3px;">${t}</div>${b}</div>`;
+  const btn=(oc,t,c,bg,dis,full)=>`<button type="button" ${dis?'disabled':''} onclick="${oc}" style="${full?'width:100%;':'flex:1;min-width:120px;'}padding:9px 10px;border:1.5px solid ${c};border-radius:8px;background:${bg};color:${bg==='#fff'?c:'#fff'};font-size:12.5px;font-weight:700;cursor:${dis?'not-allowed':'pointer'};opacity:${dis?.4:1};">${t}</button>`;
+  const note=t=>`<div style="font-size:11px;color:#888;line-height:1.6;margin-top:5px;">${t}</div>`;
+  const roleLabel={admin:'🔑 관리자',member:'✏️ 팀원',partial:'🧩 부분편집자',viewer:'👁️ 열람자'}[_fbRole]||'';
+  const acct=_fbUser?`<div style="font-size:12.5px;margin-bottom:8px;"><b>${roleLabel}</b> · ${_fbUser.email}</div>
+      ${lo?`<div style="font-size:11.5px;font-weight:700;color:#c0392b;background:#fff5f5;border-radius:7px;padding:5px 8px;margin-bottom:8px;">📱 이 기기에만 저장한(아직 안 올린) 기록 ${lo}건 — 동기화에서 올려 주세요</div>`:''}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">${btn("_setGo(fbShowSyncModal)",'🔄 동기화','#3B6D11','#3B6D11')}${admin?btn("_setGo(fbShowAdminModal)",'👥 팀 관리','#c0392b','#fff'):''}${btn("_setGo(fbLogout)",'로그아웃','#888','#fff')}</div>
+      ${note('동기화: 이 기기 기록을 클라우드에 올리거나(섹션별로 합침) 클라우드와 다른 날짜를 비교합니다.')}`
+    :`<div style="font-size:12px;color:#888;margin-bottom:8px;">로그인하면 팀과 기록을 공유합니다.</div>${btn("_setGo(fbShowLoginModal)",'☁️ 로그인','#185FA5','#185FA5',false,true)}`;
+  const data=`<div style="display:flex;gap:6px;flex-wrap:wrap;">${btn("exportDataFile()",'💾 내보내기','#185FA5','#185FA5')}${btn("triggerImportFile('import-file-input-settings')",'📥 가져오기','#3B6D11','#3B6D11',viewer)}</div>
+      ${note('내보내기: 모든 기록·자재정보·설정을 파일 하나로 저장(백업·다른 PC로 옮기기). 가져오기: 그 파일을 이 기기에 불러옵니다.')}
+      <div style="margin-top:12px;background:#f6f9fc;border:1px solid #dde6ef;border-radius:10px;padding:10px 12px;">
+        <div style="font-size:12px;font-weight:800;color:#185FA5;">☁️ 클라우드에서 전체 다시 받기</div>
+        ${note('화면이 다른 기기와 다르게 보이거나 기록이 빠져 보일 때. 클라우드 자료로 이 기기를 다시 맞추며, <b>이 기기에만 저장한(안 올린) 기록은 남겨 둡니다.</b> 이 기기 설정·저장분은 지우지 않습니다.')}
+        <div style="margin-top:7px;display:flex;align-items:center;gap:8px;">${btn("setCloudRefetch()",'☁️ 다시 받기','#185FA5','#fff',!_fbUser)}<span id="set-refetch-st" style="font-size:11px;color:#666;"></span></div>
+      </div>
+      <div style="margin-top:10px;background:#fff5f5;border:1.5px solid #f5c6c6;border-radius:10px;padding:10px 12px;">
+        <div style="font-size:12px;font-weight:800;color:#c0392b;">🗑️ 이 기기 자료 초기화</div>
+        ${note('이 기기(브라우저)에 저장된 일보·자재정보·설정을 <b>모두 지웁니다</b> — 아직 안 올린 기록도 함께 지워집니다. 클라우드 자료는 그대로이며, 로그인 상태면 새로고침 후 다시 내려받습니다. 다시 받기로 해결되지 않을 때만 쓰세요.')}
+        <div style="margin-top:7px;">${btn("confirmResetAll()",'🗑️ 이 기기 자료 초기화','#c0392b','#c0392b',viewer,true)}</div>
+      </div>`;
+  const pr=`${btn("_setGo(printCurrentTab)",'🖨️ 지금 보고 있는 탭 인쇄','#333','#333',false,true)}${note('설정 창을 닫고 현재 탭(작성·기록·통계 등)을 인쇄합니다.')}`;
+  let ver=''; try{ const top=(APP_CHANGELOG||[])[0]; ver=top?`<div style="font-size:11px;color:#666;margin-bottom:4px;">최근 업데이트 ${top.date}</div><ul style="margin:0 0 0 16px;padding:0;font-size:11px;color:#555;line-height:1.55;">${top.items.slice(0,3).map(x=>`<li>${String(x).replace(/[<>]/g,'')}</li>`).join('')}</ul>`:''; }catch(e){}
+  const info=`<div style="font-size:12px;font-weight:700;color:#444;margin-bottom:6px;">코스관리 작업일보 v78</div>${ver}<div style="margin-top:6px;"><a href="javascript:void(0)" onclick="_setGo(()=>showPanel('notice',document.getElementById('nav-tab-notice')))" style="font-size:11.5px;color:#185FA5;font-weight:700;">전체 업데이트 내역 → 📢 공지 탭</a></div>`;
+  el.innerHTML=sec('☁️ 계정 · 동기화',acct)+sec('💾 데이터',data)+sec('🖨️ 인쇄',pr)+sec('ℹ️ 앱 정보',info)
+    +`<div style="padding:12px 18px;text-align:right;"><button onclick="closeSettingsModal(null)" style="padding:7px 18px;border:1.5px solid #c8c8c8;border-radius:8px;background:#fff;font-size:12px;cursor:pointer;color:#555;">닫기</button></div>`;
+}
+/* 설정 버튼 빨간 점: 이 기기에만 저장한(안 올린) 기록이 있을 때 */
+function _setDotSync(){ const d=document.getElementById('set-dot'); if(!d) return; const n=_fbUser?_setLocalOnlyN():0; d.style.display=n?'block':'none'; const b=document.getElementById('btn-settings-top'); if(b) b.title=n?`안 올린 기록 ${n}건 — 설정 › 동기화`:'설정 — 계정·동기화·팀 관리·내보내기·가져오기·인쇄'; }
+setInterval(_setDotSync,3000);
 function closeSettingsModal(e){
   const m=document.getElementById('settings-modal');
   if(e&&e.target!==m)return;
@@ -12501,8 +12496,8 @@ function checkBackupReminder(){
 
     if(daysSince>=30){
       const msg = lastExportStr
-        ? `📦 최근 ${daysSince}일간 백업(내보내기)을 안 하셨어요. "내보내기"로 백업해두세요.`
-        : `📦 아직 백업(내보내기)한 적이 없어요. 데이터 보호를 위해 "내보내기"로 백업해두세요.`;
+        ? `📦 최근 ${daysSince}일간 백업(내보내기)을 안 하셨어요. ⚙️ 설정 › 「내보내기」로 백업해두세요.`
+        : `📦 아직 백업(내보내기)한 적이 없어요. 데이터 보호를 위해 ⚙️ 설정 › 「내보내기」로 백업해두세요.`;
       showToast(msg, 6000);
       localStorage.setItem('golf_backup_reminder_shown_on', todayISO);
     }
@@ -12513,7 +12508,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-13',items:['작성 탭 날짜 옆에 「오늘」 버튼 — 누르면 오늘 날짜로 이동(저장 안 된 변경이 있으면 날짜 선택과 같이 확인). 이미 오늘이면 회색']},
+  {date:'2026-12-13',items:['상단 버튼 정리 — 팀 관리·동기화·로그아웃·내보내기·가져오기·인쇄를 ⚙️ 설정 안으로(계정·동기화 / 데이터 / 인쇄 / 앱 정보). 상단은 계정 표시(누르면 설정)와 ⚙️ 설정만, 안 올린 기록이 있으면 설정에 빨간 점. 중복이던 내보내기·가져오기 하나로, 「클라우드에서 전체 다시 받기」와 「이 기기 자료 초기화」 차이 설명 추가','상단 탭 순서: 🔍 검색을 📢 공지 왼쪽으로 이동','작성 탭 날짜 옆에 「오늘」 버튼 — 누르면 오늘 날짜로 이동(저장 안 된 변경이 있으면 날짜 선택과 같이 확인). 이미 오늘이면 회색']},
 {date:'2026-12-10',items:['속도 개선 — 적산온도 탭: TDR 지온 조회를 한 번만 읽도록, 5일 평균·신호일·병해 창 계산 결과를 기억해 같은 계산 반복 제거','적산온도 탭 「적산온도 기준 작업 시기」 표를 「📅 작업 시기(작성일 ±3주)」로 변경 — 지온 병해·포아·GDD 처리 적기를 D-day/지금 적기/지남으로, 적기 앞뒤 일지에서 해당 약제 처리 기록(✅/⚠️) 확인, 아직 안 온 날짜는 3년 평균 예상, 3주 밖은 「다음」 한 줄. 줄 누르면 산출 근거']},
 {date:'2026-12-08',items:['기상청 지중온도 사용 취소(관측소가 코스와 멀어서) — 지온 병해·포아는 5일 평균기온으로 계산하고, TDR 그린 지온이 5일 중 4일 이상 있는 기간만 TDR 지온 사용. 관측소·보정값 설정 제거, 팝업 기온표에 TDR 지온 칸','적산온도 차트의 가로 띠(이삭 억제 110~280·바랭이 140~280) 제거 → 알약 「이삭 억제(GDD)」「바랭이(GDD)」로 이동(기본 꺼짐). 켜면 세로 띠(올해 이삭 3/17~4/4)와 산출 근거 팝업(일 GDD·누적표, 3년 비교, 처리 기록)','적산온도 차트 아래 🌡 지온 병해 알약 선택 — 썸머패치(기본)·포아 발아·라지패치·테이크올패치·네크로틱링스팟·PRD/페어리링·피시움 루트랏. 체크한 병만 차트에 띠/세로선(이름표 자동 배치), 요약 줄·띠를 누르면 산출 근거 팝업(봄/가을 탭·기온표·3년 비교·처리 기록)','적산온도 그래프에 썸머패치 감염 창 표시 — 봄(5일 평균 18.3℃↑ 5일 유지 ~ 21.1℃↑)·가을 2차(21.1℃↓ ~ 18.3℃↓) 갈색 띠, 버튼·산출 근거 팝업(기온표·3년 비교·티/그린 예방 살균제 기록). 모바일은 그래프 좌우 스크롤(넓게 보기)','적산온도 그래프 포아 문구 겹침 수정 — 그래프 위는 짧게(봄/가을/작년 날짜, 줄 높이 분리), 그래프 아래 🌱봄 포아 발아 · 🍂가을 발아 전 처리 버튼으로 산출 근거 팝업','적산온도 그래프의 봄·가을 포아 세로줄을 누르면 산출 근거 팝업 — 기준, 계산 결과, 기준일 앞뒤 기온표, 3년 비교, 올해 발아 전 처리 기록과 기준일 차이','열람자 계정: 병해 ⚙️ 설정 팝업도 열어 볼 수 있음 — 입력칸·월 지정은 비활성, 저장·기본값 버튼은 숨김(👁️ 열람 전용 표시). 설정·적산온도 기준값 저장 함수도 열람자는 차단','열람자 계정: GP·질소·적산온도·병해 위험 섹션의 보기용 버튼과 근거 팝업 사용 가능(탭 전환·판정/산출 근거·기간/구역 선택·약제 정보 등). 숫자를 바꾸는 입력과 설정은 계속 잠금','적산온도 그래프에 봄 새포아풀 발아 세로줄 추가 — 5일 평균기온이 처음 10℃ 이상인 날(발아 전 처리는 1~2주 앞서)','GP·질소 탭 질소 여유에 📋 산출 근거 팝업 추가 — 지금 잔액 계산(들어온 N·쓴 N·상한/하한), 다음 시비일까지 계산 과정, 일별 통장 내역','GP·질소 탭에 「🧮 질소 여유 · 다음 시비 예측」: 매일 GP×주간목표÷7 이 빠지고 비료(입상 21일 분산)가 들어오는 질소 통장 — 지금 여유·다음 시비 예상일·다음 7일 필요 N, 최근 5주+앞으로 4주 여유 그래프(예보 기온→작년 GP로 예측), 계산 방법 팝업','모바일: 적산온도 차트 오른쪽 끝 현재값 숫자 잘림 수정 · 예방 살포 내역 표 좌우 스크롤(글자 세로 쪼개짐 방지)']},
   {date:'2026-12-07',items:['GP 입상 비료 판별: 일지에 저장된 제형 대신 자재정보의 현재 제형을 먼저 사용 — 자재정보에서 분상으로 바꾼 패스트솔·울트라솔이 지난 기록에서도 분산 계산·입상 목록에서 빠짐','GP 시비 판정: 입상 21일 분산 줄 아래에 최근 60일 입상 비료 내역(날짜·제품·처리지역·N)과 14일 판정 포함 여부(포함 ○/21일 → ○g / 제외) 표시','적산온도 작업 시기 표: 모바일에서 작업 이름이 한 글자씩 세로로 쪼개지던 문제 수정(열 너비 고정·단어 단위 줄바꿈)','가을 새포아풀 발아 전 처리 시기: 5일 평균기온 21℃↓(본격 발아 19.4℃↓) — 적산온도 탭 작업 시기 표에 한 줄(올해·작년·재작년 날짜, TDR 지온) · 연간 차트 세로선 · 8/15~11/30 작성 탭 상단 알림(22℃ 이하 준비 / 21℃ 아래 적기)','GP 시비 판정에 「ⓘ 판정 근거」 팝업: 권장 N 계산식·실제 N 비율·판정 기준·판정 생략 이유·입상 21일 분산·연초 누적 + 14일 일별 GP/권장/준 N 표','GP 주간 목표 N 기본값 0.5g/㎡ — 입력하지 않아도 바로 판정·누적 표시(2026 실제 연간 N 10.62g/㎡ 기준). 예전 g 단위 큰 값(5 초과)이 저장돼 있어도 0.5로 계산','GP 시비 판정: 14일 평균 GP 10% 미만이면 「GP 낮음 — 판정 생략」(숫자는 그대로) · 입상(완효성) 비료를 21일에 나눠 계산한 보조 판정 한 줄 추가(기본 판정은 준 날 기준 그대로)','GP·질소시비 가이드: GP 편차 4 → 5.5(겔레르터·스토웰 한지형, 28℃에서 14% → 35%) · 목표·권장·실제 N 단위 g → g/㎡(소수 둘째 자리) · 판정 기간 7일 → 14일(14일 평균 GP × 주간 목표 × 2) · 연초부터 누적 권장 N/실제 N 표시 · 예전 g 단위 큰 목표값(5 초과) 재입력 안내','적산온도 생장조정제 카운터: 상표명뿐 아니라 일지 분류·유효성분(트리넥사팍에틸 등)·자재정보 종류(생조제)로 판별 — 분류가 비어 있던 래스모맥스 반영 · 구역별 지난 처리 간격(GDD0) 표시','GP·질소시비 가이드 섹션에 「🌡️ 적산온도」 탭: 1/1부터 누적(0℃/10℃ 기준), 작년·재작년 비교선과 「작년보다 ○일 빠름」, 예보 점선, 생장조정제(프리모맥스·트리미트 등) 살포 후 GDD0 카운터(기준 200, 재처리 예상일), 새포아풀 이삭(GDD0 110~280)·바랭이(GDD10 140~280) 시기 상태 — 기준값은 설정에서 수정·팀 공유·내보내기 포함','병해 발생 위험: 카드 아래 「위험도 높은 순 · 좌우로 넘겨 보기」 자리에 보고 있는 날짜까지의 최근 방제 약제(선택 구역, 최근 살포일 3개, 날짜·약제(성분)) 표시 — 날짜 누르면 그날 일지, 약제 누르면 약제 정보·같이 뿌린 자재']},
