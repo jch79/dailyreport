@@ -1270,11 +1270,10 @@ mark{background:#FAEEDA;color:#633806;border-radius:3px;padding:0 2px;}
     <div class="nav-tab" onclick="showPanel('write',this)">✏️ 작성</div>
     <div class="nav-tab active" onclick="showPanel('history',this)">📋 기록</div>
     <div class="nav-tab" onclick="showPanel('stats',this)">📊 통계</div>
-    <div class="nav-tab" onclick="showPanel('materials',this)">🌿 자재정보</div>
     <div class="nav-tab" onclick="showPanel('matuse',this);renderMatUsePanel()">🧪 자재사용량</div>
     <div class="nav-tab" onclick="showPanel('sk',this)">📦 자재입출고</div>
     <div class="nav-tab" onclick="showPanel('dil',this)">🧮 희석계산</div>
-    <div class="nav-tab" onclick="showPanel('jar',this)">📚 자료실</div>
+    <div class="nav-tab" id="nav-tab-jar" onclick="showPanel('jar',this)">📚 자재·자료실</div>
     <div class="nav-tab" onclick="showPanel('search',this)">🔍 검색</div>
     <div class="nav-tab" id="nav-tab-notice" onclick="showPanel('notice',this)">📢 공지<span class="nt-dot" style="display:none;width:7px;height:7px;border-radius:50%;background:#e74c3c;margin-left:1px;"></span></div>
     <!-- ☁️ Firebase 인증 바 -->
@@ -12513,7 +12512,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-15',items:['정규직 이름 표시 순서 편집 창 모바일 배치 수정 — 이름이 세로로 한 글자씩 깨지던 문제. 윗줄 이름·▲▼, 아랫줄 입사일·이름 바꾸기·퇴사']},
+  {date:'2026-12-15',items:['자재정보 탭을 「📚 자재·자료실」 안 첫 탭 「🌿 우리 자재」로 이동(상단 탭 하나 줄임, 화면·권한 그대로). 우리 자재 카드에 「📚 사전」 버튼·「⚠️ 성분 미입력」 표시, 약제 사전 카드에 「🌿 우리 자재 정보」/「＋ 우리 자재로 등록」(이름·성분·종류 자동 채움), 검색창 하나로 우리 자재와 사전을 함께 찾기','정규직 이름 표시 순서 편집 창 모바일 배치 수정 — 이름이 세로로 한 글자씩 깨지던 문제. 윗줄 이름·▲▼, 아랫줄 입사일·이름 바꾸기·퇴사']},
 {date:'2026-12-14',items:['날씨 자동 불러오기 점검 — 기상청이 느리거나 멈춘 날 최대 3분 가까이 끝나지 않던 문제 수정(연 강우 보충은 최대 8초만 기다리고 나머지는 뒤에서, 연속 2번 실패하면 그만). 기상청 실측을 못 받으면 완료 안내에 「예측값으로 채움」 표시. 병해 기상 응답 항목 누락 시 오류 방지']},
 {date:'2026-12-13',items:['지온 병해: PRD와 페어리링 알약 분리. PRD 봄(12.8℃↑~23.9℃↑)·가을(23.9℃↓~10℃↓), 피시움 루트랏 가을(23.9℃↓~10℃↓) 추가, 페어리링은 봄 시작+4주 뒤 2차. 작업 시기 표·요약·팝업(봄/가을 탭)에 반영','상단 버튼 정리 — 팀 관리·동기화·로그아웃·내보내기·가져오기·인쇄를 ⚙️ 설정 안으로(계정·동기화 / 데이터 / 인쇄 / 앱 정보). 상단은 계정 표시(누르면 설정)와 ⚙️ 설정만, 안 올린 기록이 있으면 설정에 빨간 점. 중복이던 내보내기·가져오기 하나로, 「클라우드에서 전체 다시 받기」와 「이 기기 자료 초기화」 차이 설명 추가','상단 탭 순서: 🔍 검색을 📢 공지 왼쪽으로 이동','작성 탭 날짜 옆에 「오늘」 버튼 — 누르면 오늘 날짜로 이동(저장 안 된 변경이 있으면 날짜 선택과 같이 확인). 이미 오늘이면 회색']},
 {date:'2026-12-10',items:['속도 개선 — 적산온도 탭: TDR 지온 조회를 한 번만 읽도록, 5일 평균·신호일·병해 창 계산 결과를 기억해 같은 계산 반복 제거','적산온도 탭 「적산온도 기준 작업 시기」 표를 「📅 작업 시기(작성일 ±3주)」로 변경 — 지온 병해·포아·GDD 처리 적기를 D-day/지금 적기/지남으로, 적기 앞뒤 일지에서 해당 약제 처리 기록(✅/⚠️) 확인, 아직 안 온 날짜는 3년 평균 예상, 3주 밖은 「다음」 한 줄. 줄 누르면 산출 근거']},
@@ -13079,6 +13078,8 @@ function importDataFile(event){
 function editCourseName(){if(!guardAdminOnly('골프장 이름'))return;const cur=gcn();const n=prompt('골프장 이름:',cur);if(n===null)return;const name=n.trim()||cur;document.getElementById('nav-course-name').textContent=name;document.getElementById('inp-course').value=name;scn(name);}
 
 function showPanel(id,tab){
+  if(id==='materials'){ id='jar'; if(typeof _jarTab!=='undefined') _jarTab='mat'; tab=document.getElementById('nav-tab-jar'); }  /* 자재정보 → 자재·자료실 › 우리 자재 (12/15) */
+  if(!tab) tab=document.querySelector(`.nav-tab[onclick*="'${id}'"]`)||document.createElement('div');
   if(id==='write'){setTimeout(()=>{
     const el=document.getElementById('bs-write-chart');if(el)renderBsChartInto('bs-write-chart',gd(),true);
     renderTempChart();
@@ -13093,7 +13094,6 @@ function showPanel(id,tab){
   if(id==='history')renderHistory();
   if(id==='stats'){applyStatsOrder();renderStats();}
   if(id==='search')renderRecentChips();
-  if(id==='materials')renderMaterialsPanel();
   if(id==='sk' && typeof skInit==='function') skInit();
   if(id==='dil' && typeof dilRender==='function') dilRender();
   if(id==='jar' && typeof jarRender==='function') jarRender();
@@ -13848,7 +13848,8 @@ function buildPestCard(p, i){
       <span style="background:${tc};color:#fff;border-radius:4px;padding:1px 5px;font-size:9px;font-weight:700;flex-shrink:0;">${p.type||'기타'}</span>
       <span style="font-size:12px;font-weight:700;color:#1a1a1a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">${p.name}</span>
     </div>
-    <div style="font-size:9px;color:#777;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.product||'&nbsp;'}</div>
+    <div style="font-size:9px;color:#777;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${p.product||'<span style="color:#c0392b;font-weight:800;" title="성분이 비어 있으면 병해 위험도·작업 시기 처리 기록에서 이 약의 효과를 판단하지 못합니다">⚠️ 성분 미입력</span>'}</div>
+    ${(()=>{ const dk=window._jarDKc||(window._jarDKc=(typeof _jarDictKeys==='function'?_jarDictKeys():new Set())), k=(typeof _jarN==='function')?_jarN(p.name):''; return k&&dk.has(k)?`<button onclick="event.stopPropagation();jarOpenDrugKey('${k}')" title="약제 사전에서 효과 병해·작용기작·주의사항 보기" style="margin-top:3px;border:1px solid #9cc6ee;background:#f4f9ff;color:#185FA5;border-radius:4px;padding:0 5px;font-size:9px;font-weight:800;cursor:pointer;">📚 사전</button>`:''; })()}
     <div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap;align-items:center;">
       ${p.usage?`<span style="font-size:9px;color:#185FA5;font-weight:700;background:#e8f0fe;border-radius:3px;padding:1px 4px;">💧${p.usage}/㎡</span>`:''}
       ${p.size?`<span style="font-size:9px;color:#555;background:#f3f3f3;border-radius:3px;padding:1px 4px;">${p.size}</span>`:''}
@@ -14382,7 +14383,7 @@ function deleteMatItem(type, idx){
 }
 
 /* ── 추가 모달 ── */
-function openAddMaterialModal(type){
+function openAddMaterialModal(type,pre){
   if(!guardMatEdit(type||'pest','자재정보 추가'))return;
   _matAddCallback=null;
   const addType = type || 'pest';
@@ -14392,7 +14393,7 @@ function openAddMaterialModal(type){
   /* 저장 버튼은 항상 toggleMaterialEdit() 하나만 사용 (matEditIdx===-1이면 추가로 처리) */
   document.getElementById('mat-modal-edit-btn').onclick = toggleMaterialEdit;
   { const _copyBtn=document.getElementById('mat-modal-copy-btn'); if(_copyBtn) _copyBtn.style.display='none'; /* 새로 추가하는 중엔 복사할 원본이 없음 */ }
-  renderMatModalEdit(addType, {});
+  renderMatModalEdit(addType, pre||{});
   document.getElementById('mat-info-modal').style.display='flex';
   document.querySelector('#mat-info-modal .modal').scrollTop=0;
 }
@@ -20727,12 +20728,13 @@ async function skExportXlsx(){
   </style>
   <div class="jr-card" style="padding-bottom:8px;">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-      <div style="font-size:16px;font-weight:900;color:#1f4e79;">📚 자료실</div>
+      <div style="font-size:16px;font-weight:900;color:#1f4e79;">📚 자재·자료실</div>
     </div>
-    <div style="margin-top:8px;"><input class="jr-q" id="jr-q" type="search" placeholder="🔍 약제 이름 · 성분 · 병 이름으로 찾기 (예: 아족시, 헤리티지, 라지패치)" oninput="jarSearch(this.value)"></div>
+    <div style="margin-top:8px;"><input class="jr-q" id="jr-q" type="search" placeholder="🔍 우리 자재 · 약제 · 성분 · 병 이름으로 찾기 (예: 아족시, 헤리티지, 라지패치)" oninput="jarSearch(this.value)"></div>
     <div class="jr-tabs" id="jr-tabs"></div>
   </div>
   <div id="jr-body"></div>
+  <div id="jr-mat-slot"></div>
 </div>
 <script>
 /* ══ 📚 자료실 — 종신(주) 카탈로그 「잔디 약제 자료」(p.38~63) 정리본 ══
@@ -20743,7 +20745,7 @@ const JAR_NB={"src":"㈜누보 2023 골프장 카탈로그 (농약Ⅰ 살균제 
 /* ══ 📚 자료실 (통합) — ① 종신 카탈로그를 뼈대로, ② 누보 2023 카탈로그를 병해·약제별로 합쳐서 보여줌 ══
    탭: 병해별 방제 · 약제 사전 · 발생 시기 · 작용기작(FRAC/IRAC/HRAC) · 사용 가이드
    약제는 「상표명」 하나를 한 항목으로 묶음. 출처 표시: 종 = 종신(효과 점수), 누보 = 누보 제품 라벨, 등록 = 누보 국내 등록 목록 */
-let _jarTab='dis', _jarDis=0, _jarOwnOnly=false, _jarMoa='', _jarDict={kind:'전체',own:false,sel:null}, _jarMoaTab='frac';
+let _jarTab='mat', _jarDis=0, _jarOwnOnly=false, _jarMoa='', _jarDict={kind:'전체',own:false,sel:null}, _jarMoaTab='frac';
 const _jarE=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const _jarN=s=>String(s||'').replace(/\(.*?\)/g,'').replace(/\s/g,'');
 function _jarOwnSet(){ const s=new Set(); try{ (getPestList()||[]).forEach(p=>{ const n=_jarN(p.name); if(n) s.add(n); }); }catch(e){} return s; }
@@ -20799,14 +20801,25 @@ function _jarDisLines(di){
   return lines;
 }
 function jarRender(){
-  const T=[['dis','🦠 병해별 방제'],['dict','💊 약제 사전'],['cal','📅 발생 시기'],['moa','🧬 작용기작'],['guide','💧 사용 가이드']];
+  const T=[['mat','🌿 우리 자재'],['dis','🦠 병해별 방제'],['dict','💊 약제 사전'],['cal','📅 발생 시기'],['moa','🧬 작용기작'],['guide','💧 사용 가이드']];
   const src=document.getElementById('jr-src'); if(src) src.textContent='출처: ① '+JAR_DATA.src+'  ② '+JAR_NB.src;
   document.getElementById('jr-tabs').innerHTML=T.map(([k,l])=>`<button class="jr-tab ${_jarTab===k?'on':''}" onclick="jarTab('${k}')">${l}</button>`).join('');
   const q=(document.getElementById('jr-q')||{}).value||'';
+  _jarMatShow(false);
   if(q.trim()) return jarSearch(q);
+  if(_jarTab==='mat'){ document.getElementById('jr-body').innerHTML=''; _jarMatShow(true); return; }
   const B=document.getElementById('jr-body');
   B.innerHTML=_jarTab==='dis'?_jarDisHtml():_jarTab==='dict'?_jarDictHtml():_jarTab==='cal'?_jarCalHtml():_jarTab==='moa'?_jarMoaHtml():_jarGuideHtml();
 }
+function _jarMatShow(on){ const m=document.getElementById('panel-materials'), slot=document.getElementById('jr-mat-slot'); if(!m) return; if(slot&&m.parentElement!==slot) slot.appendChild(m); m.style.display=on?'block':'none'; if(on) renderMaterialsPanel(); }
+/* 우리 자재 ↔ 약제 사전 연결 */
+function _jarDictKeys(){ try{ return new Set(_jarIdx().list.map(e=>e.k)); }catch(e){ return new Set(); } }
+function jarMatOpenOwn(k){ const L=getPestList()||[], i=L.findIndex(p=>_jarN(p.name)===k); _jarTab='mat'; const q=document.getElementById('jr-q'); if(q) q.value=''; jarRender(); if(i>=0) setTimeout(()=>openMatInfoModal('pest',i),50); }
+function jarMatRegister(k){ const e=_jarIdx().list.find(x=>x.k===k); if(!e) return; _jarTab='mat'; const q=document.getElementById('jr-q'); if(q) q.value=''; jarRender();
+  setTimeout(()=>openAddMaterialModal('pest',{name:e.name,type:e.kind||'',product:[e.aiKo,e.form].filter(Boolean).join(' ')||e.ai||'',form:e.form||'',active:e.aiKo||e.ai||'',content:e.content||'',frac:e.frac||'',moa:e.moa||''}),50); }
+function _jarOwnMatchHtml(q){ const t=String(q||'').trim().toLowerCase(); if(!t) return ''; const out=[];
+  [['pest','🌿'],['fert','🌱'],['sand','🏖']].forEach(([ty,ic])=>{ (getListByType(ty)||[]).forEach((p,i)=>{ if([p.name,p.product,p.type,p.target].some(f=>String(f||'').toLowerCase().includes(t))) out.push(`<button class="jr-chip" onclick="openMatInfoModal('${ty}',${i})">${ic} ${_jarE(p.name)}<span class="n">${_jarE(p.product||'성분 미입력')}</span></button>`); }); });
+  return out.length?`<div class="jr-card"><div class="jr-sec" style="margin-top:0;">🌿 우리 자재 ${out.length}건</div><div style="display:flex;flex-wrap:wrap;gap:5px;">${out.slice(0,40).join('')}</div></div>`:''; }
 function jarTab(k){ _jarTab=k; const q=document.getElementById('jr-q'); if(q) q.value=''; jarRender(); }
 function jarPickDis(i){ _jarTab='dis'; _jarDis=i; const q=document.getElementById('jr-q'); if(q) q.value=''; jarRender(); document.getElementById('jr-dis-detail')?.scrollIntoView({behavior:'smooth',block:'start'}); }
 function jarOwnOnly(v){ _jarOwnOnly=v; jarRender(); }
@@ -20882,7 +20895,9 @@ function _jarDrugCard(e,own,opt){
   let h=`<div class="jr-card" id="${opt.noId?'':'jr-dict-card'}" style="border-left:4px solid ${e.kind==='제초제'?'#8e6c00':e.kind==='살충제'?'#1f4e79':'#e67e22'};">
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${badge(e.kind==='제초제'?'🌾 제초제':e.kind==='살충제'?'🐛 살충제':'💊 살균제','#555','#f4f4f4','#ddd')}
       <span style="font-size:17px;font-weight:900;">${E(e.name)}</span>${o?'<span class="jr-own">보유</span>':''}${nb?`<span class="jr-muted">${E(nb.en)}</span>`:''}${e.co.length?`<span class="jr-muted">같은 제품: ${e.co.map(E).join(', ')}</span>`:''}
-      ${nb?`<span style="margin-left:auto;font-size:13px;font-weight:900;color:#185FA5;">${E(nb.r)}</span>`:''}</div>
+      ${nb?`<span style="margin-left:auto;font-size:13px;font-weight:900;color:#185FA5;">${E(nb.r)}</span>`:''}
+      ${o?`<button type="button" onclick="event.stopPropagation();jarMatOpenOwn('${e.k}')" style="border:1.3px solid #2e8b57;background:#f2faf5;color:#2e8b57;border-radius:7px;padding:2px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">🌿 우리 자재 정보</button>`
+        :`<button type="button" onclick="event.stopPropagation();jarMatRegister('${e.k}')" style="border:1.3px dashed #2e8b57;background:#fff;color:#2e8b57;border-radius:7px;padding:2px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">＋ 우리 자재로 등록</button>`}</div>
     <div style="font-size:12px;color:#333;margin-top:4px;">${E(e.aiKo)} ${E(e.ai)} ${E(e.content)}${nb?` · ${E(nb.g)}`:r0?` · ${E(r0[5])}`:''}</div>
     <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">${e.moa?badge('작용기작 '+e.moa,'#1f4e79','#eef5ff','#a9c6ea'):''}${e.frac?badge((e.kind==='제초제'?'HRAC ':e.kind==='살충제'?'':'FRAC ')+e.frac,'#7a3e00','#fff3e0','#f3c58a'):''}${e.form?badge(e.form,'#444','#f4f4f4','#ddd'):''}${nb?badge('포장 '+nb.p,'#444','#f4f4f4','#ddd')+badge(nb.t,'#444','#f4f4f4','#ddd')+badge(nb.mk,'#666','#fafafa','#e5e5e5'):''}${e.ins?badge(e.ins[4]+' · 어독성 '+e.ins[5],'#444','#f4f4f4','#ddd'):''}</div>`;
   if(js.length) h+=`<div class="jr-sec">⭐ 효과 점수 <span class="jr-muted" style="font-weight:500;">(종신 · 최고 4점)</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;">${js.map(x=>`<span onclick="jarPickDis(${x.di})" style="font-size:11px;padding:2px 8px;border:1px solid #cfdccb;border-radius:100px;background:#f6faf3;color:#2d5016;cursor:pointer;white-space:nowrap;">${E(JAR_DATA.d[x.di].t)} <b style="color:${_jarEffCol(x.r[11])};">${E(x.r[11]||'–')}</b></span>`).join('')}</div>
@@ -20989,11 +21004,12 @@ function _jarGuideHtml(){
 function jarSearch(q){
   q=String(q||'').trim(); const B=document.getElementById('jr-body'); if(!B) return;
   if(!q){ jarRender(); return; }
+  _jarMatShow(false);
   const k=_searchNorm(q), has=s=>_searchNorm(s).includes(k), own=_jarOwnSet(), D=JAR_DATA.d;
   const dis=D.map((d,i)=>({d,i})).filter(x=>has(x.d.t)||has(x.d.en));
   const list=_jarIdx().list.filter(e=>has(e.name)||has(e.ai)||has(e.aiKo)||e.co.some(has)||(e.nb&&(e.nb.u||[]).some(u=>has(u[0]))));
   list.sort((a,b)=>(own.has(b.k)?1:0)-(own.has(a.k)?1:0)||a.name.localeCompare(b.name,'ko'));
-  B.innerHTML=`<div class="jr-card"><div class="jr-sec" style="margin-top:0;">🔍 「${_jarE(q)}」 — 병해 ${dis.length} · 약제 ${list.length}</div>
+  B.innerHTML=_jarOwnMatchHtml(q)+`<div class="jr-card"><div class="jr-sec" style="margin-top:0;">🔍 「${_jarE(q)}」 — 병해 ${dis.length} · 약제 ${list.length}</div>
     ${dis.length?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">${dis.map(x=>`<button class="jr-chip" onclick="jarPickDis(${x.i})">${_jarE(x.d.t)}</button>`).join('')}</div>`:''}
     ${list.length?_jarDictList(list,own,q):''}</div>
     ${list.length&&list.length<=3?list.map(e=>_jarDrugCard(e,own,{noId:true})).join(''):''}`;
@@ -21702,7 +21718,7 @@ setInterval(()=>{ const p=document.getElementById('panel-write'); if(!p||!p.clas
     <div id="dl-mix" style="margin-top:8px;"></div>
   </div>
 </div>
-<div class="panel" id="panel-materials" style="padding:12px;">
+<div id="panel-materials" style="display:none;padding:6px 0 0;">
 
   <!-- 툴바 -->
   <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
