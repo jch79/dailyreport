@@ -12512,7 +12512,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-16',items:['희석계산 「🏷 라벨」 버튼: 그 약의 병해별 라벨 사용량 표를 팝업으로 보고, 줄마다 「넣기」로 해당 병해 사용량 입력 · ㎡당이 빈 라벨 줄은 물량(1ℓ/㎡)이나 같은 배수 줄로 ≈㎡당 계산 · 무인항공 줄은 「항공용」으로 넣기·칩에서 제외','희석계산 라벨 칩: 희석배수·㎡당이 함께 있는 라벨은 ㎡당 사용량으로 넣음(라벨은 대부분 물 1L/㎡ 관주 기준이라 배수만 넣으면 0.2L/㎡ 살포 시 약량이 1/5로 줄던 문제) · 살포량이 라벨과 다르면 맞는 희석배수 안내','🏷 라벨 사용량: 우리 자재 상세·약제 사전에 병해별로 묶은 라벨 사용량 표(처리방법·희석배수·㎡당·20L당·사용적기·횟수) 추가 — 같은 병해라도 관주·경엽 등 방법별로 줄을 나눔','라벨 연결 보강: 이름 공백·괄호(예: 매끄니(수화제), 몬카트(입상수), 카디스 ) 차이와 한 상표에 제형이 여러 개인 라벨은 우리 제형 기준으로 골라 연결','희석계산 라벨 칩: 같은 사용량끼리 묶고 해당 병해를 함께 표시','희석계산: 자재 아래 「종류·대상」을 등록 라벨 기준으로 표시(우리 자재 정보와 다르면 ⚠️ 표시), 희석배수 없이 ㎡당 사용량만 있는 라벨도 📋 칩으로 선택 가능']},
+  {date:'2026-12-16',items:['희석계산: 표의 「20L당」 칸 삭제(처리할 제품량과 헷갈림) — 물 20L에 섞을 양은 「희석액 ⇄ 처리면적」에서 확인, 희석액 기본값 20L','희석계산 「🏷 라벨」 버튼: 그 약의 병해별 라벨 사용량 표를 팝업으로 보고, 줄마다 「넣기」로 해당 병해 사용량 입력 · ㎡당이 빈 라벨 줄은 물량(1ℓ/㎡)이나 같은 배수 줄로 ≈㎡당 계산 · 무인항공 줄은 「항공용」으로 넣기·칩에서 제외','희석계산 라벨 칩: 희석배수·㎡당이 함께 있는 라벨은 ㎡당 사용량으로 넣음(라벨은 대부분 물 1L/㎡ 관주 기준이라 배수만 넣으면 0.2L/㎡ 살포 시 약량이 1/5로 줄던 문제) · 살포량이 라벨과 다르면 맞는 희석배수 안내','🏷 라벨 사용량: 우리 자재 상세·약제 사전에 병해별로 묶은 라벨 사용량 표(처리방법·희석배수·㎡당·20L당·사용적기·횟수) 추가 — 같은 병해라도 관주·경엽 등 방법별로 줄을 나눔','라벨 연결 보강: 이름 공백·괄호(예: 매끄니(수화제), 몬카트(입상수), 카디스 ) 차이와 한 상표에 제형이 여러 개인 라벨은 우리 제형 기준으로 골라 연결','희석계산 라벨 칩: 같은 사용량끼리 묶고 해당 병해를 함께 표시','희석계산: 자재 아래 「종류·대상」을 등록 라벨 기준으로 표시(우리 자재 정보와 다르면 ⚠️ 표시), 희석배수 없이 ㎡당 사용량만 있는 라벨도 📋 칩으로 선택 가능']},
 {date:'2026-12-15',items:['자재정보 탭을 「📚 자재·자료실」 안 첫 탭 「🌿 우리 자재」로 이동(상단 탭 하나 줄임, 화면·권한 그대로). 우리 자재 카드에 「📚 사전」 버튼·「⚠️ 성분 미입력」 표시, 약제 사전 카드에 「🌿 우리 자재 정보」/「＋ 우리 자재로 등록」(이름·성분·종류 자동 채움), 검색창 하나로 우리 자재와 사전을 함께 찾기','정규직 이름 표시 순서 편집 창 모바일 배치 수정 — 이름이 세로로 한 글자씩 깨지던 문제. 윗줄 이름·▲▼, 아랫줄 입사일·이름 바꾸기·퇴사']},
 {date:'2026-12-14',items:['날씨 자동 불러오기 점검 — 기상청이 느리거나 멈춘 날 최대 3분 가까이 끝나지 않던 문제 수정(연 강우 보충은 최대 8초만 기다리고 나머지는 뒤에서, 연속 2번 실패하면 그만). 기상청 실측을 못 받으면 완료 안내에 「예측값으로 채움」 표시. 병해 기상 응답 항목 누락 시 오류 방지']},
 {date:'2026-12-13',items:['지온 병해: PRD와 페어리링 알약 분리. PRD 봄(12.8℃↑~23.9℃↑)·가을(23.9℃↓~10℃↓), 피시움 루트랏 가을(23.9℃↓~10℃↓) 추가, 페어리링은 봄 시작+4주 뒤 2차. 작업 시기 표·요약·팝업(봄/가을 탭)에 반영','상단 버튼 정리 — 팀 관리·동기화·로그아웃·내보내기·가져오기·인쇄를 ⚙️ 설정 안으로(계정·동기화 / 데이터 / 인쇄 / 앱 정보). 상단은 계정 표시(누르면 설정)와 ⚙️ 설정만, 안 올린 기록이 있으면 설정에 빨간 점. 중복이던 내보내기·가져오기 하나로, 「클라우드에서 전체 다시 받기」와 「이 기기 자료 초기화」 차이 설명 추가','상단 탭 순서: 🔍 검색을 📢 공지 왼쪽으로 이동','작성 탭 날짜 옆에 「오늘」 버튼 — 누르면 오늘 날짜로 이동(저장 안 된 변경이 있으면 날짜 선택과 같이 확인). 이미 오늘이면 회색']},
@@ -15409,7 +15409,8 @@ function renderDilutionCell(item, block){
 const DIL_KEY='golf_dilcalc_v1';
 let _dil=null, _dilSel=new Set();
 function _dilLoad(){ if(_dil) return _dil; try{ _dil=JSON.parse(localStorage.getItem(DIL_KEY)||'null'); }catch(e){ _dil=null; }
-  if(!_dil||!Array.isArray(_dil.rows)) _dil={area:'',tank:'',rows:[],mixV:'',mixA:'',mixLast:''};
+  if(!_dil||!Array.isArray(_dil.rows)) _dil={area:'',tank:'',rows:[],mixV:'20',mixA:'',mixLast:'mixV'};
+  if(!_dil.mixV&&!_dil.mixA&&!_dil._mix20){ _dil.mixV='20'; _dil.mixLast='mixV'; _dil._mix20=1; }
   _dil.rows=_dil.rows.filter(r=>String(r.name||'').trim());   /* 예전 빈 줄 정리 */
   return _dil; }
 function _dilSave(){ try{ localStorage.setItem(DIL_KEY,JSON.stringify(_dil)); }catch(e){} }
@@ -15556,7 +15557,6 @@ function _dilRowHtml(r){
     <div class="dl-td" data-l="희석배수" style="white-space:nowrap;">${num('mult',multV,80,'배수')}<span class="dl-u">배</span></div>
     <div class="dl-td" data-l="희석%" style="white-space:nowrap;"><input class="dl-in dl-num" type="number" inputmode="decimal" min="0" step="any" data-row="${r.id}" data-k="pct" value="${r.pct==null||r.pct===''?100:r.pct}" style="width:62px;${_dilPct(r)!==100?'border-color:#e08a00;background:#fff8ec;':''}" oninput="dilRowSet(${r.id},'pct',this.value)" onblur="if(this.value==='')dilRowSet(${r.id},'pct','100')"><span class="dl-u">%</span></div>
     <div class="dl-td dl-v" data-l="제품량" data-c="total">${_dilAmt(c.total,u)}</div>
-    <div class="dl-td dl-v" data-l="20L당" data-c="per20">${_dilAmt(c.per20,u)}</div>
     <div class="dl-td dl-v" data-l="통수" data-c="cans">${c.cans?fmtMatNum(c.cans)+'통':'—'}</div>
     <div class="dl-td dl-c-del"><button onclick="dilDel(${r.id})" title="삭제" style="border:none;background:#f6dede;color:#c0392b;border-radius:6px;padding:4px 9px;font-weight:800;cursor:pointer;">✕</button></div>
     <div class="dl-sub">${reg&&r.type==='pest'&&(_pgRows(reg.name,reg.form).length||(typeof JAR_NB!=='undefined'&&(JAR_NB.p||[]).some(x=>x.n===String(reg.name).trim().replace(/\s*\(.*?\)\s*/g,'')&&x.u&&x.u.length)))?`<button type="button" onclick="dilLabelPop(${r.id})" style="border:1.3px solid #2d7a1a;background:#2d7a1a;color:#fff;border-radius:6px;padding:1px 8px;font-size:11px;font-weight:800;cursor:pointer;margin-right:5px;">🏷 라벨</button>`:''}<span style="color:#99a;">${reg?info:matEscHtml(info)}</span>${chips?' '+chips:''}</div>
@@ -15580,7 +15580,7 @@ function dilRender(){
   P.querySelector('#dl-area-opts').innerHTML=getTreatAreaOptions().map(o=>`<option value="${o}">`).join('');
   P.querySelector('#dl-tank-opts').innerHTML=getTankVolOptions().map(o=>`<option value="${o}">`).join('');
   P.querySelector('#dl-rows').innerHTML=_dil.rows.length
-    ? `<div class="dl-tr dl-th"><div class="dl-td">구분</div><div class="dl-td">상표명</div><div class="dl-td">규격</div><div class="dl-td">㎡당 사용량</div><div class="dl-td">희석배수</div><div class="dl-td">희석%</div><div class="dl-td">제품량</div><div class="dl-td">20L당</div><div class="dl-td">통수</div><div class="dl-td"></div></div>`+_dil.rows.map(_dilRowHtml).join('')
+    ? `<div class="dl-tr dl-th"><div class="dl-td">구분</div><div class="dl-td">상표명</div><div class="dl-td">규격</div><div class="dl-td">㎡당 사용량</div><div class="dl-td">희석배수</div><div class="dl-td">희석%</div><div class="dl-td">제품량</div><div class="dl-td">통수</div><div class="dl-td"></div></div>`+_dil.rows.map(_dilRowHtml).join('')
     : `<div style="padding:18px 10px;text-align:center;color:#99a;font-size:12.5px;border:1px dashed #d6e2cc;border-radius:10px;margin-top:8px;">위 검색창에서 자재를 검색해 체크한 뒤 「추가」를 누르세요</div>`;
   P.querySelector('#dl-cnt').textContent=_dil.rows.length?`${_dil.rows.length}개`:'';
   dilUpdate();
@@ -21762,7 +21762,7 @@ setInterval(()=>{ const p=document.getElementById('panel-write'); if(!p||!p.clas
     #panel-dil .dl-sg-r{display:flex;align-items:center;gap:7px;padding:7px 10px;font-size:12.5px;border-bottom:1px solid #f2f2f2;cursor:pointer;}
     #panel-dil .dl-sg-r:hover{background:#f7fbf3;} #panel-dil .dl-sg-r.added{cursor:default;opacity:.65;}
     /* 자재 표: PC는 표, 모바일은 카드 */
-    #panel-dil .dl-tr{display:grid;grid-template-columns:50px minmax(130px,1.5fr) 92px 140px 120px 92px 1fr 1fr 70px 38px;align-items:center;gap:0 6px;padding:7px 6px;border-bottom:1px solid #eef2ea;}
+    #panel-dil .dl-tr{display:grid;grid-template-columns:50px minmax(130px,1.5fr) 92px 140px 120px 92px 1fr 70px 38px;align-items:center;gap:0 6px;padding:7px 6px;border-bottom:1px solid #eef2ea;}
     #panel-dil .dl-th{background:#f4f8f0;border-radius:8px 8px 0 0;font-size:11px;font-weight:800;color:#5a6b4e;margin-top:8px;padding:6px;}
     #panel-dil .dl-td{min-width:0;font-size:12.5px;}
     #panel-dil .dl-v{font-weight:800;color:#1a5fa8;}
