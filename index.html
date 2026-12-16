@@ -12512,7 +12512,8 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-15',items:['자재정보 탭을 「📚 자재·자료실」 안 첫 탭 「🌿 우리 자재」로 이동(상단 탭 하나 줄임, 화면·권한 그대로). 우리 자재 카드에 「📚 사전」 버튼·「⚠️ 성분 미입력」 표시, 약제 사전 카드에 「🌿 우리 자재 정보」/「＋ 우리 자재로 등록」(이름·성분·종류 자동 채움), 검색창 하나로 우리 자재와 사전을 함께 찾기','정규직 이름 표시 순서 편집 창 모바일 배치 수정 — 이름이 세로로 한 글자씩 깨지던 문제. 윗줄 이름·▲▼, 아랫줄 입사일·이름 바꾸기·퇴사']},
+  {date:'2026-12-16',items:['🏷 라벨 사용량: 우리 자재 상세·약제 사전에 병해별로 묶은 라벨 사용량 표(처리방법·희석배수·㎡당·20L당·사용적기·횟수) 추가 — 같은 병해라도 관주·경엽 등 방법별로 줄을 나눔','라벨 연결 보강: 이름 공백·괄호(예: 매끄니(수화제), 몬카트(입상수), 카디스 ) 차이와 한 상표에 제형이 여러 개인 라벨은 우리 제형 기준으로 골라 연결','희석계산 라벨 칩: 같은 사용량끼리 묶고 해당 병해를 함께 표시','희석계산: 자재 아래 「종류·대상」을 등록 라벨 기준으로 표시(우리 자재 정보와 다르면 ⚠️ 표시), 희석배수 없이 ㎡당 사용량만 있는 라벨도 📋 칩으로 선택 가능']},
+{date:'2026-12-15',items:['자재정보 탭을 「📚 자재·자료실」 안 첫 탭 「🌿 우리 자재」로 이동(상단 탭 하나 줄임, 화면·권한 그대로). 우리 자재 카드에 「📚 사전」 버튼·「⚠️ 성분 미입력」 표시, 약제 사전 카드에 「🌿 우리 자재 정보」/「＋ 우리 자재로 등록」(이름·성분·종류 자동 채움), 검색창 하나로 우리 자재와 사전을 함께 찾기','정규직 이름 표시 순서 편집 창 모바일 배치 수정 — 이름이 세로로 한 글자씩 깨지던 문제. 윗줄 이름·▲▼, 아랫줄 입사일·이름 바꾸기·퇴사']},
 {date:'2026-12-14',items:['날씨 자동 불러오기 점검 — 기상청이 느리거나 멈춘 날 최대 3분 가까이 끝나지 않던 문제 수정(연 강우 보충은 최대 8초만 기다리고 나머지는 뒤에서, 연속 2번 실패하면 그만). 기상청 실측을 못 받으면 완료 안내에 「예측값으로 채움」 표시. 병해 기상 응답 항목 누락 시 오류 방지']},
 {date:'2026-12-13',items:['지온 병해: PRD와 페어리링 알약 분리. PRD 봄(12.8℃↑~23.9℃↑)·가을(23.9℃↓~10℃↓), 피시움 루트랏 가을(23.9℃↓~10℃↓) 추가, 페어리링은 봄 시작+4주 뒤 2차. 작업 시기 표·요약·팝업(봄/가을 탭)에 반영','상단 버튼 정리 — 팀 관리·동기화·로그아웃·내보내기·가져오기·인쇄를 ⚙️ 설정 안으로(계정·동기화 / 데이터 / 인쇄 / 앱 정보). 상단은 계정 표시(누르면 설정)와 ⚙️ 설정만, 안 올린 기록이 있으면 설정에 빨간 점. 중복이던 내보내기·가져오기 하나로, 「클라우드에서 전체 다시 받기」와 「이 기기 자료 초기화」 차이 설명 추가','상단 탭 순서: 🔍 검색을 📢 공지 왼쪽으로 이동','작성 탭 날짜 옆에 「오늘」 버튼 — 누르면 오늘 날짜로 이동(저장 안 된 변경이 있으면 날짜 선택과 같이 확인). 이미 오늘이면 회색']},
 {date:'2026-12-10',items:['속도 개선 — 적산온도 탭: TDR 지온 조회를 한 번만 읽도록, 5일 평균·신호일·병해 창 계산 결과를 기억해 같은 계산 반복 제거','적산온도 탭 「적산온도 기준 작업 시기」 표를 「📅 작업 시기(작성일 ±3주)」로 변경 — 지온 병해·포아·GDD 처리 적기를 D-day/지금 적기/지남으로, 적기 앞뒤 일지에서 해당 약제 처리 기록(✅/⚠️) 확인, 아직 안 온 날짜는 3년 평균 예상, 3주 밖은 「다음」 한 줄. 줄 누르면 산출 근거']},
@@ -14044,27 +14045,7 @@ function renderMatModalView(type, item){
         ${matRow('계열', item.series)}
         ${matRow2('요약', item.summary)}
       </table>
-      ${(()=>{
-        const rows = (PEST_GUIDE_DATA[item.name]||[]);
-        if(!rows.length) return '';
-        const thStyle = 'background:#1a4a0f;color:#fff;font-size:10px;padding:5px 6px;white-space:nowrap;';
-        const tdStyle = 'font-size:11px;padding:4px 6px;border-bottom:1px solid #e0ecd8;vertical-align:top;';
-        const fields = ['작물명','적용병해충','희석배수','사용량_면적','㎡당','20L당희석량','약량','살포량','사용방법','안전사용횟수','인축독성','어독성','등록번호'];
-        const labels = {'작물명':'작물','적용병해충':'적용 병해충','희석배수':'희석배수','사용량_면적':'사용량','㎡당':'㎡당','20L당희석량':'20L당','약량':'약량','살포량':'살포량','사용방법':'처리방법','안전사용횟수':'사용횟수','인축독성':'인축독성','어독성':'어독성','등록번호':'등록번호'};
-        const headerHtml = fields.map(f=>`<th style="${thStyle}">${labels[f]||f}</th>`).join('');
-        const bodyHtml = rows.map(r=>`<tr>${fields.map(f=>`<td style="${tdStyle}">${r[f]||'-'}</td>`).join('')}</tr>`).join('');
-        return `<div style="margin-top:14px;border-top:2px solid #2d7a1a;">
-          <div style="background:linear-gradient(90deg,#1a4a0f,#2d7a1a);color:#fff;font-size:11px;font-weight:700;padding:6px 10px;border-radius:0;">
-            📋 농약사용지침서 (2025년도) — ${rows.length}개 등록
-          </div>
-          <div style="overflow-x:auto;">
-            <table style="width:100%;border-collapse:collapse;min-width:520px;">
-              <thead><tr>${headerHtml}</tr></thead>
-              <tbody>${bodyHtml}</tbody>
-            </table>
-          </div>
-        </div>`;
-      })()}`; 
+      ${_pgLabelHtml(item.name,item.form,{empty:true})}`; 
   } else {
     const nutr = [['N',item.N],['P',item.P],['K',item.K],['Ca',item.Ca],['Mg',item.Mg],['Mn',item.Mn],['Fe',item.Fe],['Si',item.Si],['S',item.S]].filter(x=>x[1]).map(x=>`${x[0]}:${x[1]}%`).join('  ');
     body.innerHTML = `
@@ -15451,15 +15432,94 @@ function _dilPct(r){ const v=parseFloat(r&&r.pct); return (r&&String(r.pct??'').
 function _dilBadge(r){ const reg=_dilReg(r);
   if(!reg) return `<span class="dl-bd" style="background:#eee;color:#777;">임의</span>`;
   return r.type==='pest'?`<span class="dl-bd" style="background:#e6f0fb;color:#1a5fa8;">농약</span>`:`<span class="dl-bd" style="background:#e3f1d9;color:#2d6a1e;">비료</span>`; }
+
+/* ── 등록 라벨(PEST_GUIDE_DATA) 찾기: 이름 공백·괄호 차이와 제형 차이를 맞춰 줌 ── */
+function _pgNF(f){ f=String(f||'').replace(/\s/g,'').replace(/\(.*?\)/g,''); f=f.replace('정제상수화제','정제수화제');
+  if(/^(입상수|액상수|수화|정제수화|분산성액|유|액|입|미탁|캡슐현탁)$/.test(f)) f+='제'; return f; }
+function _pgFind(name,form){
+  if(typeof PEST_GUIDE_DATA==='undefined') return {key:'',rows:[],note:''};
+  const D=PEST_GUIDE_DATA, raw=String(name||''), t=raw.trim(), base=t.replace(/\s*\(.*?\)\s*/g,'').trim();
+  const hint=(t.match(/\((.*?)\)/)||[])[1]||'';
+  let key=D[raw]?raw:D[t]?t:D[base]?base:'';
+  if(!key&&base) key=Object.keys(D).find(k=>k.replace(/\s*\(.*?\)\s*/g,'').trim()===base)||'';
+  if(!key) return {key:'',rows:[],note:''};
+  let rows=D[key]||[]; const forms=[...new Set(rows.map(r=>_pgNF(r['_제형'])).filter(Boolean))];
+  let note='';
+  if(forms.length>1){
+    const want=[_pgNF(form),_pgNF(hint)].filter(Boolean);
+    const m=rows.filter(r=>want.some(w=>{ const f=_pgNF(r['_제형']); return f===w||(w.length>=2&&f.startsWith(w.replace(/제$/,''))); }));
+    if(m.length){ rows=m; note=`「${key}」 라벨 중 ${m[0]['_제형']} 기준`; }
+    else note=`「${key}」 라벨에 제형이 여러 개(${[...new Set(rows.map(r=>r['_제형']))].join('·')}) — 우리 제형을 확인하세요`;
+  } else if(key!==raw) note=`「${key}」 라벨로 연결`;
+  return {key,rows,note};
+}
+function _pgRows(name,form){ return _pgFind(name,form).rows; }
+/* 라벨 사용량 표: 병해(적용병해충)별로 묶고, 같은 병해 안에서도 처리방법·희석배수가 다르면 줄을 나눠 보여 줌 */
+function _pgLabelHtml(name,form,opt){
+  opt=opt||{}; const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const F=_pgFind(name,form); let rows=F.rows, src='농약사용지침서(2025) 잔디 등록';
+  let nbU=null;
+  if(!rows.length && typeof JAR_NB!=='undefined'){ const b=String(name||'').trim().replace(/\s*\(.*?\)\s*/g,''); const nb=(JAR_NB.p||[]).find(x=>x.n===b||x.n===String(name||'').trim()); if(nb&&nb.u&&nb.u.length) nbU=nb; }
+  if(!rows.length && !nbU) return opt.empty?`<div style="font-size:11.5px;color:#999;margin-top:8px;">🏷 라벨 사용량 자료 없음 — 등록 라벨을 확인해 직접 넣어 주세요</div>`:'';
+  const pal=['#ffffff','#f3f8ef'];
+  const head=(n,s)=>`<div style="margin-top:${opt.mt==null?14:opt.mt}px;border-top:2px solid #2d7a1a;"><div style="background:linear-gradient(90deg,#1a4a0f,#2d7a1a);color:#fff;font-size:11.5px;font-weight:800;padding:6px 10px;">🏷 라벨 사용량 — 병해 ${n}종 <span style="font-weight:500;opacity:.85;">· ${E(s)}</span></div>`;
+  const th='background:#eaf3de;color:#1a4a0f;font-size:10.5px;padding:5px 6px;white-space:nowrap;border-bottom:1px solid #cfe2c3;text-align:left;';
+  const td='font-size:11.5px;padding:4px 6px;vertical-align:top;';
+  if(!rows.length){
+    const gs=nbU.u; let b='';
+    gs.forEach((u,i)=>{ b+=`<tr style="background:${pal[i%2]};border-bottom:1px solid #e0ecd8;"><td style="${td}font-weight:800;color:#1a4a0f;min-width:110px;">${E(u[0])}</td><td style="${td}">${E(u[1])}</td><td style="${td}white-space:nowrap;font-weight:700;color:#185FA5;">${E(u[2])}</td><td style="${td}white-space:nowrap;">${E(u[3])}</td></tr>`; });
+    return head(gs.length,'누보 카탈로그 라벨')+`<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:420px;"><tr><th style="${th}">적용 병해</th><th style="${th}">사용 적기 · 방법</th><th style="${th}">물 20L당</th><th style="${th}">1,000㎡당</th></tr>${b}</table></div></div>`;
+  }
+  const groups=new Map();
+  rows.forEach(r=>{ const d=r['적용병해충']||'-'; if(!groups.has(d)) groups.set(d,[]);
+    const g=groups.get(d), sig=[r['작물명'],r['사용방법'],r['희석배수'],r['㎡당'],r['20L당희석량'],r['_제형']].join('|');
+    if(!g.some(x=>x.sig===sig)) g.push({sig,r}); });
+  const multiForm=new Set(rows.map(r=>r['_제형'])).size>1;
+  const cropTag=c=>c&&c!=='잔디'?`<span style="display:inline-block;margin-top:2px;font-size:9.5px;font-weight:800;color:#7a3e00;background:#fff3e0;border:1px solid #f3c58a;border-radius:4px;padding:0 4px;">${E(c.replace(/^잔디\((.*)\)$/,'$1'))}</span>`:'';
+  const val=v=>v&&v!=='-'?E(v):'<span style="color:#bbb;">–</span>';
+  let body='', gi=0;
+  groups.forEach((L,d)=>{ const bg=pal[gi++%2];
+    L.forEach((x,i)=>{ const r=x.r, per=r['㎡당']?E(String(r['㎡당']).replace(/g,ml/,'g·ml')):'';
+      body+=`<tr style="background:${bg};${i===L.length-1?'border-bottom:1px solid #cfe2c3;':''}">`
+        +(i===0?`<td rowspan="${L.length}" style="${td}font-weight:800;color:#1a4a0f;min-width:96px;border-right:3px solid ${gi%2?'#2d7a1a':'#8bc34a'};">${E(d)}${L.length>1?`<div style="font-size:9.5px;color:#8a4b00;font-weight:700;">방법 ${L.length}가지</div>`:''}</td>`:'')
+        +`<td style="${td}white-space:nowrap;">${val(r['사용방법'])}${multiForm?`<div style="font-size:9.5px;color:#777;">${E(r['_제형'])}</div>`:''}${cropTag(r['작물명'])}</td>`
+        +`<td style="${td}white-space:nowrap;font-weight:800;color:#185FA5;">${val(r['희석배수'])}</td>`
+        +`<td style="${td}white-space:nowrap;font-weight:800;color:#185FA5;">${per?per+'/㎡':val('')}</td>`
+        +`<td style="${td}white-space:nowrap;">${val(r['20L당희석량'])}</td>`
+        +`<td style="${td}min-width:80px;">${val(r['사용적기'])}</td>`
+        +`<td style="${td}white-space:nowrap;text-align:center;">${val(r['안전사용횟수'])}</td></tr>`; });
+  });
+  const no=rows[0]['등록번호']||'';
+  return head(groups.size,src+(no?' · '+no:''))
+    +(F.note?`<div style="font-size:10.5px;color:#8a4b00;background:#fff8e6;padding:4px 10px;">ℹ️ ${E(F.note)}</div>`:'')
+    +`<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:560px;"><tr><th style="${th}">적용 병해</th><th style="${th}">처리방법</th><th style="${th}">희석배수</th><th style="${th}">㎡당</th><th style="${th}">물 20L당</th><th style="${th}">사용 적기</th><th style="${th}">횟수</th></tr>${body}</table></div>`
+    +`<div style="font-size:10px;color:#888;padding:4px 2px;">같은 병해라도 처리방법(관주·경엽·토양)에 따라 사용량이 다릅니다 · 작물 표시가 없으면 「잔디」 공통 등록</div></div>`;
+}
+/* 희석계산 자재 설명: 등록 라벨(PEST_GUIDE_DATA)이 있으면 라벨 기준 종류·제형·적용 대상을 보여줌(우리 자재 정보가 다르면 ⚠️) */
+function _dilInfo(reg,ty){
+  const E=x=>matEscHtml(x), g=ty==='pest'?_pgRows(reg.name,reg.form):[];
+  if(!g.length) return E([reg.type||reg.category,reg.form,reg.target?('대상: '+reg.target):''].filter(x=>x&&x!=='0').join(' · '));
+  const no=String(g[0]['등록번호']||''), kind=/제초/.test(no)?'제초제':/살충/.test(no)?'살충제':/살균/.test(no)?'살균제':/생조|생장/.test(no)?'생장조정제':/살균.*살충|살충.*살균/.test(no)?'살균살충제':(reg.type||'');
+  const tg=[...new Set(g.map(x=>x['적용병해충']).filter(Boolean))], crop=[...new Set(g.map(x=>x['작물명']).filter(Boolean))];
+  const tgt=tg.slice(0,4).join(', ')+(tg.length>4?` 외 ${tg.length-4}`:'');
+  const diff=[]; if(reg.type&&kind&&reg.type!==kind&&!(reg.type.includes(kind)||kind.includes(reg.type))) diff.push(reg.type);
+  if(reg.target&&reg.target!=='0'&&!tg.some(t=>String(reg.target).includes(t)||t.includes(reg.target))) diff.push('대상 '+reg.target);
+  return `${E(kind)} · ${E(g[0]['_제형']||reg.form||'')} · 대상: <b style="color:#555;">${E(tgt)}</b> <span style="color:#999;">(${E(crop.join('·'))} 등록 라벨)</span>`
+    +(diff.length?` <span title="자재·자료실 › 우리 자재에서 이 약의 종류·대상을 라벨에 맞게 고쳐 주세요" style="color:#c0392b;font-weight:700;">⚠️ 우리 자재 정보와 다름(${E(diff.join(', '))})</span>`:''); }
 function _dilRowHtml(r){
   const reg=_dilReg(r), c=_dilCalc(r), u=r.unit||'ml';
-  const info=reg?[reg.type||reg.category,reg.form,reg.target?('대상: '+reg.target):''].filter(x=>x&&x!=='0').join(' · '):'목록에 없는 자재 — 규격·단위를 직접 넣으세요';
+  const info=reg?_dilInfo(reg,r.type):'목록에 없는 자재 — 규격·단위를 직접 넣으세요';
   let chips='';
   if(reg){
     chips+=[['권장',reg.usage],['실사용',reg.realUsage]].filter(([,v])=>parseGram(v)).map(([l,v])=>`<span class="dl-chip" onclick="dilPick(${r.id},'per','${_dilRn(parseGram(v))}')">${l} ${matEscHtml(v)}/㎡</span>`).join('');
-    if(r.type==='pest'){ const g=(typeof PEST_GUIDE_DATA!=='undefined'&&PEST_GUIDE_DATA[reg.name])||[]; const seen=new Set();
-      g.forEach(x=>{ const m=parseFloat(String(x['희석배수']||'').replace(/,/g,'')); if(!(m>0)) return; const k=m+'|'+(x['적용병해충']||''); if(seen.has(k)) return; seen.add(k);
-        chips+=`<span class="dl-chip" onclick="dilPick(${r.id},'mult','${m}')" title="${matEscHtml(x['사용방법']||'')}">📋 ${m.toLocaleString()}배${x['㎡당']?' · '+matEscHtml(x['㎡당'])+'/㎡':''}${x['적용병해충']?' · '+matEscHtml(x['적용병해충']):''}</span>`; }); }
+    if(r.type==='pest'){ const g=_pgRows(reg.name,reg.form), M=new Map();
+      g.forEach(x=>{ const m=parseFloat(String(x['희석배수']||'').replace(/,/g,'')), pv=parseFloat(String(x['㎡당']||'').replace(/,/g,'')), d=x['적용병해충']||'';
+        const mt=String(x['사용방법']||'').replace(/처리/g,''), k=(m>0?'m'+m:pv>0?'p'+pv:'')+(k0=>k0?'|'+mt:'')(m>0||pv>0); if(!(m>0||pv>0)) return;
+        if(!M.has(k)) M.set(k,{m,pv:0,ds:[],ms:new Set()}); const o=M.get(k); if(pv>0&&!o.pv) o.pv=pv; if(d&&!o.ds.includes(d)) o.ds.push(d); if(mt) o.ms.add(mt); });
+      M.forEach(o=>{ const ds=o.ds.length>3?o.ds.slice(0,3).join('·')+` 외 ${o.ds.length-3}`:o.ds.join('·'), ttl=matEscHtml(o.ds.join(', ')+' / '+[...o.ms].join(', '));
+        const mtx=o.ms.size?' · '+matEscHtml([...o.ms].join('·')):'';
+        chips+=o.m>0?`<span class="dl-chip" onclick="dilPick(${r.id},'mult','${o.m}')" title="${ttl}">📋 ${o.m.toLocaleString()}배${o.pv>0?' · '+_dilRn(o.pv)+u+'/㎡':''}${mtx}${ds?' · <b>'+matEscHtml(ds)+'</b>':''}</span>`
+          :`<span class="dl-chip" onclick="dilPick(${r.id},'per','${_dilRn(o.pv)}')" title="${ttl}">📋 ${_dilRn(o.pv)}${u}/㎡${mtx}${ds?' · <b>'+matEscHtml(ds)+'</b>':''}</span>`; }); }
   }
   const num=(k,v,w,ph)=>`<input class="dl-in dl-num" type="number" inputmode="decimal" min="0" step="any" data-row="${r.id}" data-k="${k}" value="${v==null?'':v}" placeholder="${ph}" style="width:${w}px;" oninput="dilRowSet(${r.id},'${k}',this.value)">`;
   const perV=r.last==='mult'?(c.per!=null?_dilRn(c.per):''):r.per, multV=r.last==='mult'?r.mult:(c.mult!=null?_dilRnM(c.mult):'');
@@ -15475,7 +15535,7 @@ function _dilRowHtml(r){
     <div class="dl-td dl-v" data-l="20L당" data-c="per20">${_dilAmt(c.per20,u)}</div>
     <div class="dl-td dl-v" data-l="통수" data-c="cans">${c.cans?fmtMatNum(c.cans)+'통':'—'}</div>
     <div class="dl-td dl-c-del"><button onclick="dilDel(${r.id})" title="삭제" style="border:none;background:#f6dede;color:#c0392b;border-radius:6px;padding:4px 9px;font-weight:800;cursor:pointer;">✕</button></div>
-    <div class="dl-sub"><span style="color:#99a;">${matEscHtml(info)}</span>${chips?' '+chips:''}</div>
+    <div class="dl-sub"><span style="color:#99a;">${reg?info:matEscHtml(info)}</span>${chips?' '+chips:''}</div>
   </div>`;
 }
 function _dilMixHtml(){
@@ -20904,6 +20964,7 @@ function _jarDrugCard(e,own,opt){
     <div style="font-size:11.5px;color:#444;margin-top:5px;">㎡당 <b style="color:#185FA5;">${E(rates)}</b> · 주기 ${E(cyc)}일 · ${E(r0[14])} · 내성 ${E(r0[13])}${r0[15]?`<br>${E(r0[15])}`:''}</div>
     ${r0[10]?`<div class="jr-muted" style="margin-top:3px;">🌐 외국 권장(종신): ${E(r0[10])}</div>`:''}`;
   if(regDis.length) h+=`<div class="jr-sec">📋 국내 등록 병해 <span class="jr-muted" style="font-weight:500;">(누보 목록)</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;">${regDis.map(rk=>{ const di=_jarDisIdxOfReg(rk); return `<span ${di>=0?`onclick="jarPickDis(${di})"`:''} style="font-size:11px;padding:2px 8px;border:1px solid #b9d79c;border-radius:100px;background:#eaf3de;color:#2d5016;cursor:pointer;white-space:nowrap;">${E(rk)}</span>`; }).join('')}</div>`;
+  { let lh=''; for(const n of [e.name,...e.co]){ lh=_pgFind(n,e.form).rows.length?_pgLabelHtml(n,e.form,{mt:10}):''; if(lh) break; } if(lh) h+=lh; }
   if(nb){ h+=`<div class="jr-sec">🏷️ 국내 라벨 사용법 <span class="jr-muted" style="font-weight:500;">(누보)</span></div>
     <div class="jr-tw"><table class="jr-t"><tr><th>${nb.k==='제초제'?'적용 잡초':'적용 병해'}</th><th>사용 적기 · 방법</th><th>물 20L당</th><th>1,000㎡당</th></tr>${nb.u.map(u=>`<tr><td style="font-weight:700;min-width:120px;">${E(u[0])}</td><td style="min-width:140px;">${E(u[1])}</td><td style="white-space:nowrap;">${E(u[2])}</td><td style="white-space:nowrap;">${E(u[3])}</td></tr>`).join('')}</table></div>
     ${nb.ft&&nb.ft.length?`<ul style="margin:6px 0 0;padding-left:17px;font-size:12px;line-height:1.55;">${nb.ft.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
