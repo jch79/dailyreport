@@ -12512,7 +12512,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-18',items:['자재·자료실 검색에 「🏷 등록 라벨」 묶음: 우리 자재에 없는 약도 상표명·품목명·성분·적용병해로 찾아 🏷 라벨 팝업 확인, 「＋ 우리 자재로 등록」(품목명·제형·종류 자동 입력)','희석계산 임의 자재도 이름이 등록 라벨과 맞으면 「🏷 라벨」 버튼','🏷 라벨 자료 갱신: 농식품부 「병해충별 자재 정보」 API(siena-label 워커 경유, 키는 워커 비밀값)에서 전체를 받아 잔디 등록 줄만 저장 — 자재·자료실 상단 「🔄 라벨 자료 갱신」(기기마다 한 번, 약 20~30MB 받음)','라벨 표 출처에 「농식품부 병해충별 자재 정보 · 갱신일」 표시, 받은 상표는 내장 지침서 자료를 대신함']},
+  {date:'2026-12-18',items:['라벨 표 위에 약 정보 전체 표시: 품목명·성분(영문)·주성분 함량·제형·용도·작용기작·인축독성·어독성·회사·구분(제조/수입)·등록번호·등록일 · 안전사용시기 값이 있으면 칸 추가(등록일·제조/수입·용도·안전사용시기는 「🔄 라벨 자료 갱신」 후 표시)','자재·자료실 검색에 「🏷 등록 라벨」 묶음: 우리 자재에 없는 약도 상표명·품목명·성분·적용병해로 찾아 🏷 라벨 팝업 확인, 「＋ 우리 자재로 등록」(품목명·제형·종류 자동 입력)','희석계산 임의 자재도 이름이 등록 라벨과 맞으면 「🏷 라벨」 버튼','🏷 라벨 자료 갱신: 농식품부 「병해충별 자재 정보」 API(siena-label 워커 경유, 키는 워커 비밀값)에서 전체를 받아 잔디 등록 줄만 저장 — 자재·자료실 상단 「🔄 라벨 자료 갱신」(기기마다 한 번, 약 20~30MB 받음)','라벨 표 출처에 「농식품부 병해충별 자재 정보 · 갱신일」 표시, 받은 상표는 내장 지침서 자료를 대신함']},
   {date:'2026-12-16',items:['작성 › 자재 사용: 행의 🔍로 상품을 바꾸면 ㎡당 사용량도 새 상품 기본값(실사용량›권장량)으로 바뀜(직접 고친 값도 바뀜, 같은 상품을 다시 고르면 유지)','희석계산: 상표명 옆에 성분명 표시 · 「생조제」를 「생장조정제」와 같은 종류로 보아 ⚠️ 다름 표시 안 함','작성 › 자재 사용 표: 농약 권장사용량 옆 「🏷」 버튼 — 병해별 라벨 사용량 팝업','희석계산: 줄 아래 라벨 칩(📋)과 물량 안내(ℹ️)를 없앰 — 병해별 사용량은 「🏷 라벨」 팝업에서 확인·넣기','희석계산: 표의 「20L당」 칸 삭제(처리할 제품량과 헷갈림) — 물 20L에 섞을 양은 「희석액 ⇄ 처리면적」에서 확인, 희석액 기본값 20L','희석계산 「🏷 라벨」 버튼: 그 약의 병해별 라벨 사용량 표를 팝업으로 보고, 줄마다 「넣기」로 해당 병해 사용량 입력 · ㎡당이 빈 라벨 줄은 물량(1ℓ/㎡)이나 같은 배수 줄로 ≈㎡당 계산 · 무인항공 줄은 「항공용」으로 넣기·칩에서 제외','희석계산 라벨 칩: 희석배수·㎡당이 함께 있는 라벨은 ㎡당 사용량으로 넣음(라벨은 대부분 물 1L/㎡ 관주 기준이라 배수만 넣으면 0.2L/㎡ 살포 시 약량이 1/5로 줄던 문제) · 살포량이 라벨과 다르면 맞는 희석배수 안내','🏷 라벨 사용량: 우리 자재 상세·약제 사전에 병해별로 묶은 라벨 사용량 표(처리방법·희석배수·㎡당·20L당·사용적기·횟수) 추가 — 같은 병해라도 관주·경엽 등 방법별로 줄을 나눔','라벨 연결 보강: 이름 공백·괄호(예: 매끄니(수화제), 몬카트(입상수), 카디스 ) 차이와 한 상표에 제형이 여러 개인 라벨은 우리 제형 기준으로 골라 연결','희석계산 라벨 칩: 같은 사용량끼리 묶고 해당 병해를 함께 표시','희석계산: 자재 아래 「종류·대상」을 등록 라벨 기준으로 표시(우리 자재 정보와 다르면 ⚠️ 표시), 희석배수 없이 ㎡당 사용량만 있는 라벨도 📋 칩으로 선택 가능']},
 {date:'2026-12-15',items:['자재정보 탭을 「📚 자재·자료실」 안 첫 탭 「🌿 우리 자재」로 이동(상단 탭 하나 줄임, 화면·권한 그대로). 우리 자재 카드에 「📚 사전」 버튼·「⚠️ 성분 미입력」 표시, 약제 사전 카드에 「🌿 우리 자재 정보」/「＋ 우리 자재로 등록」(이름·성분·종류 자동 채움), 검색창 하나로 우리 자재와 사전을 함께 찾기','정규직 이름 표시 순서 편집 창 모바일 배치 수정 — 이름이 세로로 한 글자씩 깨지던 문제. 윗줄 이름·▲▼, 아랫줄 입사일·이름 바꾸기·퇴사']},
 {date:'2026-12-14',items:['날씨 자동 불러오기 점검 — 기상청이 느리거나 멈춘 날 최대 3분 가까이 끝나지 않던 문제 수정(연 강우 보충은 최대 8초만 기다리고 나머지는 뒤에서, 연속 2번 실패하면 그만). 기상청 실측을 못 받으면 완료 안내에 「예측값으로 채움」 표시. 병해 기상 응답 항목 누락 시 오류 방지']},
@@ -13779,7 +13779,8 @@ function _lblRow(x){
   return {작물명:x.C_CROP_NM||'',적용병해충:x.C_APLCN_DSINST_NM||'',희석배수:m>0?m+'배':'-',사용량_면적:uq||'-','㎡당':per,
     '20L당희석량':m>0?(Math.round(20000/m*100)/100)+(solid?'g':'ml'):(per?(Math.round(parseFloat(per)*100*100)/100)+(solid?'g':'ml'):''),사용방법:x.C_USE_MTHD_REGVL||'',안전사용횟수:x.A_SAFE_USE_NOFTM_REGVL||'-',
     등록번호:x.C_FRMST_MTRLS_REG_NO_STVL||'',사용적기:x.C_USE_PPRTM_REGVL||'',인축독성:x.A_MTXCTY_REGVL||'',어독성:x.A_FTXCTY_REGVL||'',
-    _품목명:x.C_ITEM_NM||'',_일반명:x.A_ITEM_ENG_NM||'',_주성분함량:x.C_MIRDNT_CONT_REGVL||'',_제형:form,_회사명:x.C_CO_NM||'',_구분:x.C_AGCHM_SE_NM||'',_moa:x.A_INTRCTN_MCHNSM_REGVL||'',_src:'api'};
+    _품목명:x.C_ITEM_NM||'',_일반명:x.A_ITEM_ENG_NM||'',_주성분함량:x.C_MIRDNT_CONT_REGVL||'',_제형:form,_회사명:x.C_CO_NM||'',_구분:x.C_AGCHM_SE_NM||'',_moa:x.A_INTRCTN_MCHNSM_REGVL||'',
+    안전사용시기:x.A_SAFE_USE_ERA_REGVL||'',_등록일:x.C_REG_YMD||'',_제조수입:x.A_FRMST_MTRLS_PRDTN_DISTB_SPR_NM||'',_용도:x.A_PRPS_REGVL||'',_src:'api'};
 }
 let _lblBusy=false;
 async function labelApiRefresh(silent){
@@ -15532,6 +15533,7 @@ function _pgLabelHtml(name,form,opt){
     const g=groups.get(d), sig=[r['작물명'],r['사용방법'],r['희석배수'],r['㎡당'],r['20L당희석량'],r['_제형']].join('|');
     if(!g.some(x=>x.sig===sig)) g.push({sig,r}); });
   const multiForm=new Set(rows.map(r=>r['_제형'])).size>1;
+  const hasEra=rows.some(r=>r['_src']==='api'&&r['안전사용시기']&&r['안전사용시기']!=='-');
   const cropTag=c=>c&&c!=='잔디'?`<span style="display:inline-block;margin-top:2px;font-size:9.5px;font-weight:800;color:#7a3e00;background:#fff3e0;border:1px solid #f3c58a;border-radius:4px;padding:0 4px;">${E(c.replace(/^잔디\((.*)\)$/,'$1'))}</span>`:'';
   const val=v=>v&&v!=='-'?E(v):'<span style="color:#bbb;">–</span>';
   let body='', gi=0;
@@ -15545,14 +15547,21 @@ function _pgLabelHtml(name,form,opt){
         +`<td style="${td}white-space:nowrap;">${val(r['20L당희석량'])}</td>`
         +`<td style="${td}min-width:80px;">${val(r['사용적기'])}</td>`
         +`<td style="${td}white-space:nowrap;text-align:center;">${val(r['안전사용횟수'])}</td>`
+        +(hasEra?`<td style="${td}white-space:nowrap;">${val(r['안전사용시기'])}</td>`:'')
         +(opt.pick!=null?(()=>{ const q=_pgPv(r,rows), m=q.m, pv=q.pv; if(q.air) return `<td style="${td}white-space:nowrap;font-size:10px;color:#999;">항공용</td>`;
             return `<td style="${td}white-space:nowrap;">${(m>0||pv>0)?`<button type="button" onclick="dilLabelPick(${opt.pick},${m},${pv})" style="border:1.3px solid #2d7a1a;background:#f2faf0;color:#1a4a0f;border-radius:6px;padding:2px 9px;font-size:11px;font-weight:800;cursor:pointer;">넣기</button>`:''}</td>`; })():'')
         +`</tr>`; });
   });
-  const no=rows[0]['등록번호']||'';
-  return head(groups.size,src+(no?' · '+no:''))
+  const f0=rows[0], no=f0['등록번호']||'';
+  const ymd=v=>{ v=String(v||''); return /^\d{8}$/.test(v)?v.slice(0,4)+'.'+v.slice(4,6)+'.'+v.slice(6):v; };
+  const uniq=k=>[...new Set(rows.map(r=>r[k]).filter(v=>v&&v!=='-'))].join(' / ');
+  const kind=f0['_용도']||((typeof _jarLabelKind==='function')?_jarLabelKind(no):'');
+  const info=[['품목명',f0['_품목명']],['성분(영문)',f0['_일반명']],['주성분 함량',f0['_주성분함량']],['제형',uniq('_제형')],['용도',kind],['작용기작',f0['_moa']],
+    ['인축독성',uniq('인축독성')],['어독성',uniq('어독성')],['회사',f0['_회사명']],['구분',[f0['_구분'],f0['_제조수입']].filter(Boolean).join(' · ')],['등록번호',no],['등록일',ymd(f0['_등록일'])]].filter(x=>x[1]);
+  const infoHtml=info.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:3px 10px;padding:6px 10px;background:#f7faf5;border-bottom:1px solid #e0ecd8;">${info.map(([k,v])=>`<div style="font-size:11px;line-height:1.35;"><span style="color:#8a948a;">${k}</span> <b style="color:#334;">${E(v)}</b></div>`).join('')}</div>`:'';
+  return head(groups.size,src)+infoHtml
     +(F.note?`<div style="font-size:10.5px;color:#8a4b00;background:#fff8e6;padding:4px 10px;">ℹ️ ${E(F.note)}</div>`:'')
-    +`<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:560px;"><tr><th style="${th}">적용 병해</th><th style="${th}">처리방법</th><th style="${th}">희석배수</th><th style="${th}">㎡당</th><th style="${th}">물 20L당</th><th style="${th}">사용 적기</th><th style="${th}">횟수</th>${opt.pick!=null?`<th style="${th}"></th>`:''}</tr>${body}</table></div>`
+    +`<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:560px;"><tr><th style="${th}">적용 병해</th><th style="${th}">처리방법</th><th style="${th}">희석배수</th><th style="${th}">㎡당</th><th style="${th}">물 20L당</th><th style="${th}">사용 적기</th><th style="${th}">횟수</th>${hasEra?`<th style="${th}">안전사용시기</th>`:''}${opt.pick!=null?`<th style="${th}"></th>`:''}</tr>${body}</table></div>`
     +`<div style="font-size:10px;color:#888;padding:4px 2px;">같은 병해라도 처리방법(관주·경엽·토양)에 따라 사용량이 다릅니다 · 작물 표시가 없으면 「잔디」 공통 등록</div></div>`;
 }
 /* 희석계산 「🏷 라벨」 팝업: 병해별 라벨 표 + 줄마다 「넣기」 */
