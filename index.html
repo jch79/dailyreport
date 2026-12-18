@@ -12512,7 +12512,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-18',items:['라벨 표 위에 약 정보 전체 표시: 품목명·성분(영문)·주성분 함량·제형·용도·작용기작·인축독성·어독성·회사·구분(제조/수입)·등록번호·등록일 · 안전사용시기 값이 있으면 칸 추가(등록일·제조/수입·용도·안전사용시기는 「🔄 라벨 자료 갱신」 후 표시)','자재·자료실 검색에 「🏷 등록 라벨」 묶음: 우리 자재에 없는 약도 상표명·품목명·성분·적용병해로 찾아 🏷 라벨 팝업 확인, 「＋ 우리 자재로 등록」(품목명·제형·종류 자동 입력)','희석계산 임의 자재도 이름이 등록 라벨과 맞으면 「🏷 라벨」 버튼','🏷 라벨 자료 갱신: 농식품부 「병해충별 자재 정보」 API(siena-label 워커 경유, 키는 워커 비밀값)에서 전체를 받아 잔디 등록 줄만 저장 — 자재·자료실 상단 「🔄 라벨 자료 갱신」(기기마다 한 번, 약 20~30MB 받음)','라벨 표 출처에 「농식품부 병해충별 자재 정보 · 갱신일」 표시, 받은 상표는 내장 지침서 자료를 대신함']},
+  {date:'2026-12-18',items:['라벨 팝업 구성: 위는 📋 등록 정보(농식품부 API, 갱신 전이면 〔지침서 2025〕 표시), 아래는 📚 앱 참고 자료 — 작용기작(API 코드→FRAC·IRAC 대응), 흡수이행(성분별), 효과 점수·주기, 비고, 누보 라벨을 〔종신〕〔누보〕 배지로 구분 · 값이 다르면 ⚠️ 자료 간 차이','라벨 표 위에 약 정보 전체 표시: 품목명·성분(영문)·주성분 함량·제형·용도·작용기작·인축독성·어독성·회사·구분(제조/수입)·등록번호·등록일 · 안전사용시기 값이 있으면 칸 추가(등록일·제조/수입·용도·안전사용시기는 「🔄 라벨 자료 갱신」 후 표시)','자재·자료실 검색에 「🏷 등록 라벨」 묶음: 우리 자재에 없는 약도 상표명·품목명·성분·적용병해로 찾아 🏷 라벨 팝업 확인, 「＋ 우리 자재로 등록」(품목명·제형·종류 자동 입력)','희석계산 임의 자재도 이름이 등록 라벨과 맞으면 「🏷 라벨」 버튼','🏷 라벨 자료 갱신: 농식품부 「병해충별 자재 정보」 API(siena-label 워커 경유, 키는 워커 비밀값)에서 전체를 받아 잔디 등록 줄만 저장 — 자재·자료실 상단 「🔄 라벨 자료 갱신」(기기마다 한 번, 약 20~30MB 받음)','라벨 표 출처에 「농식품부 병해충별 자재 정보 · 갱신일」 표시, 받은 상표는 내장 지침서 자료를 대신함']},
   {date:'2026-12-16',items:['작성 › 자재 사용: 행의 🔍로 상품을 바꾸면 ㎡당 사용량도 새 상품 기본값(실사용량›권장량)으로 바뀜(직접 고친 값도 바뀜, 같은 상품을 다시 고르면 유지)','희석계산: 상표명 옆에 성분명 표시 · 「생조제」를 「생장조정제」와 같은 종류로 보아 ⚠️ 다름 표시 안 함','작성 › 자재 사용 표: 농약 권장사용량 옆 「🏷」 버튼 — 병해별 라벨 사용량 팝업','희석계산: 줄 아래 라벨 칩(📋)과 물량 안내(ℹ️)를 없앰 — 병해별 사용량은 「🏷 라벨」 팝업에서 확인·넣기','희석계산: 표의 「20L당」 칸 삭제(처리할 제품량과 헷갈림) — 물 20L에 섞을 양은 「희석액 ⇄ 처리면적」에서 확인, 희석액 기본값 20L','희석계산 「🏷 라벨」 버튼: 그 약의 병해별 라벨 사용량 표를 팝업으로 보고, 줄마다 「넣기」로 해당 병해 사용량 입력 · ㎡당이 빈 라벨 줄은 물량(1ℓ/㎡)이나 같은 배수 줄로 ≈㎡당 계산 · 무인항공 줄은 「항공용」으로 넣기·칩에서 제외','희석계산 라벨 칩: 희석배수·㎡당이 함께 있는 라벨은 ㎡당 사용량으로 넣음(라벨은 대부분 물 1L/㎡ 관주 기준이라 배수만 넣으면 0.2L/㎡ 살포 시 약량이 1/5로 줄던 문제) · 살포량이 라벨과 다르면 맞는 희석배수 안내','🏷 라벨 사용량: 우리 자재 상세·약제 사전에 병해별로 묶은 라벨 사용량 표(처리방법·희석배수·㎡당·20L당·사용적기·횟수) 추가 — 같은 병해라도 관주·경엽 등 방법별로 줄을 나눔','라벨 연결 보강: 이름 공백·괄호(예: 매끄니(수화제), 몬카트(입상수), 카디스 ) 차이와 한 상표에 제형이 여러 개인 라벨은 우리 제형 기준으로 골라 연결','희석계산 라벨 칩: 같은 사용량끼리 묶고 해당 병해를 함께 표시','희석계산: 자재 아래 「종류·대상」을 등록 라벨 기준으로 표시(우리 자재 정보와 다르면 ⚠️ 표시), 희석배수 없이 ㎡당 사용량만 있는 라벨도 📋 칩으로 선택 가능']},
 {date:'2026-12-15',items:['자재정보 탭을 「📚 자재·자료실」 안 첫 탭 「🌿 우리 자재」로 이동(상단 탭 하나 줄임, 화면·권한 그대로). 우리 자재 카드에 「📚 사전」 버튼·「⚠️ 성분 미입력」 표시, 약제 사전 카드에 「🌿 우리 자재 정보」/「＋ 우리 자재로 등록」(이름·성분·종류 자동 채움), 검색창 하나로 우리 자재와 사전을 함께 찾기','정규직 이름 표시 순서 편집 창 모바일 배치 수정 — 이름이 세로로 한 글자씩 깨지던 문제. 윗줄 이름·▲▼, 아랫줄 입사일·이름 바꾸기·퇴사']},
 {date:'2026-12-14',items:['날씨 자동 불러오기 점검 — 기상청이 느리거나 멈춘 날 최대 3분 가까이 끝나지 않던 문제 수정(연 강우 보충은 최대 8초만 기다리고 나머지는 뒤에서, 연속 2번 실패하면 그만). 기상청 실측을 못 받으면 완료 안내에 「예측값으로 채움」 표시. 병해 기상 응답 항목 누락 시 오류 방지']},
@@ -15513,14 +15513,54 @@ function _pgPv(r,rows){ const n=v=>parseFloat(String(v||'').replace(/,/g,'')); c
   return {m:m>0?m:0,pv:pv>0?pv:0,air,derived}; }
 function _pgRows(name,form){ return _pgFind(name,form).rows; }
 /* 라벨 사용량 표: 병해(적용병해충)별로 묶고, 같은 병해 안에서도 처리방법·희석배수가 다르면 줄을 나눠 보여 줌 */
+/* 라벨 팝업 아래 「📚 앱 참고 자료」: 종신 카탈로그·누보 자료에서 작용기작(FRAC)·흡수이행·효과 점수·주기·누보 라벨 — 출처 배지 */
+function _pgRefHtml(name,f0){
+  if(typeof JAR_DATA==='undefined'||typeof _jarIdx!=='function') return '';
+  const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const N=v=>String(v||'').toLowerCase().replace(/[\s\-·.,+&()]/g,'');
+  const B=src=>typeof _jarSrcBadges==='function'?_jarSrcBadges(src):'';
+  const base=String(name||'').trim().replace(/\s*\(.*?\)\s*/g,'');
+  let e=_jarEnt(name)||_jarEnt(base);
+  /* 성분 목록: 라벨 품목명에서 제형 떼고 나눔 */
+  const ings=String(f0['_품목명']||'').replace(/\s*\S*(제|제형)$/,'').split(/[.·,+&]|\s+/).map(x=>x.trim()).filter(x=>x.length>1);
+  if(!e&&ings.length){ const key=N(ings.join('')); e=_jarIdx().list.find(x=>N(x.aiKo)===key)||null; }
+  const lines=[];
+  /* 1) 작용기작: API 코드 → 대응표 */
+  const FR=JAR_DATA.frac||[], apiCode=String(f0['_moa']||'').trim(), appCode=(e&&/[가-하]\d/.test(String(e.moa||'')))?String(e.moa).trim():'', code=apiCode||appCode, kind=String(f0['_용도']||_jarLabelKind(f0['등록번호']||''));
+  const apiFr=[];
+  if(code){ code.split(/[+,·/\s]+/).filter(Boolean).forEach(c=>{ const r=FR.find(x=>x[4]===c); if(r) apiFr.push({c,no:r[2],grp:r[0],t:String(r[3]).split(';').pop().trim()}); else if(/살충/.test(kind)||/^\d+[a-z]?$/i.test(c)) apiFr.push({c,irac:c}); }); }
+  const appFr=String(e&&e.frac||'').match(/\d+/g)||[];
+  if(apiFr.length){
+    const txt=apiFr.map(x=>x.irac?`${E(x.c)} → <b>IRAC ${E(x.irac)}</b>`:`${E(x.c)} → <b>FRAC ${E(x.no)}</b> · ${E(x.t||x.grp)}`).join(' · ');
+    const apiNo=apiFr.filter(x=>x.no).map(x=>String(x.no)); const diff=appFr.length&&apiNo.length&&apiNo.some(n=>!appFr.includes(n));
+    lines.push(['작용기작',txt+(apiCode?' <span style="color:#999;font-size:10px;">(코드: 등록 정보)</span>':'')+(diff?` <span style="color:#b03a2e;font-weight:800;">⚠️ 자료 간 차이(종신 FRAC ${E(e.frac)})</span>`:''),apiCode?['종']:[e&&e.nb&&!e.js.length?'누보':'종']]);
+  } else if(e&&(e.frac||e.moa)) lines.push(['작용기작',e.frac?`<b>FRAC ${E(e.frac)}</b>${e.moa?' · '+E(e.moa):''}`:E(e.moa),[e.nb?'누보':'종']]);
+  /* 2) 흡수이행: 종신 행에서 성분별로 */
+  const sysOf=[]; const seen=new Set();
+  const rowsAll=[]; JAR_DATA.d.forEach(d=>d.r.forEach(r=>rowsAll.push(r)));
+  const find=ing=>{ const k=N(ing); return rowsAll.find(r=>N(r[1])===k&&r[14])||rowsAll.find(r=>String(r[1]).split(/[,+&]/).length===1&&N(r[1]).includes(k)&&r[14]); };
+  if(ings.length>1){ ings.forEach(g=>{ const r=find(g); if(r&&!seen.has(g)){ seen.add(g); sysOf.push(`${E(g)}: <b>${E(r[14])}</b>`); } }); }
+  if(!sysOf.length){ const r=(e&&e.js||[]).map(x=>x.r).find(r=>r[14])||(ings.length?find(ings.join('')):null)||(ings.length===1?find(ings[0]):null); if(r) sysOf.push(`<b>${E(r[14])}</b>`); }
+  if(sysOf.length) lines.push(['흡수이행',sysOf.join(' · '),['종']]);
+  /* 3) 효과 점수·주기 (종신, 병해별) */
+  if(e&&e.js&&e.js.length){ const m=new Map(); e.js.forEach(x=>{ const t=JAR_DATA.d[x.di].t; if(!m.has(t)) m.set(t,x.r); });
+    const L=[...m].slice(0,8).map(([t,r])=>`${E(t)} <b>${E(r[11]||'–')}</b>${r[12]?` <span style="color:#888;">(${E(r[12])}일)</span>`:''}`);
+    lines.push(['효과 점수·주기',L.join(' · ')+(m.size>8?` 외 ${m.size-8}`:''),['종']]);
+    const note=(e.js.map(x=>x.r[15]).find(Boolean)); if(note) lines.push(['비고',E(note),['종']]); }
+  /* 4) 누보 라벨 */
+  if(e&&e.nb&&e.nb.u&&e.nb.u.length) lines.push(['누보 라벨',e.nb.u.slice(0,6).map(u=>`${E(u[0])} <b>${E(u[2])}</b>/20L`).join(' · ')+(e.nb.u.length>6?` 외 ${e.nb.u.length-6}`:''),['누보']]);
+  if(!lines.length) return '';
+  return `<div style="margin-top:6px;border:1px solid #d9e3ef;border-radius:8px;background:#f8fbff;"><div style="font-size:11.5px;font-weight:800;color:#1f4e79;padding:5px 10px;border-bottom:1px solid #e3ebf5;">📚 앱 참고 자료 <span style="font-weight:500;color:#789;">· 등록 정보가 기준이며 아래는 참고용</span></div>
+    ${lines.map(([k,v,src])=>`<div style="display:flex;gap:8px;align-items:flex-start;padding:4px 10px;border-bottom:1px solid #eef2f7;font-size:11.5px;line-height:1.45;"><span style="flex:none;width:88px;color:#6a7a8c;">${k}</span><span style="flex:1;min-width:0;">${v}</span><span style="flex:none;">${B(src)}</span></div>`).join('')}</div>`;
+}
 function _pgLabelHtml(name,form,opt){
   opt=opt||{}; const E=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const F=_pgFind(name,form); let rows=F.rows, src=(rows[0]&&rows[0]._src==='api')?`농식품부 병해충별 자재 정보${window._labelApiMeta?' · '+window._labelApiMeta.at+' 갱신':''}`:'농약사용지침서(2025) 잔디 등록';
+  const F=_pgFind(name,form); let rows=F.rows, src=(rows[0]&&rows[0]._src==='api')?`농식품부 병해충별 자재 정보${window._labelApiMeta?' · '+window._labelApiMeta.at+' 갱신':''}`:'〔지침서 2025〕 농약사용지침서 잔디 등록 · 라벨 자료 갱신 전';
   let nbU=null;
   if(!rows.length && typeof JAR_NB!=='undefined'){ const b=String(name||'').trim().replace(/\s*\(.*?\)\s*/g,''); const nb=(JAR_NB.p||[]).find(x=>x.n===b||x.n===String(name||'').trim()); if(nb&&nb.u&&nb.u.length) nbU=nb; }
   if(!rows.length && !nbU) return opt.empty?`<div style="font-size:11.5px;color:#999;margin-top:8px;">🏷 라벨 사용량 자료 없음 — 등록 라벨을 확인해 직접 넣어 주세요</div>`:'';
   const pal=['#ffffff','#f3f8ef'];
-  const head=(n,s)=>`<div style="margin-top:${opt.mt==null?14:opt.mt}px;border-top:2px solid #2d7a1a;"><div style="background:linear-gradient(90deg,#1a4a0f,#2d7a1a);color:#fff;font-size:11.5px;font-weight:800;padding:6px 10px;">🏷 라벨 사용량 — 병해 ${n}종 <span style="font-weight:500;opacity:.85;">· ${E(s)}</span></div>`;
+  const head=(n,s)=>`<div style="margin-top:${opt.mt==null?14:opt.mt}px;border-top:2px solid #2d7a1a;"><div style="background:linear-gradient(90deg,#1a4a0f,#2d7a1a);color:#fff;font-size:11.5px;font-weight:800;padding:6px 10px;">🏷 등록 라벨 — 병해 ${n}종 <span style="font-weight:500;opacity:.85;">· ${E(s)}</span></div>`;
   const th='background:#eaf3de;color:#1a4a0f;font-size:10.5px;padding:5px 6px;white-space:nowrap;border-bottom:1px solid #cfe2c3;text-align:left;';
   const td='font-size:11.5px;padding:4px 6px;vertical-align:top;';
   if(!rows.length){
@@ -15562,7 +15602,8 @@ function _pgLabelHtml(name,form,opt){
   return head(groups.size,src)+infoHtml
     +(F.note?`<div style="font-size:10.5px;color:#8a4b00;background:#fff8e6;padding:4px 10px;">ℹ️ ${E(F.note)}</div>`:'')
     +`<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:560px;"><tr><th style="${th}">적용 병해</th><th style="${th}">처리방법</th><th style="${th}">희석배수</th><th style="${th}">㎡당</th><th style="${th}">물 20L당</th><th style="${th}">사용 적기</th><th style="${th}">횟수</th>${hasEra?`<th style="${th}">안전사용시기</th>`:''}${opt.pick!=null?`<th style="${th}"></th>`:''}</tr>${body}</table></div>`
-    +`<div style="font-size:10px;color:#888;padding:4px 2px;">같은 병해라도 처리방법(관주·경엽·토양)에 따라 사용량이 다릅니다 · 작물 표시가 없으면 「잔디」 공통 등록</div></div>`;
+    +`<div style="font-size:10px;color:#888;padding:4px 2px;">같은 병해라도 처리방법(관주·경엽·토양)에 따라 사용량이 다릅니다 · 작물 표시가 없으면 「잔디」 공통 등록</div>`
+    +(opt.noRef?'':_pgRefHtml(F.key||name,f0))+`</div>`;
 }
 /* 희석계산 「🏷 라벨」 팝업: 병해별 라벨 표 + 줄마다 「넣기」 */
 function dilLabelPop(id){ const r=_dilRow(id); if(!r) return; const reg=_dilReg(r); _pgLabelPop(reg?reg.name:r.name, reg?reg.form:'', id); }
@@ -21060,7 +21101,7 @@ function _jarDrugCard(e,own,opt){
     <div style="font-size:11.5px;color:#444;margin-top:5px;">㎡당 <b style="color:#185FA5;">${E(rates)}</b> · 주기 ${E(cyc)}일 · ${E(r0[14])} · 내성 ${E(r0[13])}${r0[15]?`<br>${E(r0[15])}`:''}</div>
     ${r0[10]?`<div class="jr-muted" style="margin-top:3px;">🌐 외국 권장(종신): ${E(r0[10])}</div>`:''}`;
   if(regDis.length) h+=`<div class="jr-sec">📋 국내 등록 병해 <span class="jr-muted" style="font-weight:500;">(누보 목록)</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;">${regDis.map(rk=>{ const di=_jarDisIdxOfReg(rk); return `<span ${di>=0?`onclick="jarPickDis(${di})"`:''} style="font-size:11px;padding:2px 8px;border:1px solid #b9d79c;border-radius:100px;background:#eaf3de;color:#2d5016;cursor:pointer;white-space:nowrap;">${E(rk)}</span>`; }).join('')}</div>`;
-  { let lh=''; for(const n of [e.name,...e.co]){ lh=_pgFind(n,e.form).rows.length?_pgLabelHtml(n,e.form,{mt:10}):''; if(lh) break; } if(lh) h+=lh; }
+  { let lh=''; for(const n of [e.name,...e.co]){ lh=_pgFind(n,e.form).rows.length?_pgLabelHtml(n,e.form,{mt:10,noRef:true}):''; if(lh) break; } if(lh) h+=lh; }
   if(nb){ h+=`<div class="jr-sec">🏷️ 국내 라벨 사용법 <span class="jr-muted" style="font-weight:500;">(누보)</span></div>
     <div class="jr-tw"><table class="jr-t"><tr><th>${nb.k==='제초제'?'적용 잡초':'적용 병해'}</th><th>사용 적기 · 방법</th><th>물 20L당</th><th>1,000㎡당</th></tr>${nb.u.map(u=>`<tr><td style="font-weight:700;min-width:120px;">${E(u[0])}</td><td style="min-width:140px;">${E(u[1])}</td><td style="white-space:nowrap;">${E(u[2])}</td><td style="white-space:nowrap;">${E(u[3])}</td></tr>`).join('')}</table></div>
     ${nb.ft&&nb.ft.length?`<ul style="margin:6px 0 0;padding-left:17px;font-size:12px;line-height:1.55;">${nb.ft.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
