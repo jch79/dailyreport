@@ -12512,7 +12512,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-18',items:['🏷 라벨 자료 갱신: 농식품부 「병해충별 자재 정보」 API(siena-label 워커 경유, 키는 워커 비밀값)에서 전체를 받아 잔디 등록 줄만 저장 — 자재·자료실 상단 「🔄 라벨 자료 갱신」(기기마다 한 번, 약 20~30MB 받음)','라벨 표 출처에 「농식품부 병해충별 자재 정보 · 갱신일」 표시, 받은 상표는 내장 지침서 자료를 대신함']},
+  {date:'2026-12-18',items:['자재·자료실 검색에 「🏷 등록 라벨」 묶음: 우리 자재에 없는 약도 상표명·품목명·성분·적용병해로 찾아 🏷 라벨 팝업 확인, 「＋ 우리 자재로 등록」(품목명·제형·종류 자동 입력)','희석계산 임의 자재도 이름이 등록 라벨과 맞으면 「🏷 라벨」 버튼','🏷 라벨 자료 갱신: 농식품부 「병해충별 자재 정보」 API(siena-label 워커 경유, 키는 워커 비밀값)에서 전체를 받아 잔디 등록 줄만 저장 — 자재·자료실 상단 「🔄 라벨 자료 갱신」(기기마다 한 번, 약 20~30MB 받음)','라벨 표 출처에 「농식품부 병해충별 자재 정보 · 갱신일」 표시, 받은 상표는 내장 지침서 자료를 대신함']},
   {date:'2026-12-16',items:['작성 › 자재 사용: 행의 🔍로 상품을 바꾸면 ㎡당 사용량도 새 상품 기본값(실사용량›권장량)으로 바뀜(직접 고친 값도 바뀜, 같은 상품을 다시 고르면 유지)','희석계산: 상표명 옆에 성분명 표시 · 「생조제」를 「생장조정제」와 같은 종류로 보아 ⚠️ 다름 표시 안 함','작성 › 자재 사용 표: 농약 권장사용량 옆 「🏷」 버튼 — 병해별 라벨 사용량 팝업','희석계산: 줄 아래 라벨 칩(📋)과 물량 안내(ℹ️)를 없앰 — 병해별 사용량은 「🏷 라벨」 팝업에서 확인·넣기','희석계산: 표의 「20L당」 칸 삭제(처리할 제품량과 헷갈림) — 물 20L에 섞을 양은 「희석액 ⇄ 처리면적」에서 확인, 희석액 기본값 20L','희석계산 「🏷 라벨」 버튼: 그 약의 병해별 라벨 사용량 표를 팝업으로 보고, 줄마다 「넣기」로 해당 병해 사용량 입력 · ㎡당이 빈 라벨 줄은 물량(1ℓ/㎡)이나 같은 배수 줄로 ≈㎡당 계산 · 무인항공 줄은 「항공용」으로 넣기·칩에서 제외','희석계산 라벨 칩: 희석배수·㎡당이 함께 있는 라벨은 ㎡당 사용량으로 넣음(라벨은 대부분 물 1L/㎡ 관주 기준이라 배수만 넣으면 0.2L/㎡ 살포 시 약량이 1/5로 줄던 문제) · 살포량이 라벨과 다르면 맞는 희석배수 안내','🏷 라벨 사용량: 우리 자재 상세·약제 사전에 병해별로 묶은 라벨 사용량 표(처리방법·희석배수·㎡당·20L당·사용적기·횟수) 추가 — 같은 병해라도 관주·경엽 등 방법별로 줄을 나눔','라벨 연결 보강: 이름 공백·괄호(예: 매끄니(수화제), 몬카트(입상수), 카디스 ) 차이와 한 상표에 제형이 여러 개인 라벨은 우리 제형 기준으로 골라 연결','희석계산 라벨 칩: 같은 사용량끼리 묶고 해당 병해를 함께 표시','희석계산: 자재 아래 「종류·대상」을 등록 라벨 기준으로 표시(우리 자재 정보와 다르면 ⚠️ 표시), 희석배수 없이 ㎡당 사용량만 있는 라벨도 📋 칩으로 선택 가능']},
 {date:'2026-12-15',items:['자재정보 탭을 「📚 자재·자료실」 안 첫 탭 「🌿 우리 자재」로 이동(상단 탭 하나 줄임, 화면·권한 그대로). 우리 자재 카드에 「📚 사전」 버튼·「⚠️ 성분 미입력」 표시, 약제 사전 카드에 「🌿 우리 자재 정보」/「＋ 우리 자재로 등록」(이름·성분·종류 자동 채움), 검색창 하나로 우리 자재와 사전을 함께 찾기','정규직 이름 표시 순서 편집 창 모바일 배치 수정 — 이름이 세로로 한 글자씩 깨지던 문제. 윗줄 이름·▲▼, 아랫줄 입사일·이름 바꾸기·퇴사']},
 {date:'2026-12-14',items:['날씨 자동 불러오기 점검 — 기상청이 느리거나 멈춘 날 최대 3분 가까이 끝나지 않던 문제 수정(연 강우 보충은 최대 8초만 기다리고 나머지는 뒤에서, 연속 2번 실패하면 그만). 기상청 실측을 못 받으면 완료 안내에 「예측값으로 채움」 표시. 병해 기상 응답 항목 누락 시 오류 방지']},
@@ -15609,7 +15609,7 @@ function _dilRowHtml(r){
     <div class="dl-td dl-v" data-l="제품량" data-c="total">${_dilAmt(c.total,u)}</div>
     <div class="dl-td dl-v" data-l="통수" data-c="cans">${c.cans?fmtMatNum(c.cans)+'통':'—'}</div>
     <div class="dl-td dl-c-del"><button onclick="dilDel(${r.id})" title="삭제" style="border:none;background:#f6dede;color:#c0392b;border-radius:6px;padding:4px 9px;font-weight:800;cursor:pointer;">✕</button></div>
-    <div class="dl-sub">${reg&&r.type==='pest'&&(_pgRows(reg.name,reg.form).length||(typeof JAR_NB!=='undefined'&&(JAR_NB.p||[]).some(x=>x.n===String(reg.name).trim().replace(/\s*\(.*?\)\s*/g,'')&&x.u&&x.u.length)))?`<button type="button" onclick="dilLabelPop(${r.id})" style="border:1.3px solid #2d7a1a;background:#2d7a1a;color:#fff;border-radius:6px;padding:1px 8px;font-size:11px;font-weight:800;cursor:pointer;margin-right:5px;">🏷 라벨</button>`:''}<span style="color:#99a;">${reg?info:matEscHtml(info)}</span>${chips?' '+chips:''}</div>
+    <div class="dl-sub">${(reg?r.type==='pest':r.type!=='fert'&&r.type!=='sand')&&(_pgRows(reg?reg.name:r.name,reg?reg.form:'').length||(typeof JAR_NB!=='undefined'&&(JAR_NB.p||[]).some(x=>x.n===String(reg?reg.name:r.name).trim().replace(/\s*\(.*?\)\s*/g,'')&&x.u&&x.u.length)))?`<button type="button" onclick="dilLabelPop(${r.id})" style="border:1.3px solid #2d7a1a;background:#2d7a1a;color:#fff;border-radius:6px;padding:1px 8px;font-size:11px;font-weight:800;cursor:pointer;margin-right:5px;">🏷 라벨</button>`:''}<span style="color:#99a;">${reg?info:matEscHtml(info)}</span>${chips?' '+chips:''}</div>
   </div>`;
 }
 function _dilMixHtml(){
@@ -21149,6 +21149,32 @@ function _jarGuideHtml(){
   </div>`;
 }
 /* ── 자료실 검색창: 병해 + 약제 사전(두 자료 합친 목록) ── */
+/* 자료실 검색: 등록 라벨(PEST_GUIDE_DATA)에서 상표명·품목명·성분·적용병해로 찾기 — 우리 자재에 없는 약도 🏷 팝업으로 라벨 확인 */
+function _jarLabelKind(no){ const t=String(no||''); return /살균/.test(t)?'살균제':/살충/.test(t)?'살충제':/제초/.test(t)?'제초제':/생조|생장/.test(t)?'생장조정제':/살비/.test(t)?'살비제':''; }
+function _jarLabelHtml(q){
+  if(typeof PEST_GUIDE_DATA==='undefined') return '';
+  const k=_searchNorm(q); if(!k) return ''; const has=v=>_searchNorm(v).includes(k), own=_jarOwnSet();
+  const hits=[];
+  Object.keys(PEST_GUIDE_DATA).forEach(n=>{ const R=PEST_GUIDE_DATA[n]||[], f=R[0]||{};
+    const byName=has(n)||has(f['_품목명'])||has(f['_일반명']), byDis=!byName&&R.some(r=>has(r['적용병해충']));
+    if(byName||byDis) hits.push({n,f,R,byName,owned:own.has(_jarN(n))}); });
+  if(!hits.length) return '';
+  hits.sort((a,b)=>(b.byName-a.byName)||(b.owned-a.owned)||a.n.localeCompare(b.n,'ko'));
+  const M=window._labelApiMeta, L=hits.slice(0,40);
+  const enc=v=>encodeURIComponent(String(v||'')).replace(/'/g,'%27');
+  return `<div class="jr-card"><div class="jr-sec" style="margin-top:0;">🏷 등록 라벨 — ${hits.length}개 상표${hits.length>40?' (앞 40개)':''} <span class="jr-muted" style="font-weight:500;">· ${M?'농식품부 '+M.at+' 갱신':'농약사용지침서(2025)'} · 잔디 등록</span></div>
+    <div style="display:flex;flex-direction:column;gap:5px;">${L.map(h=>{ const kind=_jarLabelKind(h.f['등록번호']), dis=[...new Set(h.R.map(r=>r['적용병해충']).filter(Boolean))];
+      const dTxt=h.byName?(dis.slice(0,3).join('·')+(dis.length>3?` 외 ${dis.length-3}`:'')):dis.filter(has).join('·');
+      return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid #e0ecd8;border-radius:8px;padding:6px 8px;background:#fbfdf9;">
+        <button type="button" onclick="_pgLabelPop(decodeURIComponent('${enc(h.n)}'),decodeURIComponent('${enc(h.f['_제형'])}'))" style="border:1.3px solid #2d7a1a;background:#2d7a1a;color:#fff;border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:800;cursor:pointer;">🏷 ${_jarE(h.n)}</button>
+        <span style="font-size:11.5px;color:#556;">${_jarE([kind,h.f['_품목명']].filter(Boolean).join(' · '))}</span>
+        <span style="font-size:11px;color:#1a4a0f;">병해 ${dis.length}종${dTxt?': '+_jarE(dTxt):''}</span>
+        ${h.owned?`<span style="margin-left:auto;font-size:10.5px;font-weight:800;color:#185FA5;background:#e8f1fb;border-radius:5px;padding:1px 6px;">우리 자재</span>`
+          :`<button type="button" onclick="jarLabelRegister(decodeURIComponent('${enc(h.n)}'))" style="margin-left:auto;border:1px solid #bbb;background:#fff;border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;">＋ 우리 자재로 등록</button>`}
+      </div>`; }).join('')}</div></div>`;
+}
+function jarLabelRegister(n){ const f=(PEST_GUIDE_DATA[n]||[])[0]||{};
+  openAddMaterialModal('pest',{name:n,type:_jarLabelKind(f['등록번호']),product:f['_품목명']||'',form:f['_제형']||'',active:String(f['_품목명']||'').replace(/\s*\S*제$/,'')||f['_일반명']||'',content:f['_주성분함량']||'',moa:f['_moa']||''}); }
 function jarSearch(q){
   q=String(q||'').trim(); const B=document.getElementById('jr-body'); if(!B) return;
   if(!q){ jarRender(); return; }
@@ -21157,7 +21183,7 @@ function jarSearch(q){
   const dis=D.map((d,i)=>({d,i})).filter(x=>has(x.d.t)||has(x.d.en));
   const list=_jarIdx().list.filter(e=>has(e.name)||has(e.ai)||has(e.aiKo)||e.co.some(has)||(e.nb&&(e.nb.u||[]).some(u=>has(u[0]))));
   list.sort((a,b)=>(own.has(b.k)?1:0)-(own.has(a.k)?1:0)||a.name.localeCompare(b.name,'ko'));
-  B.innerHTML=_jarOwnMatchHtml(q)+`<div class="jr-card"><div class="jr-sec" style="margin-top:0;">🔍 「${_jarE(q)}」 — 병해 ${dis.length} · 약제 ${list.length}</div>
+  B.innerHTML=_jarOwnMatchHtml(q)+_jarLabelHtml(q)+`<div class="jr-card"><div class="jr-sec" style="margin-top:0;">🔍 「${_jarE(q)}」 — 병해 ${dis.length} · 약제 ${list.length}</div>
     ${dis.length?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">${dis.map(x=>`<button class="jr-chip" onclick="jarPickDis(${x.i})">${_jarE(x.d.t)}</button>`).join('')}</div>`:''}
     ${list.length?_jarDictList(list,own,q):''}</div>
     ${list.length&&list.length<=3?list.map(e=>_jarDrugCard(e,own,{noId:true})).join(''):''}`;
