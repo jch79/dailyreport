@@ -12512,6 +12512,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
+  {date:'2026-12-21',items:['약 카드 병해표: 등록 라벨이 있는 약에서 누보 목록에만 있는 병해는 「⚠️ 누보 목록에만 있음 · 등록 확인 안 됨」으로 표시하고 참고 묶음으로 내림','작용기작 같은 코드 중복 표시 정리(사1+사1 → 사1 한 번) · 등록 사용량: 같은 처리방법·배수는 한 줄로 묶고 ㎡당이 여러 값이면 범위와 살포 물량(물 L/㎡) 표시(예: 관주 2000배 · 0.05~0.5ml·g/㎡ (물 0.1~1L/㎡))']},
   {date:'2026-12-20',items:['작성 › 자재 사용 검색: 농약은 우리 자재 밖의 약제 사전(종신·누보·등록)·적용표 약도 찾아 「사전」으로 추가(종류·성분·제형·FRAC·㎡당 사용량 자동 입력)','약 카드 「사용 팁 · 기타 자료」를 처음부터 펼쳐서 표시','〔적용표〕 「잔디병에 따른 살균제 적용 리스트」 책자 자료 추가(병해 24종·약제 76종·542줄): 약 카드 「🦠 병해별 한눈에」에 「적용표 ㎡당·주기」 칸, 머리말 작용기작(FRAC·계통)·이동성 보완, 자료실 검색에 적용표 약제 포함(〔적용표〕 배지), 병해별 방제 탭에 「📘 적용표 약제」 목록','약 카드 통합: 머리말 한 번(성분·제형·회사·작용기작→FRAC·이행·독성·등록·우리 자재) + 「🦠 병해별 한눈에」 표(등록 사용량〔농식품부/지침서〕·20L당〔누보〕·효과·주기〔종신〕를 병해 이름 별칭으로 맞춰 한 줄로) + 주의 한 줄 + 사용 기록 + 접는 「사용 팁·기타」','자료실 검색: 우리 자재·등록 라벨·약제 사전 결과를 상표 하나로 묶은 목록 하나로(보유·등록·종신·누보 배지), 약이 하나만 맞으면 카드만 바로 표시']},
   {date:'2026-12-18',items:['라벨 자료 갱신: 농식품부 API는 첫 구간(0~999)만 동작하고 상표명 조건으로만 찾을 수 있어 「우리 농약」을 상표별로 받도록 변경 · 그 밖의 약은 🏷 라벨 팝업을 처음 열 때 그 상표만 받아 저장 · 워커가 잔디 줄만 걸러 보내도록(turf=1) — 받는 양 대폭 감소(워커 코드 교체 필요) · 서버가 한 번에 1,000건보다 적게 주는 경우 나머지를 건너뛰던 문제(잔디 상표 20개만 받아짐) — 실제 받은 건수만큼 이어 받고, 전체의 95% 미만이면 실패로 알림','라벨 팝업 구성: 위는 📋 등록 정보(농식품부 API, 갱신 전이면 〔지침서 2025〕 표시), 아래는 📚 앱 참고 자료 — 작용기작(API 코드→FRAC·IRAC 대응), 흡수이행(성분별), 효과 점수·주기, 비고, 누보 라벨을 〔종신〕〔누보〕 배지로 구분 · 값이 다르면 ⚠️ 자료 간 차이','라벨 표 위에 약 정보 전체 표시: 품목명·성분(영문)·주성분 함량·제형·용도·작용기작·인축독성·어독성·회사·구분(제조/수입)·등록번호·등록일 · 안전사용시기 값이 있으면 칸 추가(등록일·제조/수입·용도·안전사용시기는 「🔄 라벨 자료 갱신」 후 표시)','자재·자료실 검색에 「🏷 등록 라벨」 묶음: 우리 자재에 없는 약도 상표명·품목명·성분·적용병해로 찾아 🏷 라벨 팝업 확인, 「＋ 우리 자재로 등록」(품목명·제형·종류 자동 입력)','희석계산 임의 자재도 이름이 등록 라벨과 맞으면 「🏷 라벨」 버튼','🏷 라벨 자료 갱신: 농식품부 「병해충별 자재 정보」 API(siena-label 워커 경유, 키는 워커 비밀값)에서 전체를 받아 잔디 등록 줄만 저장 — 자재·자료실 상단 「🔄 라벨 자료 갱신」(기기마다 한 번)','라벨 표 출처에 「농식품부 병해충별 자재 정보 · 갱신일」 표시, 받은 상표는 내장 지침서 자료를 대신함']},
   {date:'2026-12-16',items:['작성 › 자재 사용: 행의 🔍로 상품을 바꾸면 ㎡당 사용량도 새 상품 기본값(실사용량›권장량)으로 바뀜(직접 고친 값도 바뀜, 같은 상품을 다시 고르면 유지)','희석계산: 상표명 옆에 성분명 표시 · 「생조제」를 「생장조정제」와 같은 종류로 보아 ⚠️ 다름 표시 안 함','작성 › 자재 사용 표: 농약 권장사용량 옆 「🏷」 버튼 — 병해별 라벨 사용량 팝업','희석계산: 줄 아래 라벨 칩(📋)과 물량 안내(ℹ️)를 없앰 — 병해별 사용량은 「🏷 라벨」 팝업에서 확인·넣기','희석계산: 표의 「20L당」 칸 삭제(처리할 제품량과 헷갈림) — 물 20L에 섞을 양은 「희석액 ⇄ 처리면적」에서 확인, 희석액 기본값 20L','희석계산 「🏷 라벨」 버튼: 그 약의 병해별 라벨 사용량 표를 팝업으로 보고, 줄마다 「넣기」로 해당 병해 사용량 입력 · ㎡당이 빈 라벨 줄은 물량(1ℓ/㎡)이나 같은 배수 줄로 ≈㎡당 계산 · 무인항공 줄은 「항공용」으로 넣기·칩에서 제외','희석계산 라벨 칩: 희석배수·㎡당이 함께 있는 라벨은 ㎡당 사용량으로 넣음(라벨은 대부분 물 1L/㎡ 관주 기준이라 배수만 넣으면 0.2L/㎡ 살포 시 약량이 1/5로 줄던 문제) · 살포량이 라벨과 다르면 맞는 희석배수 안내','🏷 라벨 사용량: 우리 자재 상세·약제 사전에 병해별로 묶은 라벨 사용량 표(처리방법·희석배수·㎡당·20L당·사용적기·횟수) 추가 — 같은 병해라도 관주·경엽 등 방법별로 줄을 나눔','라벨 연결 보강: 이름 공백·괄호(예: 매끄니(수화제), 몬카트(입상수), 카디스 ) 차이와 한 상표에 제형이 여러 개인 라벨은 우리 제형 기준으로 골라 연결','희석계산 라벨 칩: 같은 사용량끼리 묶고 해당 병해를 함께 표시','희석계산: 자재 아래 「종류·대상」을 등록 라벨 기준으로 표시(우리 자재 정보와 다르면 ⚠️ 표시), 희석배수 없이 ㎡당 사용량만 있는 라벨도 📋 칩으로 선택 가능']},
@@ -21174,7 +21175,7 @@ function _jarUCard(name,e,own,opt){
   const co=f0._회사명||(nb&&nb.mk)||'';
   /* 작용기작: 코드 → FRAC/IRAC */
   const FR=(JAR_DATA.frac||[]); const code=String(f0._moa||(e&&e.moa)||'').trim();
-  const moaTxt=code?code.split(/[+,·/\s]+/).filter(Boolean).map(c=>{ const r=FR.find(x=>x[4]===c); return r?`${E(c)} → <b>FRAC ${E(r[2])}</b> <span style="color:#777;">${E(String(r[3]).split(';').pop().trim())}</span>`:/^\d+[a-z]?$/i.test(c)&&kind.includes('살충')?`<b>IRAC ${E(c)}</b>`:E(c); }).join(' · '):(e&&e.frac?`<b>${kind.includes('제초')?'HRAC':'FRAC'} ${E(e.frac)}</b>`:'');
+  const moaTxt=code?[...new Set(code.split(/[+,·/\s]+/).filter(Boolean))].map(c=>{ const r=FR.find(x=>x[4]===c); return r?`${E(c)} → <b>FRAC ${E(r[2])}</b> <span style="color:#777;">${E(String(r[3]).split(';').pop().trim())}</span>`:/^\d+[a-z]?$/i.test(c)&&kind.includes('살충')?`<b>IRAC ${E(c)}</b>`:E(c); }).join(' · '):(e&&e.frac?`<b>${kind.includes('제초')?'HRAC':'FRAC'} ${E(e.frac)}</b>`:'');
   const tox=[f0.인축독성||(e&&e.ins&&e.ins[4])||(nb&&nb.t)||'', f0.어독성?('어독성 '+f0.어독성):(e&&e.ins?'어독성 '+e.ins[5]:'')].filter(Boolean).join(' · ');
   const sysTxt=r0?[r0[14],r0[13]?('내성 '+r0[13]):''].filter(Boolean).join(' · '):(pk0&&pk0[8]?pk0[8]:'');
   const moaAll=(moaTxt||(pk0&&pk0[3]?`<b>FRAC ${E(pk0[3])}</b>`:''))+(pk0&&pk0[4]?` <span style="color:#777;">· ${E(pk0[4])}</span>`:'');
@@ -21198,11 +21199,18 @@ function _jarUCard(name,e,own,opt){
     </div>`;
   /* ── 병해별 한 줄 표 ── */
   const M=new Map(); const get=nm=>{ const c=_disCanon(nm); if(!M.has(c.key)) M.set(c.key,{c,lab:[],nb:[],eff:null,cyc:'',di:-1,reg:false,crops:new Set()}); return M.get(c.key); };
-  L.forEach(r=>{ const g=get(r['적용병해충']); const q=_pgPv(r,L); const meth=String(r['사용방법']||'').replace(/처리/g,'');
-    const t=[meth, q.air?'(항공)':'', r['희석배수']&&r['희석배수']!=='-'?r['희석배수']:'', q.pv?(q.derived?'≈':'')+q.pv+'ml·g/㎡':''].filter(Boolean).join(' ');
-    if(t&&!g.lab.includes(t)) g.lab.push(t); g.reg=true; if(r['작물명']&&r['작물명']!=='잔디') g.crops.add(String(r['작물명']).replace(/^잔디\((.*)\)$/,'$1')); if(r['사용적기']&&!g.when) g.when=r['사용적기']; });
-  if(nb) (nb.u||[]).forEach(u=>{ _disSplit(u[0]).forEach(d=>{ const g=get(d); g.reg=true; const t=u[2]; if(t&&!g.nb.includes(t)) g.nb.push(t); if(!g.nbWhen) g.nbWhen=u[1]; }); });
-  if(e) (e.reg||[]).forEach(x=>{ get(x.rk).reg=true; });
+  /* 등록 라벨: 같은 처리방법·같은 배수면 한 줄로 묶고, ㎡당이 여러 값이면 살포 물량(L/㎡) 차이로 범위 표시 */
+  L.forEach(r=>{ const g=get(r['적용병해충']); const q=_pgPv(r,L); const meth=String(r['사용방법']||'').replace(/처리/g,'')+(q.air?'(항공)':'');
+    const mult=r['희석배수']&&r['희석배수']!=='-'?r['희석배수']:''; const k=meth+'|'+mult; g.lm=g.lm||new Map();
+    if(!g.lm.has(k)) g.lm.set(k,{meth,mult,m:q.m,pv:new Set(),der:false}); const o=g.lm.get(k); if(q.pv){ o.pv.add(q.pv); if(q.derived) o.der=true; }
+    g.reg=true; g.lab_=1; if(r['작물명']&&r['작물명']!=='잔디') g.crops.add(String(r['작물명']).replace(/^잔디\((.*)\)$/,'$1')); if(r['사용적기']&&!g.when) g.when=r['사용적기']; });
+  M.forEach(g=>{ if(!g.lm) return; g.lm.forEach(o=>{ const pv=[...o.pv].sort((a,b)=>a-b); let t=E([o.meth,o.mult].filter(Boolean).join(' '));
+      if(pv.length){ const rng=pv.length>1?`${pv[0]}~${pv[pv.length-1]}`:`${pv[0]}`; t+=` · ${o.der?'≈':''}${rng}ml·g/㎡`;
+        if(o.m>0){ const w=pv.map(v=>Math.round(v*o.m/1000*100)/100); const wr=w.length>1?`${w[0]}~${w[w.length-1]}`:`${w[0]}`; t+=` <span style="color:#8a948a;font-weight:500;">(물 ${wr}L/㎡)</span>`; if(pv.length>1) g.multiW=true; } }
+      g.lab.push(t); }); });
+  const hasLab=L.length>0, labName=isApi?'농식품부':'등록 라벨';
+  if(nb) (nb.u||[]).forEach(u=>{ _disSplit(u[0]).forEach(d=>{ const g=get(d); if(!hasLab) g.reg=true; else if(!g.lab_) g.nbOnly=true; const t=u[2]; if(t&&!g.nb.includes(t)) g.nb.push(t); if(!g.nbWhen) g.nbWhen=u[1]; }); });
+  if(e) (e.reg||[]).forEach(x=>{ const g=get(x.rk); if(!hasLab) g.reg=true; else if(!g.lab_) g.nbOnly=true; });
   PKR.forEach(r=>{ const g=get(r.dis); g.pkOn=true; const t=`${r.v[6]}g·ml/㎡ · ${r.v[7]&&r.v[7]!=='-'?r.v[7]+'일':'주기 –'}`; (g.pk=g.pk||[]).includes(t)||g.pk.push(t); });
   js.forEach(x=>{ const g=get(JAR_DATA.d[x.di].t); if(g.eff==null||_jarEffNum(x.r[11])>_jarEffNum(g.eff)){ g.eff=x.r[11]; g.cyc=x.r[12]; g.di=x.di; } });
   const G=[...M.values()].sort((a,b)=>((b.reg||b.pkOn?1:0)-(a.reg||a.pkOn?1:0))||(_jarEffNum(b.eff)-_jarEffNum(a.eff))||a.c.label.localeCompare(b.c.label,'ko'));
@@ -21210,9 +21218,9 @@ function _jarUCard(name,e,own,opt){
     const th='background:#eef4ea;color:#1a4a0f;font-size:10.5px;padding:5px 6px;text-align:left;white-space:nowrap;border-bottom:1px solid #d5e3cc;';
     const td='font-size:11.5px;padding:4px 6px;vertical-align:top;border-bottom:1px solid #eef2ea;';
     let rows='', sepDone=false;
-    G.forEach(g=>{ const on=g.reg||g.pkOn; if(!on&&!sepDone){ sepDone=true; rows+=`<tr><td colspan="6" style="font-size:10.5px;color:#8a948a;padding:6px 6px 2px;">─ 등록·적용표 없음 · 효과 점수만 있는 병해(참고) ─</td></tr>`; }
+    G.forEach(g=>{ const on=g.reg||g.pkOn; if(!on&&!sepDone){ sepDone=true; rows+=`<tr><td colspan="6" style="font-size:10.5px;color:#8a948a;padding:6px 6px 2px;">─ 참고: 등록 라벨에 없는 병해(누보 목록·효과 점수만 있음) ─</td></tr>`; }
       rows+=`<tr style="${on?'':'color:#777;'}"><td style="${td}font-weight:800;color:${on?'#1a4a0f':'#777'};min-width:110px;${g.di>=0?'cursor:pointer;':''}" ${g.di>=0?`onclick="jarPickDis(${g.di})"`:''}>${E(g.c.label)}${g.crops.size?`<div style="font-size:9.5px;color:#8a4b00;font-weight:700;">${E([...g.crops].join('·'))}만</div>`:''}</td>
-        <td style="${td}">${g.lab.length?g.lab.map(t=>`<div style="white-space:nowrap;color:#185FA5;font-weight:700;">${E(t)}</div>`).join(''):(g.reg?'<span style="color:#999;">등록(사용량 미기재)</span>':'<span style="color:#ccc;">–</span>')}${g.when?`<div style="font-size:10px;color:#888;">${E(g.when)}</div>`:''}</td>
+        <td style="${td}">${g.lab.length?g.lab.map(t=>`<div style="white-space:nowrap;color:#185FA5;font-weight:700;">${t}</div>`).join(''):g.nbOnly?`<span style="color:#b26a00;font-size:11px;">⚠️ 누보 목록에만 있음 · ${labName} 등록 확인 안 됨</span>`:(g.reg?'<span style="color:#999;">등록(사용량 미기재)</span>':'<span style="color:#ccc;">–</span>')}${g.when?`<div style="font-size:10px;color:#888;">${E(g.when)}</div>`:''}</td>
         <td style="${td}white-space:nowrap;color:#6a3d9a;font-weight:700;">${g.pk&&g.pk.length?g.pk.map(E).join('<br>'):'<span style="color:#ccc;font-weight:400;">–</span>'}</td>
         <td style="${td}white-space:nowrap;">${g.nb.length?E(g.nb.join(' / ')):'<span style="color:#ccc;">–</span>'}</td>
         <td style="${td}text-align:center;font-weight:800;color:${g.eff!=null?_jarEffCol(g.eff):'#ccc'};">${g.eff!=null?E(g.eff):'–'}</td>
@@ -21220,6 +21228,7 @@ function _jarUCard(name,e,own,opt){
     h+=`<div class="jr-sec" style="display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap;"><span style="white-space:nowrap;">🦠 병해별 한눈에 <span class="jr-muted" style="font-weight:500;">· ${M.size}종</span></span>
         <span style="margin-left:auto;font-weight:500;display:flex;flex-wrap:wrap;gap:2px;">${L.length?srcB('등록 사용량 〔'+labSrc+'〕'):''}${PKR.length?srcB('㎡당·주기 〔적용표〕'):''}${nb?srcB('20L당 〔누보〕'):''}${js.length?srcB('효과·주기 〔종신〕'):''}</span></div>
       <div class="jr-tw"><table style="width:100%;border-collapse:collapse;min-width:620px;"><tr><th style="${th}">병해</th><th style="${th}">등록 사용량 (방법 · 배수 · ㎡당)</th><th style="${th}">적용표 ㎡당 · 주기</th><th style="${th}">물 20L당</th><th style="${th}text-align:center;">효과</th><th style="${th}">주기 〔종신〕</th></tr>${rows}</table></div>
+      ${G.some(g=>g.multiW)?`<div style="font-size:10.5px;color:#556;margin-top:3px;">ℹ️ 같은 배수인데 ㎡당이 범위(예: 0.05~0.5)로 나오면 라벨의 살포 물량이 여러 개(물 0.1~1L/㎡)인 것 — 희석 농도는 같고 뿌리는 물 양만 다릅니다. 희석계산은 우리 살포량으로 맞추세요.</div>`:''}
       ${F.note?`<div style="font-size:10.5px;color:#8a4b00;margin-top:3px;">ℹ️ ${E(F.note)}</div>`:''}`;
   }
   /* 주의(항상 보임, 한 줄) */
