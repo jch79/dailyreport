@@ -12512,6 +12512,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
+  {date:'2026-12-20',items:['약 카드 통합: 머리말 한 번(성분·제형·회사·작용기작→FRAC·이행·독성·등록·우리 자재) + 「🦠 병해별 한눈에」 표(등록 사용량〔농식품부/지침서〕·20L당〔누보〕·효과·주기〔종신〕를 병해 이름 별칭으로 맞춰 한 줄로) + 주의 한 줄 + 사용 기록 + 접는 「사용 팁·기타」','자료실 검색: 우리 자재·등록 라벨·약제 사전 결과를 상표 하나로 묶은 목록 하나로(보유·등록·종신·누보 배지), 약이 하나만 맞으면 카드만 바로 표시']},
   {date:'2026-12-18',items:['라벨 자료 갱신: 농식품부 API는 첫 구간(0~999)만 동작하고 상표명 조건으로만 찾을 수 있어 「우리 농약」을 상표별로 받도록 변경 · 그 밖의 약은 🏷 라벨 팝업을 처음 열 때 그 상표만 받아 저장 · 워커가 잔디 줄만 걸러 보내도록(turf=1) — 받는 양 대폭 감소(워커 코드 교체 필요) · 서버가 한 번에 1,000건보다 적게 주는 경우 나머지를 건너뛰던 문제(잔디 상표 20개만 받아짐) — 실제 받은 건수만큼 이어 받고, 전체의 95% 미만이면 실패로 알림','라벨 팝업 구성: 위는 📋 등록 정보(농식품부 API, 갱신 전이면 〔지침서 2025〕 표시), 아래는 📚 앱 참고 자료 — 작용기작(API 코드→FRAC·IRAC 대응), 흡수이행(성분별), 효과 점수·주기, 비고, 누보 라벨을 〔종신〕〔누보〕 배지로 구분 · 값이 다르면 ⚠️ 자료 간 차이','라벨 표 위에 약 정보 전체 표시: 품목명·성분(영문)·주성분 함량·제형·용도·작용기작·인축독성·어독성·회사·구분(제조/수입)·등록번호·등록일 · 안전사용시기 값이 있으면 칸 추가(등록일·제조/수입·용도·안전사용시기는 「🔄 라벨 자료 갱신」 후 표시)','자재·자료실 검색에 「🏷 등록 라벨」 묶음: 우리 자재에 없는 약도 상표명·품목명·성분·적용병해로 찾아 🏷 라벨 팝업 확인, 「＋ 우리 자재로 등록」(품목명·제형·종류 자동 입력)','희석계산 임의 자재도 이름이 등록 라벨과 맞으면 「🏷 라벨」 버튼','🏷 라벨 자료 갱신: 농식품부 「병해충별 자재 정보」 API(siena-label 워커 경유, 키는 워커 비밀값)에서 전체를 받아 잔디 등록 줄만 저장 — 자재·자료실 상단 「🔄 라벨 자료 갱신」(기기마다 한 번)','라벨 표 출처에 「농식품부 병해충별 자재 정보 · 갱신일」 표시, 받은 상표는 내장 지침서 자료를 대신함']},
   {date:'2026-12-16',items:['작성 › 자재 사용: 행의 🔍로 상품을 바꾸면 ㎡당 사용량도 새 상품 기본값(실사용량›권장량)으로 바뀜(직접 고친 값도 바뀜, 같은 상품을 다시 고르면 유지)','희석계산: 상표명 옆에 성분명 표시 · 「생조제」를 「생장조정제」와 같은 종류로 보아 ⚠️ 다름 표시 안 함','작성 › 자재 사용 표: 농약 권장사용량 옆 「🏷」 버튼 — 병해별 라벨 사용량 팝업','희석계산: 줄 아래 라벨 칩(📋)과 물량 안내(ℹ️)를 없앰 — 병해별 사용량은 「🏷 라벨」 팝업에서 확인·넣기','희석계산: 표의 「20L당」 칸 삭제(처리할 제품량과 헷갈림) — 물 20L에 섞을 양은 「희석액 ⇄ 처리면적」에서 확인, 희석액 기본값 20L','희석계산 「🏷 라벨」 버튼: 그 약의 병해별 라벨 사용량 표를 팝업으로 보고, 줄마다 「넣기」로 해당 병해 사용량 입력 · ㎡당이 빈 라벨 줄은 물량(1ℓ/㎡)이나 같은 배수 줄로 ≈㎡당 계산 · 무인항공 줄은 「항공용」으로 넣기·칩에서 제외','희석계산 라벨 칩: 희석배수·㎡당이 함께 있는 라벨은 ㎡당 사용량으로 넣음(라벨은 대부분 물 1L/㎡ 관주 기준이라 배수만 넣으면 0.2L/㎡ 살포 시 약량이 1/5로 줄던 문제) · 살포량이 라벨과 다르면 맞는 희석배수 안내','🏷 라벨 사용량: 우리 자재 상세·약제 사전에 병해별로 묶은 라벨 사용량 표(처리방법·희석배수·㎡당·20L당·사용적기·횟수) 추가 — 같은 병해라도 관주·경엽 등 방법별로 줄을 나눔','라벨 연결 보강: 이름 공백·괄호(예: 매끄니(수화제), 몬카트(입상수), 카디스 ) 차이와 한 상표에 제형이 여러 개인 라벨은 우리 제형 기준으로 골라 연결','희석계산 라벨 칩: 같은 사용량끼리 묶고 해당 병해를 함께 표시','희석계산: 자재 아래 「종류·대상」을 등록 라벨 기준으로 표시(우리 자재 정보와 다르면 ⚠️ 표시), 희석배수 없이 ㎡당 사용량만 있는 라벨도 📋 칩으로 선택 가능']},
 {date:'2026-12-15',items:['자재정보 탭을 「📚 자재·자료실」 안 첫 탭 「🌿 우리 자재」로 이동(상단 탭 하나 줄임, 화면·권한 그대로). 우리 자재 카드에 「📚 사전」 버튼·「⚠️ 성분 미입력」 표시, 약제 사전 카드에 「🌿 우리 자재 정보」/「＋ 우리 자재로 등록」(이름·성분·종류 자동 채움), 검색창 하나로 우리 자재와 사전을 함께 찾기','정규직 이름 표시 순서 편집 창 모바일 배치 수정 — 이름이 세로로 한 글자씩 깨지던 문제. 윗줄 이름·▲▼, 아랫줄 입사일·이름 바꾸기·퇴사']},
@@ -21105,40 +21106,103 @@ function _jarDictList(list,own,kw){
     const best=e.js.slice().sort((a,b)=>_jarEffNum(b.r[11])-_jarEffNum(a.r[11]))[0];
     return `<tr class="jr-row" onclick="jarDictSel('${e.k}')" style="${_jarDict.sel===e.k?'background:#fff7e0;':o?'background:#f3faf0;':''}"><td style="font-weight:800;min-width:90px;">${H(e.name)}${o?'<span class="jr-own">보유</span>':''}</td><td style="white-space:nowrap;font-size:11px;">${e.kind==='살균제'?'💊 살균':e.kind==='살충제'?'🐛 살충':'🌾 제초'}</td><td style="min-width:130px;">${H(e.aiKo||'')}<div class="jr-muted">${H(e.ai)} ${_jarE(e.content)}</div></td><td style="white-space:nowrap;">${e.moa?`<span class="jr-frac" style="background:#eef5ff;border-color:#a9c6ea;color:#1f4e79;">${_jarE(e.moa)}</span>`:''}</td><td style="font-size:11px;">${e.js.length?`${e.js.length}곳${best?` · 최고 <b style="color:${_jarEffCol(best.r[11])};">${_jarE(best.r[11])}</b> (${_jarE(JAR_DATA.d[best.di].t.split(/[ (]/)[0])})`:''}`:'<span class="jr-muted">–</span>'}</td><td style="font-size:11px;">${e.reg.length?[...new Set(e.reg.map(x=>x.rk.split(' ')[0]))].join(', '):'<span class="jr-muted">–</span>'}</td><td style="white-space:nowrap;">${_jarSrcBadges(src)}</td></tr>`; }).join('')||`<tr><td colspan="7" class="jr-muted" style="padding:12px;text-align:center;">해당 약제가 없습니다</td></tr>`}</table></div>`;
 }
-function _jarDrugCard(e,own,opt){
-  opt=opt||{}; const E=_jarE, o=own.has(e.k), nb=e.nb;
+/* ══ 통합 약 카드: 약 하나 = 카드 한 장 (머리말 1번 + 병해별 한 줄 표 + 접는 팁) ══
+   등록 라벨(농식품부 API·지침서) / 누보 / 종신 자료를 병해 이름 별칭으로 맞춰 합침 */
+const DIS_ALIAS=[['라이족토니아마름병','라지패치'],['갈색잎마름병','브라운패치'],['동전마름병','달라스팟'],['피티움마름병','피시움블라이트','피시움마름병','피티움블라이트'],
+  ['여름잎마름병','썸머패치','썸머패취','서머패치'],['누른잎마름병','옐로우패치','황색엽부병'],['홍색설부병','푸사리움패치','핑크스노우몰드'],['설부소립균핵병','그레이스노우몰드','설부병'],
+  ['조류','이끼'],['노균병','옐로우터프트'],['도열병','그레이리프스팟'],['엽고병','리프스팟','점무늬병'],['탄저병','안트라크노스'],['녹병','러스트'],['페어리링'],['데드스팟'],['브라운링패치'],
+  ['테이크올패치'],['네크로틱링스팟'],['레드스레드'],['흰가루병'],['잘록병'],['코퍼스팟'],['피시움루트랏'],['피시움루트디스펑션'],['옐로우스팟'],['써든블라이트'],['슬림몰드'],['선충','선충류']];
+function _disCanon(name){
+  const raw=String(name||'').trim(), n=raw.replace(/[\s·.,]/g,'').toLowerCase();
+  for(const g of DIS_ALIAS){ if(g.some(a=>n.includes(a))) return {key:g[0],label:g[0]+(g[1]?` (${g[1]})`:''),en:g[1]||''}; }
+  const base=raw.replace(/\s*\((한국잔디|켄터키블루그라스|켄터키블루그래스|벤트그래스|크리핑벤트그래스)\)\s*/g,'').trim();
+  return {key:base.replace(/\s/g,''),label:base,en:''};
+}
+function _disSplit(name){ const t=String(name||''); return /[·,]/.test(t)&&!/\(/.test(t.split(/[·,]/)[0]+'')?t.split(/\s*[·,]\s*/).filter(Boolean):t.split(/\s*·\s*/).filter(Boolean); }
+function _jarUCard(name,e,own,opt){
+  opt=opt||{}; const E=_jarE, nb=e&&e.nb;
+  const k=e?e.k:_jarN(name), o=own.has(k)||(e&&e.co.some(c=>own.has(_jarN(c))));
   const badge=(t,c,b,bd)=>`<span style="font-size:10.5px;font-weight:800;color:${c};background:${b};border:1px solid ${bd};border-radius:5px;padding:0 6px;white-space:nowrap;">${t}</span>`;
-  const js=e.js.slice().sort((a,b)=>_jarEffNum(b.r[11])-_jarEffNum(a.r[11]));
-  const regDis=[...new Set(e.reg.map(x=>x.rk))];
-  const same=_jarIdx().list.filter(x=>x!==e&&x.aik&&x.aik===e.aik&&!e.co.includes(x.name)).slice(0,20);
-  const r0=js[0]&&js[0].r;
-  const rates=[...new Set(js.map(x=>x.r[8]+x.r[9]))].join(' / '), cyc=[...new Set(js.map(x=>x.r[12]))].join(' / ');
-  let h=`<div class="jr-card" id="${opt.noId?'':'jr-dict-card'}" style="border-left:4px solid ${e.kind==='제초제'?'#8e6c00':e.kind==='살충제'?'#1f4e79':'#e67e22'};">
-    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${badge(e.kind==='제초제'?'🌾 제초제':e.kind==='살충제'?'🐛 살충제':'💊 살균제','#555','#f4f4f4','#ddd')}
-      <span style="font-size:17px;font-weight:900;">${E(e.name)}</span>${o?'<span class="jr-own">보유</span>':''}${nb?`<span class="jr-muted">${E(nb.en)}</span>`:''}${e.co.length?`<span class="jr-muted">같은 제품: ${e.co.map(E).join(', ')}</span>`:''}
-      ${nb?`<span style="margin-left:auto;font-size:13px;font-weight:900;color:#185FA5;">${E(nb.r)}</span>`:''}
-      ${o?`<button type="button" onclick="event.stopPropagation();jarMatOpenOwn('${e.k}')" style="border:1.3px solid #2e8b57;background:#f2faf5;color:#2e8b57;border-radius:7px;padding:2px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">🌿 우리 자재 정보</button>`
-        :`<button type="button" onclick="event.stopPropagation();jarMatRegister('${e.k}')" style="border:1.3px dashed #2e8b57;background:#fff;color:#2e8b57;border-radius:7px;padding:2px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">＋ 우리 자재로 등록</button>`}</div>
-    <div style="font-size:12px;color:#333;margin-top:4px;">${E(e.aiKo)} ${E(e.ai)} ${E(e.content)}${nb?` · ${E(nb.g)}`:r0?` · ${E(r0[5])}`:''}</div>
-    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:5px;">${e.moa?badge('작용기작 '+e.moa,'#1f4e79','#eef5ff','#a9c6ea'):''}${e.frac?badge((e.kind==='제초제'?'HRAC ':e.kind==='살충제'?'':'FRAC ')+e.frac,'#7a3e00','#fff3e0','#f3c58a'):''}${e.form?badge(e.form,'#444','#f4f4f4','#ddd'):''}${nb?badge('포장 '+nb.p,'#444','#f4f4f4','#ddd')+badge(nb.t,'#444','#f4f4f4','#ddd')+badge(nb.mk,'#666','#fafafa','#e5e5e5'):''}${e.ins?badge(e.ins[4]+' · 어독성 '+e.ins[5],'#444','#f4f4f4','#ddd'):''}</div>`;
-  if(js.length) h+=`<div class="jr-sec">⭐ 효과 점수 <span class="jr-muted" style="font-weight:500;">(종신 · 최고 4점)</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;">${js.map(x=>`<span onclick="jarPickDis(${x.di})" style="font-size:11px;padding:2px 8px;border:1px solid #cfdccb;border-radius:100px;background:#f6faf3;color:#2d5016;cursor:pointer;white-space:nowrap;">${E(JAR_DATA.d[x.di].t)} <b style="color:${_jarEffCol(x.r[11])};">${E(x.r[11]||'–')}</b></span>`).join('')}</div>
-    <div style="font-size:11.5px;color:#444;margin-top:5px;">㎡당 <b style="color:#185FA5;">${E(rates)}</b> · 주기 ${E(cyc)}일 · ${E(r0[14])} · 내성 ${E(r0[13])}${r0[15]?`<br>${E(r0[15])}`:''}</div>
-    ${r0[10]?`<div class="jr-muted" style="margin-top:3px;">🌐 외국 권장(종신): ${E(r0[10])}</div>`:''}`;
-  if(regDis.length) h+=`<div class="jr-sec">📋 국내 등록 병해 <span class="jr-muted" style="font-weight:500;">(누보 목록)</span></div><div style="display:flex;flex-wrap:wrap;gap:4px;">${regDis.map(rk=>{ const di=_jarDisIdxOfReg(rk); return `<span ${di>=0?`onclick="jarPickDis(${di})"`:''} style="font-size:11px;padding:2px 8px;border:1px solid #b9d79c;border-radius:100px;background:#eaf3de;color:#2d5016;cursor:pointer;white-space:nowrap;">${E(rk)}</span>`; }).join('')}</div>`;
-  { let lh=''; for(const n of [e.name,...e.co]){ lh=_pgFind(n,e.form).rows.length?_pgLabelHtml(n,e.form,{mt:10,noRef:true}):''; if(lh) break; } if(lh) h+=lh; }
-  if(nb){ h+=`<div class="jr-sec">🏷️ 국내 라벨 사용법 <span class="jr-muted" style="font-weight:500;">(누보)</span></div>
-    <div class="jr-tw"><table class="jr-t"><tr><th>${nb.k==='제초제'?'적용 잡초':'적용 병해'}</th><th>사용 적기 · 방법</th><th>물 20L당</th><th>1,000㎡당</th></tr>${nb.u.map(u=>`<tr><td style="font-weight:700;min-width:120px;">${E(u[0])}</td><td style="min-width:140px;">${E(u[1])}</td><td style="white-space:nowrap;">${E(u[2])}</td><td style="white-space:nowrap;">${E(u[3])}</td></tr>`).join('')}</table></div>
-    ${nb.ft&&nb.ft.length?`<ul style="margin:6px 0 0;padding-left:17px;font-size:12px;line-height:1.55;">${nb.ft.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}
-    ${nb.w&&nb.w.length?`<div class="jr-box" style="background:#fdf1f0;border:1px solid #f1c7c2;margin-top:6px;"><b style="color:#b03a2e;">⚠️ 사용 시 주의</b><ul>${nb.w.map(x=>`<li>${E(x)}</li>`).join('')}</ul></div>`:''}
-    ${nb.us?`<div class="jr-muted" style="margin-top:5px;">🌐 ${E(nb.us)}</div>`:''}`;
-    if(js.length && nb.r && rates && _jarN(rates)!==_jarN(nb.r)) h+=`<div style="font-size:11px;color:#8a4b00;margin-top:4px;">ℹ️ 사용량 비교 — 종신 ${E(rates)} / 누보 라벨 ${E(nb.r)}</div>`;
+  const srcB=t=>`<span style="font-size:9.5px;color:#7a8794;border:1px solid #dde3ea;border-radius:4px;padding:0 4px;margin-left:3px;white-space:nowrap;">${t}</span>`;
+  /* 등록 라벨 */
+  let F={rows:[]}; for(const n of [name,...(e?e.co:[])]){ F=_pgFind(n,e?e.form:''); if(F.rows.length) break; }
+  const L=F.rows, f0=L[0]||{}, isApi=f0._src==='api', labSrc=isApi?`농식품부 ${window._labelApiMeta?window._labelApiMeta.at.slice(5).replace('-','/'):''}`:'지침서 2025';
+  /* 우리 자재 */
+  const OL=getPestList()||[], oi=OL.findIndex(p=>_jarN(p.name)===k||(e&&e.co.some(c=>_jarN(c)===_jarN(p.name)))), op=oi>=0?OL[oi]:null;
+  /* 종신 */
+  const js=e?e.js.slice().sort((a,b)=>_jarEffNum(b.r[11])-_jarEffNum(a.r[11])):[], r0=js[0]&&js[0].r;
+  /* ── 머리말 ── */
+  const kind=(e&&e.kind)||f0._용도&&(f0._용도+'제')||_jarLabelKind(f0['등록번호'])||(op&&op.type)||'';
+  const kindB=kind.includes('제초')?'🌾 제초제':kind.includes('살충')?'🐛 살충제':kind.includes('생장')||kind.includes('생조')?'🌱 생장조정제':'💊 살균제';
+  const aiKo=(e&&e.aiKo)||String(f0._품목명||'').replace(/\s*\S*제$/,'')||(op&&op.active)||'';
+  const aiEn=(e&&e.ai)||f0._일반명||'', cont=(e&&e.content)||f0._주성분함량||'', form=(e&&e.form)||f0._제형||(op&&op.form)||'';
+  const co=f0._회사명||(nb&&nb.mk)||'';
+  /* 작용기작: 코드 → FRAC/IRAC */
+  const FR=(JAR_DATA.frac||[]); const code=String(f0._moa||(e&&e.moa)||'').trim();
+  const moaTxt=code?code.split(/[+,·/\s]+/).filter(Boolean).map(c=>{ const r=FR.find(x=>x[4]===c); return r?`${E(c)} → <b>FRAC ${E(r[2])}</b> <span style="color:#777;">${E(String(r[3]).split(';').pop().trim())}</span>`:/^\d+[a-z]?$/i.test(c)&&kind.includes('살충')?`<b>IRAC ${E(c)}</b>`:E(c); }).join(' · '):(e&&e.frac?`<b>${kind.includes('제초')?'HRAC':'FRAC'} ${E(e.frac)}</b>`:'');
+  const tox=[f0.인축독성||(e&&e.ins&&e.ins[4])||(nb&&nb.t)||'', f0.어독성?('어독성 '+f0.어독성):(e&&e.ins?'어독성 '+e.ins[5]:'')].filter(Boolean).join(' · ');
+  const sysTxt=r0?[r0[14],r0[13]?('내성 '+r0[13]):''].filter(Boolean).join(' · '):'';
+  const useMap=typeof _jarUseMap==='function'?_jarUseMap():{}; let UL=[]; [name,...(e?e.co:[])].forEach(n=>{ const u=useMap[_jarN(n)]; if(u) UL=UL.concat(u); });
+  const days=[...new Map(UL.sort((a,b)=>b.iso.localeCompare(a.iso)).map(u=>[u.iso,u])).values()];
+  const border=kind.includes('제초')?'#8e6c00':kind.includes('살충')?'#1f4e79':'#e67e22';
+  let h=`<div class="jr-card" id="${opt.noId?'':'jr-dict-card'}" style="border-left:4px solid ${border};">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">${badge(kindB,'#555','#f4f4f4','#ddd')}
+      <span style="font-size:17px;font-weight:900;">${E(name)}</span>${o?'<span class="jr-own">보유</span>':''}${nb?`<span class="jr-muted">${E(nb.en)}</span>`:''}${e&&e.co.length?`<span class="jr-muted">같은 제품: ${e.co.map(E).join(', ')}</span>`:''}
+      <span style="margin-left:auto;"></span>
+      ${o?`<button type="button" onclick="event.stopPropagation();jarMatOpenOwn('${_jarN(op?op.name:name)}')" style="border:1.3px solid #2e8b57;background:#f2faf5;color:#2e8b57;border-radius:7px;padding:2px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">🌿 우리 자재 정보</button>`
+        :e?`<button type="button" onclick="event.stopPropagation();jarMatRegister('${e.k}')" style="border:1.3px dashed #2e8b57;background:#fff;color:#2e8b57;border-radius:7px;padding:2px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">＋ 우리 자재로 등록</button>`
+        :L.length?`<button type="button" onclick="event.stopPropagation();jarLabelRegister(decodeURIComponent('${encodeURIComponent(F.key||name).replace(/'/g,'%27')}'))" style="border:1.3px dashed #2e8b57;background:#fff;color:#2e8b57;border-radius:7px;padding:2px 9px;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;">＋ 우리 자재로 등록</button>`:''}</div>
+    <div style="font-size:12.5px;color:#333;margin-top:4px;"><b>${E(aiKo)}</b> ${E(aiEn)} ${E(cont)}${form?' · '+E(form):''}${co?` · <span style="color:#777;">${E(co)}</span>`:''}${nb&&nb.p?` · <span style="color:#777;">포장 ${E(nb.p)}</span>`:''}</div>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:11.5px;margin-top:5px;line-height:1.45;">
+      ${moaTxt?`<span style="color:#8a948a;">작용기작</span><span>${moaTxt}</span>`:''}
+      ${sysTxt?`<span style="color:#8a948a;">이행·내성</span><span>${E(sysTxt)}</span>`:''}
+      ${tox?`<span style="color:#8a948a;">독성</span><span>${E(tox)}</span>`:''}
+      ${f0['등록번호']?`<span style="color:#8a948a;">등록</span><span>${E(f0['등록번호'])}${f0._등록일?' · '+E(String(f0._등록일).replace(/^(\d{4})(\d\d)(\d\d)$/,'$1.$2.$3')):''}</span>`:''}
+      ${op?`<span style="color:#2e8b57;font-weight:700;">우리 자재</span><span>${[op.size,op.realUsage?('실사용 '+op.realUsage):op.usage?('권장 '+op.usage):'',days[0]?('최근 사용 '+days[0].iso.slice(5).replace('-','/')+' '+days[0].area):''].filter(Boolean).map(E).join(' · ')}</span>`:''}
+    </div>`;
+  /* ── 병해별 한 줄 표 ── */
+  const M=new Map(); const get=nm=>{ const c=_disCanon(nm); if(!M.has(c.key)) M.set(c.key,{c,lab:[],nb:[],eff:null,cyc:'',di:-1,reg:false,crops:new Set()}); return M.get(c.key); };
+  L.forEach(r=>{ const g=get(r['적용병해충']); const q=_pgPv(r,L); const meth=String(r['사용방법']||'').replace(/처리/g,'');
+    const t=[meth, q.air?'(항공)':'', r['희석배수']&&r['희석배수']!=='-'?r['희석배수']:'', q.pv?(q.derived?'≈':'')+q.pv+'ml·g/㎡':''].filter(Boolean).join(' ');
+    if(t&&!g.lab.includes(t)) g.lab.push(t); g.reg=true; if(r['작물명']&&r['작물명']!=='잔디') g.crops.add(String(r['작물명']).replace(/^잔디\((.*)\)$/,'$1')); if(r['사용적기']&&!g.when) g.when=r['사용적기']; });
+  if(nb) (nb.u||[]).forEach(u=>{ _disSplit(u[0]).forEach(d=>{ const g=get(d); g.reg=true; const t=u[2]; if(t&&!g.nb.includes(t)) g.nb.push(t); if(!g.nbWhen) g.nbWhen=u[1]; }); });
+  if(e) (e.reg||[]).forEach(x=>{ get(x.rk).reg=true; });
+  js.forEach(x=>{ const g=get(JAR_DATA.d[x.di].t); if(g.eff==null||_jarEffNum(x.r[11])>_jarEffNum(g.eff)){ g.eff=x.r[11]; g.cyc=x.r[12]; g.di=x.di; } });
+  const G=[...M.values()].sort((a,b)=>(b.reg-a.reg)||(_jarEffNum(b.eff)-_jarEffNum(a.eff))||a.c.label.localeCompare(b.c.label,'ko'));
+  if(G.length){
+    const th='background:#eef4ea;color:#1a4a0f;font-size:10.5px;padding:5px 6px;text-align:left;white-space:nowrap;border-bottom:1px solid #d5e3cc;';
+    const td='font-size:11.5px;padding:4px 6px;vertical-align:top;border-bottom:1px solid #eef2ea;';
+    let rows='', sepDone=false;
+    G.forEach(g=>{ if(!g.reg&&!sepDone){ sepDone=true; rows+=`<tr><td colspan="5" style="font-size:10.5px;color:#8a948a;padding:6px 6px 2px;">─ 등록 없음 · 효과 점수만 있는 병해(참고) ─</td></tr>`; }
+      rows+=`<tr style="${g.reg?'':'color:#777;'}"><td style="${td}font-weight:800;color:${g.reg?'#1a4a0f':'#777'};min-width:110px;${g.di>=0?'cursor:pointer;':''}" ${g.di>=0?`onclick="jarPickDis(${g.di})"`:''}>${E(g.c.label)}${g.crops.size?`<div style="font-size:9.5px;color:#8a4b00;font-weight:700;">${E([...g.crops].join('·'))}만</div>`:''}</td>
+        <td style="${td}">${g.lab.length?g.lab.map(t=>`<div style="white-space:nowrap;color:#185FA5;font-weight:700;">${E(t)}</div>`).join(''):(g.reg?'<span style="color:#999;">등록(사용량 미기재)</span>':'<span style="color:#ccc;">–</span>')}${g.when?`<div style="font-size:10px;color:#888;">${E(g.when)}</div>`:''}</td>
+        <td style="${td}white-space:nowrap;">${g.nb.length?E(g.nb.join(' / ')):'<span style="color:#ccc;">–</span>'}</td>
+        <td style="${td}text-align:center;font-weight:800;color:${g.eff!=null?_jarEffCol(g.eff):'#ccc'};">${g.eff!=null?E(g.eff):'–'}</td>
+        <td style="${td}white-space:nowrap;color:#666;">${g.cyc?E(g.cyc)+'일':'<span style="color:#ccc;">–</span>'}</td></tr>`; });
+    h+=`<div class="jr-sec" style="display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap;"><span style="white-space:nowrap;">🦠 병해별 한눈에 <span class="jr-muted" style="font-weight:500;">· ${M.size}종</span></span>
+        <span style="margin-left:auto;font-weight:500;display:flex;flex-wrap:wrap;gap:2px;">${L.length?srcB('등록 사용량 〔'+labSrc+'〕'):''}${nb?srcB('20L당 〔누보〕'):''}${js.length?srcB('효과·주기 〔종신〕'):''}</span></div>
+      <div class="jr-tw"><table style="width:100%;border-collapse:collapse;min-width:520px;"><tr><th style="${th}">병해</th><th style="${th}">등록 사용량 (방법 · 배수 · ㎡당)</th><th style="${th}">물 20L당</th><th style="${th}text-align:center;">효과</th><th style="${th}">주기</th></tr>${rows}</table></div>
+      ${F.note?`<div style="font-size:10.5px;color:#8a4b00;margin-top:3px;">ℹ️ ${E(F.note)}</div>`:''}`;
   }
-  if(typeof _jarUseMap==='function'){ const use=_jarUseMap(); let L=[]; [e.name,...e.co].forEach(n=>{ const u=use[_jarN(n)]; if(u) L=L.concat(u); });
-    const days=[...new Map(L.sort((a,b)=>b.iso.localeCompare(a.iso)).map(u=>[u.iso,u])).values()];
-    h+=`<div class="jr-sec">📋 작업일보 사용 기록</div>`+(days.length?`<div style="display:flex;flex-wrap:wrap;gap:4px;">${days.slice(0,12).map(u=>`<span onclick="jarGoReport(${u.ri})" title="${E(u.area)} ${E(u.amount)}" style="font-size:10.5px;padding:1px 7px;border:1px solid #9cc6ee;border-radius:100px;background:#f0f7ff;color:#185FA5;cursor:pointer;white-space:nowrap;">${E(u.iso.slice(2).replace(/-/g,'.'))} ${E(u.area)}${u.amount?' · '+E(u.amount):''}</span>`).join('')}${days.length>12?`<span class="jr-muted">외 ${days.length-12}일</span>`:''}</div>`:`<div class="jr-muted">사용 기록 없음</div>`); }
-  if(same.length) h+=`<div class="jr-sec">🔁 같은 성분 다른 상표</div><div style="display:flex;flex-wrap:wrap;gap:4px;">${same.map(x=>`<span onclick="jarOpenDrug('${E(x.name).replace(/'/g,"\\'")}')" style="font-size:11px;padding:2px 8px;border:1px solid #dde6ee;border-radius:100px;background:#f8fbff;color:#1f4e79;cursor:pointer;white-space:nowrap;">${E(x.name)}${own.has(x.k)?' ✓':''}</span>`).join('')}</div>`;
+  /* 주의(항상 보임, 한 줄) */
+  if(nb&&nb.w&&nb.w.length) h+=`<div style="font-size:11.5px;color:#b03a2e;background:#fdf3f2;border:1px solid #f1c7c2;border-radius:7px;padding:5px 8px;margin-top:8px;line-height:1.5;">⚠️ <b>주의</b> ${nb.w.map(E).join(' · ')}</div>`;
+  /* 사용 기록 */
+  if(days.length) h+=`<div style="display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:8px;"><span style="font-size:11px;font-weight:800;color:#185FA5;">📋 사용 기록</span>${days.slice(0,6).map(u=>`<span onclick="jarGoReport(${u.ri})" title="${E(u.area)} ${E(u.amount)}" style="font-size:10.5px;padding:1px 7px;border:1px solid #9cc6ee;border-radius:100px;background:#f0f7ff;color:#185FA5;cursor:pointer;white-space:nowrap;">${E(u.iso.slice(2).replace(/-/g,'.'))} ${E(u.area)}${u.amount?' · '+E(u.amount):''}</span>`).join('')}${days.length>6?`<span class="jr-muted">외 ${days.length-6}일</span>`:''}</div>`;
+  /* 접는 팁·기타 */
+  const more=[];
+  if(r0){ const rates=[...new Set(js.map(x=>x.r[8]+x.r[9]))].join(' / '); more.push(`<div>㎡당(종신 권장) <b>${E(rates)}</b>${r0[15]?` · ${E(r0[15])}`:''} ${srcB('종신')}</div>`); if(r0[10]) more.push(`<div>🌐 외국 권장: ${E(r0[10])} ${srcB('종신')}</div>`);
+    if(nb&&nb.r&&rates&&_jarN(rates)!==_jarN(nb.r)) more.push(`<div style="color:#8a4b00;">ℹ️ 사용량 비교 — 종신 ${E(rates)} / 누보 라벨 ${E(nb.r)}</div>`); }
+  if(nb&&nb.ft&&nb.ft.length) more.push(`<div>${nb.ft.map(x=>'• '+E(x)).join('<br>')} ${srcB('누보')}</div>`);
+  if(nb&&nb.us) more.push(`<div>🌐 ${E(nb.us)} ${srcB('누보')}</div>`);
+  if(nb&&nb.u&&nb.u.length) more.push(`<div>누보 라벨 적기·방법: ${nb.u.map(u=>`${E(u[0])} — ${E(u[1])}${u[3]?' ('+E(u[3])+')':''}`).join(' · ')} ${srcB('누보')}</div>`);
+  if(e){ const same=_jarIdx().list.filter(x=>x!==e&&x.aik&&x.aik===e.aik&&!e.co.includes(x.name)).slice(0,20);
+    if(same.length) more.push(`<div>🔁 같은 성분 다른 상표: ${same.map(x=>`<span onclick="jarOpenDrug('${E(x.name).replace(/'/g,"\\'")}')" style="color:#1f4e79;cursor:pointer;text-decoration:underline;">${E(x.name)}${own.has(x.k)?' ✓':''}</span>`).join(', ')}</div>`); }
+  if(more.length) h+=`<details style="margin-top:8px;"><summary style="font-size:11.5px;font-weight:800;color:#555;cursor:pointer;">사용 팁 · 기타 자료 (${more.length})</summary><div style="font-size:11.5px;color:#444;line-height:1.6;margin-top:4px;display:flex;flex-direction:column;gap:4px;">${more.join('')}</div></details>`;
   return h+`</div>`;
 }
+function _jarDrugCard(e,own,opt){ return _jarUCard(e.name,e,own,opt); }
+function jarOpenUCard(name){ const B=document.getElementById('jr-body'); if(!B) return; B.insertAdjacentHTML('afterbegin',_jarUCard(name,_jarEnt(name),_jarOwnSet(),{noId:true})); B.firstElementChild.scrollIntoView({behavior:'smooth',block:'start'});
+  if(typeof labelApiCheckBrand==='function') labelApiCheckBrand(name).then(ch=>{ if(ch){ const c=B.firstElementChild; c.outerHTML=_jarUCard(name,_jarEnt(name),_jarOwnSet(),{noId:true}); } }).catch(()=>{}); }
 function jarGoReport(ri){ try{ const t=[...document.querySelectorAll('.nav-tab')].find(x=>/검색/.test(x.textContent)); if(typeof searchGoEdit==='function'){ searchGoEdit(ri); return; } }catch(e){} }
 function _jarDictHtml(){
   const own=_jarOwnSet(), I=_jarIdx(), K=['전체','살균제','살충제','제초제'];
@@ -21257,10 +21321,26 @@ function jarSearch(q){
   const dis=D.map((d,i)=>({d,i})).filter(x=>has(x.d.t)||has(x.d.en));
   const list=_jarIdx().list.filter(e=>has(e.name)||has(e.ai)||has(e.aiKo)||e.co.some(has)||(e.nb&&(e.nb.u||[]).some(u=>has(u[0]))));
   list.sort((a,b)=>(own.has(b.k)?1:0)-(own.has(a.k)?1:0)||a.name.localeCompare(b.name,'ko'));
-  B.innerHTML=_jarOwnMatchHtml(q)+_jarLabelHtml(q)+`<div class="jr-card"><div class="jr-sec" style="margin-top:0;">🔍 「${_jarE(q)}」 — 병해 ${dis.length} · 약제 ${list.length}</div>
-    ${dis.length?`<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;">${dis.map(x=>`<button class="jr-chip" onclick="jarPickDis(${x.i})">${_jarE(x.d.t)}</button>`).join('')}</div>`:''}
-    ${list.length?_jarDictList(list,own,q):''}</div>
-    ${list.length&&list.length<=3?list.map(e=>_jarDrugCard(e,own,{noId:true})).join(''):''}`;
+  /* 우리 자재·등록 라벨·약제 사전을 상표 하나로 묶음 */
+  const U=new Map(); const add=(nm,e,src)=>{ const kk=e?e.k:_jarN(String(nm).trim().replace(/\s*\(.*?\)\s*/g,'')); if(!U.has(kk)) U.set(kk,{name:e?e.name:String(nm).trim(),e:e||null,src:new Set()}); const u=U.get(kk); if(e&&!u.e){ u.e=e; u.name=e.name; } u.src.add(src); };
+  list.forEach(e=>add(e.name,e,'dict'));
+  (getPestList()||[]).forEach(p=>{ if(has(p.name)||has(p.product)||has(p.active)) add(p.name,_jarEnt(p.name)||_jarEnt(String(p.name).replace(/\s*\(.*?\)\s*/g,'')),'own'); });
+  if(typeof PEST_GUIDE_DATA!=='undefined') Object.keys(PEST_GUIDE_DATA).forEach(n=>{ const f=(PEST_GUIDE_DATA[n]||[])[0]||{}; if(has(n)||has(f._품목명)||has(f._일반명)) add(n,_jarEnt(n),'label'); });
+  const UL=[...U.values()].sort((a,b)=>((own.has(_jarN(b.name))||b.src.has('own'))-(own.has(_jarN(a.name))||a.src.has('own')))||a.name.localeCompare(b.name,'ko'));
+  const disRow=dis.length?`<div class="jr-card"><div class="jr-sec" style="margin-top:0;">🦠 병해 ${dis.length}</div><div style="display:flex;flex-wrap:wrap;gap:5px;">${dis.map(x=>`<button class="jr-chip" onclick="jarPickDis(${x.i})">${_jarE(x.d.t)}</button>`).join('')}</div></div>`:'';
+  if(UL.length===1){ const u=UL[0]; B.innerHTML=disRow+_jarUCard(u.name,u.e,own,{noId:true}); }
+  else if(UL.length){
+    const enc=v=>encodeURIComponent(String(v||'')).replace(/'/g,'%27');
+    const rowsH=UL.slice(0,60).map(u=>{ const e=u.e, F=_pgFind(u.name,e?e.form:''), f=F.rows[0]||{}, isOwn=u.src.has('own')||own.has(_jarN(u.name));
+      const kind=(e&&e.kind)||_jarLabelKind(f['등록번호'])||''; const ai=(e&&e.aiKo)||String(f._품목명||'').replace(/\s*\S*제$/,'');
+      const nDis=new Set([...(F.rows.map(r=>_disCanon(r['적용병해충']).key)),...(e?e.js.map(x=>_disCanon(JAR_DATA.d[x.di].t).key):[])]).size;
+      const bg=[isOwn?'<span class="jr-own">보유</span>':'',F.rows.length?`<span style="font-size:9.5px;font-weight:800;color:#1a4a0f;background:#eaf3de;border-radius:4px;padding:0 4px;">등록${f._src==='api'?'':'(지침서)'}</span>`:'',e&&e.js.length?'<span style="font-size:9.5px;color:#1f4e79;background:#eef5ff;border-radius:4px;padding:0 4px;">종신</span>':'',e&&e.nb?'<span style="font-size:9.5px;color:#8a4b00;background:#fff3e0;border-radius:4px;padding:0 4px;">누보</span>':''].join(' ');
+      const click=e?`jarOpenDrugKey('${e.k}')`:`jarOpenUCard(decodeURIComponent('${enc(u.name)}'))`;
+      return `<tr class="jr-urow" onclick="${click}" style="cursor:pointer;border-bottom:1px solid #eef2ea;"><td style="padding:5px 6px;font-weight:800;white-space:nowrap;">${_jarE(u.name)}</td><td style="padding:5px 6px;font-size:11px;color:#666;white-space:nowrap;">${_jarE(kind)}</td><td style="padding:5px 6px;font-size:11.5px;">${_jarE(ai)}</td><td style="padding:5px 6px;font-size:11px;color:#1a4a0f;white-space:nowrap;">병해 ${nDis}</td><td style="padding:5px 6px;white-space:nowrap;">${bg}</td></tr>`; }).join('');
+    B.innerHTML=disRow+`<div class="jr-card"><div class="jr-sec" style="margin-top:0;">🔍 「${_jarE(q)}」 — 약 ${UL.length}개${UL.length>60?' (앞 60개)':''} <span class="jr-muted" style="font-weight:500;">· 누르면 카드</span></div>
+      <div class="jr-tw"><table style="width:100%;border-collapse:collapse;">${rowsH}</table></div></div>
+      ${UL.length<=3?UL.map(u=>_jarUCard(u.name,u.e,own,{noId:true})).join(''):''}`;
+  } else B.innerHTML=disRow||`<div class="jr-card"><div class="jr-muted">「${_jarE(q)}」 검색 결과 없음</div></div>`;
   document.querySelectorAll('#jr-body tr.jr-row').forEach(tr=>{ const m=(tr.getAttribute('onclick')||'').match(/jarDictSel\('([^']+)'\)/); if(m) tr.setAttribute('onclick',`jarOpenDrugKey('${m[1]}')`); });
 }
 function jarOpenDrugKey(k){ _jarTab='dict'; _jarDict.sel=k; _jarDict.kind='전체'; const q=document.getElementById('jr-q'); if(q) q.value=''; jarRender(); setTimeout(()=>document.getElementById('jr-dict-card')?.scrollIntoView({behavior:'smooth',block:'start'}),30); }
