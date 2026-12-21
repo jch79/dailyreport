@@ -12512,7 +12512,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-21',items:['작성·희석계산의 🏷 라벨(지침서) 팝업 상단에 출처 알약(농식품부 · 종신 · 누보) — 누르면 원자료 팝업이 위에 겹쳐 열리고 닫으면 지침서 팝업으로 돌아옴','희석계산: 「🏷 라벨」 버튼 → 출처 알약(지침서 2026 · 농식품부 · 종신 · 누보) — 지침서 알약은 병해별 표에서 「넣기」 가능, 나머지는 원자료 팝업 · 대상 설명의 「등록 라벨」 → 「지침서 2026」','자료실 약 카드의 「🌿 우리 자재 정보」「＋ 우리 자재로 등록」: 탭을 바꾸지 않고 창만 띄움 — 닫으면 보던 검색 결과·카드 화면 그대로','약 카드 머리에 출처 알약(지침서 2026 · 농식품부 · 종신 · 누보) — 누르면 그 자료의 원래 내용을 팝업으로(지침서·농식품부 등록 표, 종신 카탈로그·적용 리스트, 누보 제품정보·라벨 사용법·국내 등록 목록)','약 카드 병해표: 표 위 출처 표시를 칸 이름으로 옮김 — 「㎡당 · 주기(종신)」「물 20L당(누보)」「효과(종신)」, 농식품부 대조·2026 목록에 없음은 첫 칸 이름 아래에','약 카드 병해표 칸 이름: 「등록 사용량」 → 「지침서 2026 (방법 · 배수 · ㎡당)」 (2026 지침서에 없는 약은 「농식품부」 또는 「지침서 2025」로 표시)','약 카드 병해표: 「적용표 ㎡당·주기」 → 「종신 ㎡당·주기」(출처 종신 카탈로그)로 표기, 중복되던 「주기 〔종신〕」 칸 삭제(효과 점수는 유지) · 자료실·병해별 방제의 〔적용표〕 표기도 〔종신 적용〕으로','등록 사용량 우선순위 변경: 2026 지침서 > 농식품부 API — API는 지침서에 없는 상표(2026 목록에서 빠진 약 등)만 채우고, 두 자료가 있으면 병해별로 대조해 「⚠️ 농식품부 자료와 다름」「농식품부 자료에 없음」「농식품부 자료에만 있음」 표시','내장 농약사용지침서를 2026년판(2026.12.07 기준, 잔디 614개 상표·1,212줄)으로 교체 — ㎡당은 희석배수×살포 물량(또는 면적당 약량)으로 계산, 작용기작 코드 포함(→ FRAC 변환), 등록일·용도 추가 · 2026 목록에 없는 2025 상표 125개는 「지침서 2025 · 2026 목록에 없음」으로 유지','약 카드 병해표: 등록 라벨이 있는 약에서 누보 목록에만 있는 병해는 「⚠️ 누보 목록에만 있음 · 등록 확인 안 됨」으로 표시하고 참고 묶음으로 내림','작용기작 같은 코드 중복 표시 정리(사1+사1 → 사1 한 번) · 등록 사용량: 같은 처리방법·배수는 한 줄로 묶고 ㎡당이 여러 값이면 범위와 살포 물량(물 L/㎡) 표시(예: 관주 2000배 · 0.05~0.5ml·g/㎡ (물 0.1~1L/㎡))']},
+  {date:'2026-12-22',items:['병해 발생 위험 — 합제 판정 개선: 성분마다 같은 병의 단제 효과를 보고 ㎡당 성분량이 단제보다 적으면 감점(80%↑ 그대로 · 50~80% −0.5 · 50%↓ −1), 지침서에 그 병 등록이면 인정 · 합제 점수가 「데이터 부족」이어도 성분별 판정(볼레로 → 피시움은 프로파모카브 기준) · 기준 바로 아래는 「약한 예방」','카드에 합제 성분 줄 + 「🧮 판단 근거」 알약 → 위험도 계산·예방 살포 판정·합제 성분별 단제 대비 성분량(%·몇 % 적게) 팝업','공통 기준에 합제 보정 값 5개 추가']},{date:'2026-12-21',items:['작성·희석계산의 🏷 라벨(지침서) 팝업 상단에 출처 알약(농식품부 · 종신 · 누보) — 누르면 원자료 팝업이 위에 겹쳐 열리고 닫으면 지침서 팝업으로 돌아옴','희석계산: 「🏷 라벨」 버튼 → 출처 알약(지침서 2026 · 농식품부 · 종신 · 누보) — 지침서 알약은 병해별 표에서 「넣기」 가능, 나머지는 원자료 팝업 · 대상 설명의 「등록 라벨」 → 「지침서 2026」','자료실 약 카드의 「🌿 우리 자재 정보」「＋ 우리 자재로 등록」: 탭을 바꾸지 않고 창만 띄움 — 닫으면 보던 검색 결과·카드 화면 그대로','약 카드 머리에 출처 알약(지침서 2026 · 농식품부 · 종신 · 누보) — 누르면 그 자료의 원래 내용을 팝업으로(지침서·농식품부 등록 표, 종신 카탈로그·적용 리스트, 누보 제품정보·라벨 사용법·국내 등록 목록)','약 카드 병해표: 표 위 출처 표시를 칸 이름으로 옮김 — 「㎡당 · 주기(종신)」「물 20L당(누보)」「효과(종신)」, 농식품부 대조·2026 목록에 없음은 첫 칸 이름 아래에','약 카드 병해표 칸 이름: 「등록 사용량」 → 「지침서 2026 (방법 · 배수 · ㎡당)」 (2026 지침서에 없는 약은 「농식품부」 또는 「지침서 2025」로 표시)','약 카드 병해표: 「적용표 ㎡당·주기」 → 「종신 ㎡당·주기」(출처 종신 카탈로그)로 표기, 중복되던 「주기 〔종신〕」 칸 삭제(효과 점수는 유지) · 자료실·병해별 방제의 〔적용표〕 표기도 〔종신 적용〕으로','등록 사용량 우선순위 변경: 2026 지침서 > 농식품부 API — API는 지침서에 없는 상표(2026 목록에서 빠진 약 등)만 채우고, 두 자료가 있으면 병해별로 대조해 「⚠️ 농식품부 자료와 다름」「농식품부 자료에 없음」「농식품부 자료에만 있음」 표시','내장 농약사용지침서를 2026년판(2026.12.07 기준, 잔디 614개 상표·1,212줄)으로 교체 — ㎡당은 희석배수×살포 물량(또는 면적당 약량)으로 계산, 작용기작 코드 포함(→ FRAC 변환), 등록일·용도 추가 · 2026 목록에 없는 2025 상표 125개는 「지침서 2025 · 2026 목록에 없음」으로 유지','약 카드 병해표: 등록 라벨이 있는 약에서 누보 목록에만 있는 병해는 「⚠️ 누보 목록에만 있음 · 등록 확인 안 됨」으로 표시하고 참고 묶음으로 내림','작용기작 같은 코드 중복 표시 정리(사1+사1 → 사1 한 번) · 등록 사용량: 같은 처리방법·배수는 한 줄로 묶고 ㎡당이 여러 값이면 범위와 살포 물량(물 L/㎡) 표시(예: 관주 2000배 · 0.05~0.5ml·g/㎡ (물 0.1~1L/㎡))']},
   {date:'2026-12-20',items:['작성 › 자재 사용 검색: 농약은 우리 자재 밖의 약제 사전(종신·누보·등록)·적용표 약도 찾아 「사전」으로 추가(종류·성분·제형·FRAC·㎡당 사용량 자동 입력)','약 카드 「사용 팁 · 기타 자료」를 처음부터 펼쳐서 표시','〔적용표〕 「잔디병에 따른 살균제 적용 리스트」 책자 자료 추가(병해 24종·약제 76종·542줄): 약 카드 「🦠 병해별 한눈에」에 「적용표 ㎡당·주기」 칸, 머리말 작용기작(FRAC·계통)·이동성 보완, 자료실 검색에 적용표 약제 포함(〔적용표〕 배지), 병해별 방제 탭에 「📘 적용표 약제」 목록','약 카드 통합: 머리말 한 번(성분·제형·회사·작용기작→FRAC·이행·독성·등록·우리 자재) + 「🦠 병해별 한눈에」 표(등록 사용량〔농식품부/지침서〕·20L당〔누보〕·효과·주기〔종신〕를 병해 이름 별칭으로 맞춰 한 줄로) + 주의 한 줄 + 사용 기록 + 접는 「사용 팁·기타」','자료실 검색: 우리 자재·등록 라벨·약제 사전 결과를 상표 하나로 묶은 목록 하나로(보유·등록·종신·누보 배지), 약이 하나만 맞으면 카드만 바로 표시']},
   {date:'2026-12-18',items:['라벨 자료 갱신: 농식품부 API는 첫 구간(0~999)만 동작하고 상표명 조건으로만 찾을 수 있어 「우리 농약」을 상표별로 받도록 변경 · 그 밖의 약은 🏷 라벨 팝업을 처음 열 때 그 상표만 받아 저장 · 워커가 잔디 줄만 걸러 보내도록(turf=1) — 받는 양 대폭 감소(워커 코드 교체 필요) · 서버가 한 번에 1,000건보다 적게 주는 경우 나머지를 건너뛰던 문제(잔디 상표 20개만 받아짐) — 실제 받은 건수만큼 이어 받고, 전체의 95% 미만이면 실패로 알림','라벨 팝업 구성: 위는 📋 등록 정보(농식품부 API, 갱신 전이면 〔지침서 2025〕 표시), 아래는 📚 앱 참고 자료 — 작용기작(API 코드→FRAC·IRAC 대응), 흡수이행(성분별), 효과 점수·주기, 비고, 누보 라벨을 〔종신〕〔누보〕 배지로 구분 · 값이 다르면 ⚠️ 자료 간 차이','라벨 표 위에 약 정보 전체 표시: 품목명·성분(영문)·주성분 함량·제형·용도·작용기작·인축독성·어독성·회사·구분(제조/수입)·등록번호·등록일 · 안전사용시기 값이 있으면 칸 추가(등록일·제조/수입·용도·안전사용시기는 「🔄 라벨 자료 갱신」 후 표시)','자재·자료실 검색에 「🏷 등록 라벨」 묶음: 우리 자재에 없는 약도 상표명·품목명·성분·적용병해로 찾아 🏷 라벨 팝업 확인, 「＋ 우리 자재로 등록」(품목명·제형·종류 자동 입력)','희석계산 임의 자재도 이름이 등록 라벨과 맞으면 「🏷 라벨」 버튼','🏷 라벨 자료 갱신: 농식품부 「병해충별 자재 정보」 API(siena-label 워커 경유, 키는 워커 비밀값)에서 전체를 받아 잔디 등록 줄만 저장 — 자재·자료실 상단 「🔄 라벨 자료 갱신」(기기마다 한 번)','라벨 표 출처에 「농식품부 병해충별 자재 정보 · 갱신일」 표시, 받은 상표는 내장 지침서 자료를 대신함']},
   {date:'2026-12-16',items:['작성 › 자재 사용: 행의 🔍로 상품을 바꾸면 ㎡당 사용량도 새 상품 기본값(실사용량›권장량)으로 바뀜(직접 고친 값도 바뀜, 같은 상품을 다시 고르면 유지)','희석계산: 상표명 옆에 성분명 표시 · 「생조제」를 「생장조정제」와 같은 종류로 보아 ⚠️ 다름 표시 안 함','작성 › 자재 사용 표: 농약 권장사용량 옆 「🏷」 버튼 — 병해별 라벨 사용량 팝업','희석계산: 줄 아래 라벨 칩(📋)과 물량 안내(ℹ️)를 없앰 — 병해별 사용량은 「🏷 라벨」 팝업에서 확인·넣기','희석계산: 표의 「20L당」 칸 삭제(처리할 제품량과 헷갈림) — 물 20L에 섞을 양은 「희석액 ⇄ 처리면적」에서 확인, 희석액 기본값 20L','희석계산 「🏷 라벨」 버튼: 그 약의 병해별 라벨 사용량 표를 팝업으로 보고, 줄마다 「넣기」로 해당 병해 사용량 입력 · ㎡당이 빈 라벨 줄은 물량(1ℓ/㎡)이나 같은 배수 줄로 ≈㎡당 계산 · 무인항공 줄은 「항공용」으로 넣기·칩에서 제외','희석계산 라벨 칩: 희석배수·㎡당이 함께 있는 라벨은 ㎡당 사용량으로 넣음(라벨은 대부분 물 1L/㎡ 관주 기준이라 배수만 넣으면 0.2L/㎡ 살포 시 약량이 1/5로 줄던 문제) · 살포량이 라벨과 다르면 맞는 희석배수 안내','🏷 라벨 사용량: 우리 자재 상세·약제 사전에 병해별로 묶은 라벨 사용량 표(처리방법·희석배수·㎡당·20L당·사용적기·횟수) 추가 — 같은 병해라도 관주·경엽 등 방법별로 줄을 나눔','라벨 연결 보강: 이름 공백·괄호(예: 매끄니(수화제), 몬카트(입상수), 카디스 ) 차이와 한 상표에 제형이 여러 개인 라벨은 우리 제형 기준으로 골라 연결','희석계산 라벨 칩: 같은 사용량끼리 묶고 해당 병해를 함께 표시','희석계산: 자재 아래 「종류·대상」을 등록 라벨 기준으로 표시(우리 자재 정보와 다르면 ⚠️ 표시), 희석배수 없이 ㎡당 사용량만 있는 라벨도 📋 칩으로 선택 가능']},
@@ -21496,7 +21496,7 @@ const DZ_DEF_DIS=[
  {k:'fairy',t:'페어리링',h:'BKZ',jar:'페어리링',cal:['페어리링'],sets:[{s:0.8,f:[{alts:[{v:'tavg5',t:'band',a:15,b:20,c:28,d:32}]},{fl:0.4,alts:[{v:'rain7',t:'r',a:10,b:40}]}]}]},
  {k:'algae',t:'조류',h:'B',jar:'조류',cal:[],sets:[{s:1,f:[{alts:[{v:'tavg5',t:'r',a:16,b:24}]},{alts:[{v:'wet3',t:'r',a:8,b:16}]}]}]},
 ];
-const DZ_DEF_GLOB={calD:1,calL:0.6,calOff:0.15,calNone:0.6,protMin:0.4,protMax:0.7,effMin:3,lookback:35,rainMm:10,rainContact:1.5,rainSys:0.5,alarm:50};
+const DZ_DEF_GLOB={calD:1,calL:0.6,calOff:0.15,calNone:0.6,protMin:0.4,protMax:0.7,effMin:3,lookback:35,cbHi:0.8,cbLo:0.5,cbCut1:0.5,cbCut2:1,regEff:3,rainMm:10,rainContact:1.5,rainSys:0.5,alarm:50};
 /* 누적 위험 지수 기본 사용 병해·기준 (조건이 며칠 이어져야 터지는 병) */
 const _DZ_CUM_DEF={brown:15,pythium:12,prd:15,prr:15,large:15};
 const DZ_CFG_KEY='golf_dz_cfg_v1';
@@ -21537,7 +21537,7 @@ function dzOpenCfg(){
     <div style="margin-top:12px;padding:10px;border:1px solid #e3e8ee;border-radius:10px;background:#f8fbff;">
       <b style="font-size:12.5px;">공통 기준</b>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px 12px;margin-top:6px;font-size:11.5px;">
-        ${[['calD','시기 가중치 — 주 발생기'],['calL','시기 가중치 — 발생 가능'],['calOff','시기 가중치 — 비발생기'],['calNone','시기 가중치 — 달력 없는 병'],['protMin','예방 살포 감소 — 주기 최소 이내 ×'],['protMax','예방 살포 감소 — 주기 최대 이내 ×'],['effMin','예방 인정 효과 점수 (이상)'],['lookback','살포 기록 확인 기간 (일)'],['rainMm','비 — 이 mm마다 약효 경과 +1일'],['rainContact','비 영향 배율 — 접촉형 ×'],['rainSys','비 영향 배율 — 침투이행형 ×'],['alarm','🔔 경보 기준 위험도 (기본)']].map(([k,l])=>`<label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">${l}<input type="number" step="${k==='lookback'||k==='effMin'||k==='rainMm'||k==='alarm'?'0.5':'0.05'}" data-g="${k}" value="${g[k]}" style="width:64px;padding:2px 4px;font-size:12px;"></label>`).join('')}
+        ${[['calD','시기 가중치 — 주 발생기'],['calL','시기 가중치 — 발생 가능'],['calOff','시기 가중치 — 비발생기'],['calNone','시기 가중치 — 달력 없는 병'],['protMin','예방 살포 감소 — 주기 최소 이내 ×'],['protMax','예방 살포 감소 — 주기 최대 이내 ×'],['effMin','예방 인정 효과 점수 (이상)'],['cbHi','합제 — 단제 대비 성분량 이 비율 이상이면 감점 없음'],['cbLo','합제 — 이 비율 이상이면 작은 감점'],['cbCut1','합제 — 작은 감점 (점)'],['cbCut2','합제 — 큰 감점 (점)'],['regEff','합제 — 지침서에 그 병 등록 시 인정 점수'],['lookback','살포 기록 확인 기간 (일)'],['rainMm','비 — 이 mm마다 약효 경과 +1일'],['rainContact','비 영향 배율 — 접촉형 ×'],['rainSys','비 영향 배율 — 침투이행형 ×'],['alarm','🔔 경보 기준 위험도 (기본)']].map(([k,l])=>`<label style="display:flex;align-items:center;justify-content:space-between;gap:6px;">${l}<input type="number" step="${k==='lookback'||k==='effMin'||k==='rainMm'||k==='alarm'||k==='cbCut1'||k==='cbCut2'||k==='regEff'?'0.5':'0.05'}" data-g="${k}" value="${g[k]}" style="width:64px;padding:2px 4px;font-size:12px;"></label>`).join('')}
       </div>
       <div style="display:flex;gap:6px;margin-top:8px;"><button class="btn btn-sm btn-primary" onclick="dzSaveGlob()">공통 기준 저장</button><button class="btn btn-sm" onclick="dzResetGlob()">기본값</button></div>
     </div>
@@ -21703,23 +21703,73 @@ function _dzDisIdx(dz){ if(!dz.jar) return -1; return JAR_DATA.d.findIndex(d=>d.
 /* 최근 예방 살포: 이 병에 효과 3점 이상인 약제를 주기 안에 사용했는지 */
 /* 처리지역 이름 → 초종 구역 (그린=B, 티=K, 페어웨이·러프·법면=Z, 모르면 전체) */
 function _dzAreaZone(a){ a=String(a||''); if(/그린|green/i.test(a)) return 'B'; if(/티|tee/i.test(a)) return 'K'; if(/F\/?W|페어웨이|러프|법면|R\/?H/i.test(a)) return 'Z'; return ''; }
-function _dzProtect(dz,iso,zone){
+function _dzProtect(dz,iso,zone,full){
   if(zone==null) zone=_dzZone;
-  const di=_dzDisIdx(dz); if(di<0||typeof _jarEnt!=='function') return null;
-  let best=null; const all=[]; const G=_dzGlob(), from=_dzAdd(iso,-G.lookback);
+  const di=_dzDisIdx(dz); if(di<0||typeof _jarEnt!=='function') return full?{best:null,all:[],log:[]}:null;
+  let best=null; const all=[], log=[]; const G=_dzGlob(), from=_dzAdd(iso,-G.lookback);
   _dzPestIdx().forEach(P=>{ if(P.ri>iso||P.ri<from) return; if(zone!=='all'&&P.az&&P.az!==zone) return;
-    const it=P.it, e=it.brandName&&_jarEnt(it.brandName); let j=e&&e.js.find(x=>x.di===di&&_jarEffNum(x.r[11])>=G.effMin), via=null;
-    if(!j){ const m=_dzAiMatch(di,e,it); if(m&&_jarEffNum(m.r[11])>=G.effMin){ j=m; const nm=String(m.r[0]).split(/[,，]/)[0].trim(); via=m.comp?`성분 ${m.comp} → ${nm} 기준`:`성분 동일 ${nm} 기준`; } }
+    const it=P.it, e=it.brandName&&_jarEnt(it.brandName); let j=e&&e.js.find(x=>x.di===di&&_jarEffNum(x.r[11])>=G.effMin), via=null, cb=null, weak=false, basis='상표';
+    if(!j){ const m=_dzAiMatch(di,e,it);
+      if(m&&!m.comp&&_jarEffNum(m.r[11])>=G.effMin){ j=m; via=`성분 동일 ${String(m.r[0]).split(/[,，]/)[0].trim()} 기준`; basis='같은 성분'; }
+      else { cb=_dzComboEval(di,e,it);
+        if(cb){ const bs=cb.best, cr=(cb.cRow&&cb.cRow.r)||(e&&e.js[0]&&e.js[0].r)||null, src=bs?bs.s.r:cr;
+          let eff=bs?bs.adj:-1; if(cb.reg) eff=Math.max(eff,G.regEff);
+          if(eff>=G.effMin-1&&src){ const r=src.slice(); r[11]=String(Math.round(eff*10)/10); if(cb.reg&&!bs&&cr) r[12]=cr[12]; j={di,r};
+            weak=eff<G.effMin; basis=cb.reg?'지침서 등록':'합제 성분별';
+            via=cb.reg?`지침서에 이 병 등록`+(bs?` · ${bs.ko} 기준 주기`:''):`${bs.ko} ${_dzG(bs.ai)}g/㎡ · 단제 ${_dzG(bs.sai)}g의 ${Math.round(bs.ratio*100)}%`; } }
+        else if(m&&m.comp&&_jarEffNum(m.r[11])>=G.effMin){ j=m; via=`성분 ${m.comp} → ${String(m.r[0]).split(/[,，]/)[0].trim()} 기준`; basis='성분'; } } }
+    if(cb&&!cb.reg&&!cb.comps.some(c=>c.s)) cb=null; if(cb||j) log.push({iso:P.ri,name:it.brandName||it.product,cb,j,weak,basis,area:P.b.areaName||'',amount:it.amount||'',size:it.size||''});
     if(!j) return;
-    const cyc=String(j.r[12]||'').match(/(\d+)(?:\s*~\s*(\d+))?/); const cmin=cyc?+cyc[1]:14, cmax=cyc?+(cyc[2]||cyc[1]):14;
+    const cyc=String(j.r[12]||'').match(/(\d+)(?:\s*~\s*(\d+))?/); let cmin=cyc?+cyc[1]:14, cmax=cyc?+(cyc[2]||cyc[1]):14; if(weak) cmax=cmin;
     const days=Math.round((new Date(iso)-new Date(P.ri))/864e5);
     /* 실효 경과일 = 경과일 + 비(mm) ÷ rainMm × 약제 이동성 배율 */
     const rain=days>0?_dzRainSum(P.ri,iso):0, rf=_dzMobF(j.r[14],G), ed=Math.round((days+(G.rainMm>0?rain/G.rainMm*rf:0))*10)/10;
-    const rec={iso:P.ri,days,ed,rain,rf,mob:_dzMobL(j.r[14]),cmin,cmax,name:it.brandName,eff:j.r[11],area:P.b.areaName||'',amount:it.amount||'',ai:j.r[1],frac:j.r[4],active:ed<=cmax,date:P.date,bi:P.bi,ii:P.ii,via};
-    all.push(rec); if(ed<=cmax && (!best||P.ri>best.iso)) best=rec; });
-  if(best) best.all=all.sort((a,b)=>b.iso.localeCompare(a.iso));
-  return best;
+    const rec={iso:P.ri,days,ed,rain,rf,mob:_dzMobL(j.r[14]),cmin,cmax,name:it.brandName,eff:j.r[11],area:P.b.areaName||'',amount:it.amount||'',ai:j.r[1],frac:j.r[4],active:ed<=cmax,date:P.date,bi:P.bi,ii:P.ii,via,cb,weak,basis};
+    rec.f=weak?G.protMax:(ed<=cmin?G.protMin:G.protMax); all.push(rec); if(ed<=cmax && (!best||rec.f<best.f||(rec.f===best.f&&P.ri>best.iso))) best=rec; });
+  all.sort((a,b)=>b.iso.localeCompare(a.iso)); if(best) best.all=all;
+  return full?{best,all,log:log.sort((a,b)=>b.iso.localeCompare(a.iso))}:best;
 }
+/* ── 합제: 성분마다 같은 병의 단제(종신 카탈로그) 효과 점수를 보고, ㎡당 성분량이 단제보다 적으면 감점 ── */
+const _dzG=v=>{ v=+v||0; return v>=10?Math.round(v):v>=1?Math.round(v*100)/100:Math.round(v*1000)/1000; };
+const _dzNum=v=>{ const n=parseFloat(String(v==null?'':v).replace(/,/g,'')); return isNaN(n)?0:n; };
+/* 지침서 ㎡당 제품량 — 이 병 줄 우선, 없으면 그 약의 모든 줄 중간값 */
+function _dzLabelDose(name,disT){
+  if(!name||typeof _pgFind!=='function') return null; const F=_pgFind(name,''); const rows=F.rows.filter(r=>r._src!=='api'); if(!rows.length) return null;
+  const ck=_disCanon(disT).key, mine=rows.filter(r=>_disSplit(r['적용병해충']).some(t=>_disCanon(t).key===ck));
+  const pvs=rs=>rs.map(r=>_pgPv(r,rows)).filter(p=>p.pv>0&&!p.air).map(p=>p.pv).sort((a,b)=>a-b);
+  let v=pvs(mine), dis=true; if(!v.length){ v=pvs(rows); dis=false; }
+  return {pv:v.length?v[Math.floor(v.length/2)]:0, dis, key:F.key, reg:mine.length>0, regRows:mine, yr:rows[0]._yr||'2026'};
+}
+function _dzCombParts(e,it){
+  const r=e&&e.js&&e.js[0]&&e.js[0].r;
+  if(r){ const ko=String(r[1]).split(/[,，]/).map(x=>x.trim()).filter(Boolean), en=String(r[3]).split('+').map(x=>x.trim()).filter(Boolean);
+    if(ko.length>1&&ko.length===en.length) return ko.map((k,i)=>({ko:k,en:en[i].replace(/\s*[\d.]+\s*%.*/,'').trim(),pct:_dzNum((en[i].match(/([\d.]+)\s*%/)||[])[1])})); }
+  const g=(typeof _pgRows==='function'?_pgRows(it.brandName||'',it.form||''):[])[0];
+  if(g&&/\+/.test(g._일반명||'')){ const en=String(g._일반명).split('+').map(x=>x.trim()), pm=String(g._주성분함량||'').match(/\(([\d.+\s]+)\)/), pc=pm?pm[1].split('+').map(_dzNum):[];
+    const ko=String(it.product||'').replace(_DZ_FORM_RE,'').replace(/\s+\S*$/,'').split(/[.·,+]/).map(x=>x.trim()).filter(Boolean);
+    if(pc.length===en.length) return en.map((x,i)=>({ko:ko.length===en.length?ko[i]:x,en:x,pct:pc[i]})); }
+  return null;
+}
+function _dzSingleFor(di,enk,kok){ let best=null;
+  JAR_DATA.d[di].r.forEach(r=>{ const re=_jarAiKey(String(r[3]).replace(/\s*[\d.]+%/g,'')), rk=_dzKoAiKey(r[1]); if(re.includes('+')||rk.includes('+')) return;
+    if(((enk&&re===enk)||(kok&&rk===kok))&&(!best||_jarEffNum(r[11])>_jarEffNum(best[11]))) best=r; });
+  return best; }
+const _dzCbMemo=new Map();
+function _dzComboEval(di,e,it){ const G=_dzGlob(), mk=[di,it&&it.brandName,it&&it.product,G.cbHi,G.cbLo,G.cbCut1,G.cbCut2].join('|'); if(_dzCbMemo.has(mk)) return _dzCbMemo.get(mk);
+  const parts=_dzCombParts(e,it); let out=null;
+  if(parts&&parts.length>1){ const D=JAR_DATA.d[di], cL=_dzLabelDose(it.brandName,D.t), cRow=e&&e.js.find(x=>x.di===di), r0=(cRow&&cRow.r)||(e&&e.js[0]&&e.js[0].r);
+    const cDose=cL&&cL.pv?cL.pv:_dzNum(r0&&r0[8]), cSrc=cL&&cL.pv?(cL.dis?'지침서 이 병':'지침서'):(r0?'종신':'');
+    const comps=parts.map(p=>{ const o={...p}, s=_dzSingleFor(di,_jarAiKey(p.en),_dzKoAiKey(p.ko)); if(!s) return o;
+      const sName=String(s[0]).split(/[,，]/)[0].trim(), sPct=_dzNum((String(s[3]).match(/([\d.]+)\s*%/)||[])[1]), sL=_dzLabelDose(sName,D.t);
+      const sDose=sL&&sL.pv?sL.pv:_dzNum(s[8]);
+      o.s={name:sName,names:s[0],pct:sPct,dose:sDose,src:sL&&sL.pv?(sL.dis?'지침서 이 병':'지침서'):'종신',eff:s[11],cyc:s[12],mob:s[14],r:s};
+      o.ai=cDose*p.pct/100; o.sai=sDose*sPct/100; o.ratio=o.ai>0&&o.sai>0?o.ai/o.sai:null; o.eff=_jarEffNum(s[11]);
+      o.cut=o.eff<0||o.ratio==null?0:o.ratio>=G.cbHi?0:o.ratio>=G.cbLo?G.cbCut1:G.cbCut2; o.adj=o.eff<0?-1:Math.round((o.eff-o.cut)*10)/10; return o; });
+    const best=comps.filter(c=>c.s&&c.adj>=0).sort((a,b)=>b.adj-a.adj)[0]||null;
+    out={comps,cDose,cSrc,reg:!!(cL&&cL.reg),regRows:cL?cL.regRows:[],regYr:cL?cL.yr:'',best,cRow,dis:D.t}; }
+  _dzCbMemo.set(mk,out); return out; }
+/* 카드·팝업 공통: 합제 성분 한 줄 요약 */
+function _dzCbLine(cb){ return cb.comps.map(c=>!c.s?`${c.ko} 이 병 자료 없음`:c.eff<0?`${c.ko} 효과 자료 없음`:`${c.ko} ${c.eff}${c.cut?`→${c.adj}`:''} (${_dzG(c.ai)}g/㎡ · 단제 ${_dzG(c.sai)}g의 ${Math.round((c.ratio||0)*100)}%)`).join(' · '); }
 /* 상표명이 종신 카탈로그에 없을 때: 같은 유효성분(조합까지 동일)인 카탈로그 약제의 이 병 효과 점수를 대신 사용 */
 const _DZ_FORM_RE=/(입상수화제|액상수화제|분산성액제|유현탁제|액상현탁제|미탁제|유탁제|수화제|유제|액제|입제|수용제|분제|캡슐현탁제|정제)$/;
 function _dzKoAiKey(s){ return String(s||'').replace(/\(.*?\)/g,'').split(/[,，+.·ㆍ\/]/).map(x=>x.replace(/\s/g,'').replace(_DZ_FORM_RE,'').replace(/[\d.%]+/g,'').replace(/크로/g,'클로').replace(/풀루/g,'플루').replace(/제프$/,'제브').replace(/-/g,'')).filter(x=>x.length>1).sort().join('+'); }
@@ -21800,7 +21850,7 @@ function _dzCalcDis(d,cols,M,iso,zone){
   let acc=0, lastReset=null;
   const risk=cols.map(c=>{ const w=_dzWin(M,c); const [fit]=_dzFit(d,w); fits.push(fit); if(!ok&&_dzSeasonTempOK(d,w,c)) ok=true;
     const rv=Math.round(100*_dzCal(d,c)*fit); rawR.push(rv);
-    const pc=_dzProtect(d,c,zone); pcs.push(pc); const f=(pc&&rv>0)?(pc.ed<=pc.cmin?G.protMin:G.protMax):1; pf.push(pc&&rv>0?f:null);
+    const pc=_dzProtect(d,c,zone); pcs.push(pc); const f=(pc&&rv>0)?(pc.ed<=pc.cmin&&!pc.weak?G.protMin:G.protMax):1; pf.push(pc&&rv>0?f:null);
     /* 누적 위험 지수 (TOM-CAST 방식): 하루 점수 0~4 = 기상 적합도×4 × 시기 가중치, 효과 있는 살포를 한 날 0으로 */
     if(d.cum&&d.cum.on){ const sp=pc?pc.iso:null;
       if(sp&&sp!==lastReset&&sp<=c&&sp>=cols[0]){ acc=0; lastReset=sp; }
@@ -21912,11 +21962,11 @@ function dzRender(force){
       ${x.al.on?`<div style="margin-top:4px;font-size:11px;font-weight:900;color:#fff;background:#c0392b;border-radius:6px;padding:2px 7px;display:inline-block;">🔔 ${x.prot?'기준 초과 (보호 중)':'살포 권장'} <span style="font-weight:500;font-size:10px;">${[x.al.over?`위험도 ${x.score}≥${x.th}`:'',x.al.cumHit?`누적 ${x.cumNow}≥${x.cth}`:''].filter(Boolean).join(' · ')}</span></div>`:x.al.soon?`<div style="margin-top:4px;font-size:10.5px;font-weight:800;color:#a35b00;background:#fff3d6;border:1px solid #f3c58a;border-radius:6px;padding:1px 7px;display:inline-block;">⏰ ${x.al.futOver.length?dl(x.al.futOver[0])+' 위험도 기준('+x.th+') 초과 예상':dl(x.al.futCum[0])+' 누적 기준 도달 예상'}</div>`:''}
       <div style="height:7px;background:#fff;border-radius:4px;margin:5px 0;overflow:hidden;"><div style="width:${x.score}%;height:100%;background:${col};"></div></div>
       <div style="display:flex;flex-wrap:wrap;gap:3px;">${x.why.filter(Boolean).map(t=>`<span style="font-size:10px;padding:0 6px;border-radius:100px;background:#fff;border:1px solid #e3e3e3;color:#444;white-space:nowrap;">${E(t)}</span>`).join('')}<span style="font-size:10px;padding:0 6px;border-radius:100px;background:#fff;border:1px solid #e3e3e3;color:#444;">시기 ${x.cal>=1?'주 발생기':x.cal>=0.6?'발생 가능':'비발생기'}</span></div>
-      ${x.prot?`<div style="font-size:10.5px;color:#1f4e79;margin-top:4px;">🛡️ 예방 중 — ${E(x.prot.name)}(효과 ${E(x.prot.eff)}${x.prot.via?` · ${E(x.prot.via)}`:''}) ${dl(x.prot.iso)} 살포 · D+${x.prot.days}${x.prot.ed>x.prot.days?` · 비 ${Math.round(x.prot.rain)}mm → 실효 D+${x.prot.ed}`:''} / 주기 ${x.prot.cmin}~${x.prot.cmax}일${x.prot.ed>=x.prot.cmin?' · <b style="color:#c0392b;">재살포 시기</b>':''} (위험도 ${x.raw}→${x.score})</div>`:''}
+      ${x.prot?`<div style="font-size:10.5px;color:#1f4e79;margin-top:4px;">🛡️ ${x.prot.weak?'<b style="color:#a35b00;">약한 예방</b>':'예방 중'} — ${E(x.prot.name)}(효과 ${E(x.prot.eff)}${x.prot.via&&!x.prot.cb?` · ${E(x.prot.via)}`:x.prot.cb&&x.prot.cb.reg?' · 지침서에 이 병 등록':''}) ${dl(x.prot.iso)} 살포 · D+${x.prot.days}${x.prot.ed>x.prot.days?` · 비 ${Math.round(x.prot.rain)}mm → 실효 D+${x.prot.ed}`:''} / 주기 ${x.prot.weak?x.prot.cmin+'일까지(약한 예방)':x.prot.cmin+'~'+x.prot.cmax+'일'}${x.prot.ed>=x.prot.cmin?' · <b style="color:#c0392b;">재살포 시기</b>':''} (위험도 ${x.raw}→${x.score})</div>${x.prot.cb?`<div style="font-size:10px;color:#4a6378;margin-top:1px;">🧪 합제 성분: ${E(_dzCbLine(x.prot.cb))}</div>`:''}`:(()=>{ const L=(_dzProtect(x.d,iso,_dzZone,true).log||[]).find(l=>l.cb&&!l.j&&l.iso>=_dzAdd(iso,-21)); return L?`<div style="font-size:10.5px;color:#888;margin-top:4px;">🛡️ ${E(L.name)} ${dl(L.iso)} 살포 — 이 병 예방 인정 안 됨<br><span style="font-size:10px;">🧪 ${E(_dzCbLine(L.cb))}</span></div>`:''; })()}
       ${x.cth!=null?`<div style="font-size:10.5px;color:#6c3483;margin-top:4px;display:flex;align-items:center;gap:5px;" title="하루 점수(0~4)를 더한 값 · 효과 있는 살포를 한 날 0">누적 ${x.cumNow}/${x.cth}<span style="flex:1;height:6px;background:#efe6f5;border-radius:3px;overflow:hidden;"><span style="display:block;height:100%;width:${Math.min(100,x.cumNow/x.cth*100)}%;background:${x.al.cumHit?'#c0392b':'#8e44ad'};"></span></span></div>`:''}
       ${x.fut.length?`<div style="font-size:10.5px;color:#555;margin-top:4px;">앞으로 3일: ${x.fut.map((v,i)=>`<span style="display:inline-block;min-width:34px;text-align:center;margin-right:2px;padding:0 4px;border-radius:5px;background:${_dzCellCol(v)};color:${v>=50?'#fff':'#333'};font-weight:800;">${dl(cols[14+i])} ${v}${x.futRaw[i]!==v?`<span style="font-weight:500;font-size:9px;opacity:.75;"> (${x.futRaw[i]})</span>`:''}</span>`).join('')}</div>`:''}
       ${prods.length?`<div style="font-size:10.5px;color:#2d5016;margin-top:4px;">💊 보유 약제: ${prods.map(L=>`<b>${E(L.names[0])}</b> ${E(L.eff)}`).join(' · ')}</div>`:''}
-      ${di>=0?`<div style="margin-top:5px;"><span onclick="dzDisPop(${di},'drug','${x.d.k}')" style="font-size:10px;padding:2px 7px;border:1px solid #3B6D11;border-radius:5px;background:#fff;color:#3B6D11;cursor:pointer;font-weight:700;">📚 방제 약제 보기</span></div>`:''}
+      <div style="margin-top:5px;display:flex;gap:5px;flex-wrap:wrap;">${di>=0?`<span onclick="dzDisPop(${di},'drug','${x.d.k}')" style="font-size:10px;padding:2px 7px;border:1px solid #3B6D11;border-radius:5px;background:#fff;color:#3B6D11;cursor:pointer;font-weight:700;">📚 방제 약제 보기</span>`:''}<span onclick="dzJudgePop('${x.d.k}')" style="font-size:10px;padding:2px 8px;border:1px solid #1f4e79;border-radius:100px;background:#eef5ff;color:#1f4e79;cursor:pointer;font-weight:800;">🧮 판단 근거</span></div>
     </div>`; };
   /* 히트맵 */
   const head=`<tr><th style="position:sticky;left:0;background:#fff;z-index:1;text-align:left;padding:2px 6px;font-size:10.5px;">병해</th>${cols.map((c,i)=>`<th style="font-size:9.5px;font-weight:${c===iso?900:500};color:${i>13?'#a35b00':c===iso?'#1f4e79':'#888'};padding:1px 0;min-width:24px;${i===14?'border-left:2px dashed #e0a800;':''}">${dl(c)}</th>`).join('')}</tr>`;
@@ -21971,7 +22021,7 @@ function dzShowProt(k){
   const di=_dzDisIdx(dz);
   w.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:520px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:14px 16px;">
     <div style="display:flex;align-items:center;gap:6px;"><b style="font-size:15px;">🛡️ ${E(dz.t)} — 예방 살포 내역</b><button onclick="document.getElementById('dz-prot-pop').remove()" style="margin-left:auto;border:none;background:none;font-size:18px;cursor:pointer;color:#888;">✕</button></div>
-    <div style="font-size:11.5px;color:#555;margin:4px 0 8px;">${dl(iso)} 기준 최근 35일 · ${_dzZone==='all'?'전체 구역':DZ_ZONES[_dzZone]+' 처리지역'} · 이 병에 효과 ${_dzGlob().effMin}점 이상 약제만 (효과 점수·주기 = 자료실 종신 자료 · 카탈로그에 없는 상표는 같은 성분 약제, 혼합제는 성분별 최고 효과 기준)</div>
+    <div style="font-size:11.5px;color:#555;margin:4px 0 8px;">${dl(iso)} 기준 최근 35일 · ${_dzZone==='all'?'전체 구역':DZ_ZONES[_dzZone]+' 처리지역'} · 이 병에 효과 ${_dzGlob().effMin}점 이상 약제만 (효과 점수·주기 = 자료실 종신 자료 · 카탈로그에 없는 상표는 같은 성분 약제, 합제는 성분별 단제 효과를 ㎡당 성분량으로 보정 · 지침서에 그 병 등록이면 인정)</div>
     <div style="padding:8px 10px;border-radius:9px;background:${p.ed>=p.cmin?'#fff1e0':'#eef5ff'};border:1px solid ${p.ed>=p.cmin?'#f3c58a':'#a9c6ea'};font-size:12px;margin-bottom:8px;">
       지금 유효: <a href="javascript:void(0)" onclick="dzDrugPop('${k}','${p.iso}',${p.bi},${p.ii})" style="color:#185FA5;font-weight:800;">${E(p.name)}</a>${p.via?` <span style="font-size:11px;color:#a35b00;">(${E(p.via)})</span>`:''} (효과 ${E(p.eff)}) · ${dl(p.iso)} 살포 · <b>D+${p.days}</b>${p.ed>p.days?` + 비 ${Math.round(p.rain)}mm(${p.mob} ×${p.rf}) → <b>실효 D+${p.ed}</b>`:''} / 주기 ${p.cmin}~${p.cmax}일 ${p.ed>=p.cmin?'→ <b style="color:#c0392b;">재살포 시기</b>':`→ 약 ${Math.max(0,Math.floor(p.cmin-p.ed))}일 더 유효`}</div>
     <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px;"><table style="width:100%;min-width:560px;border-collapse:collapse;font-size:11.5px;word-break:keep-all;">
@@ -21980,6 +22030,43 @@ function dzShowProt(k){
     </table></div>
     <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;">${di>=0?`<button class="btn btn-sm" onclick="dzDisPop(${di},'drug','${k}')">📚 ${E(dz.t)} 방제 약제 보기</button>`:''}<button class="btn btn-sm" onclick="document.getElementById('dz-prot-pop').remove()">닫기</button></div>
   </div>`;
+  document.body.appendChild(w);
+}
+/* ── 🧮 판단 근거: 위험도 계산 + 예방 살포 판정(합제 성분별 · 단제 대비 성분량) ── */
+function dzJudgePop(k){
+  const x=(window._dzLastList||[]).find(v=>v.d.k===k); if(!x) return; const dz=x.d, iso=_dzIsoCur||_dzIso(new Date()), G=_dzGlob();
+  const E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const dl=s=>{ const d=new Date(s+'T00:00:00'); return `${d.getMonth()+1}/${d.getDate()}`; };
+  const P=_dzProtect(dz,iso,_dzZone,true), [lv,col]=_dzLevel(x.score), f=x.raw>0?Math.round(x.score/x.raw*100)/100:1;
+  const th='background:#f3f6f9;font-size:10.5px;padding:4px 5px;text-align:left;white-space:nowrap;border-bottom:1px solid #dde3ea;', td='font-size:11px;padding:4px 5px;border-bottom:1px solid #eef1f4;vertical-align:top;';
+  const sec=t=>`<div style="font-size:12.5px;font-weight:800;color:#1f4e79;margin:12px 0 5px;">${t}</div>`;
+  let h=`<div style="font-size:11.5px;color:#555;">${dl(iso)} 기준 · ${_dzZone==='all'?'전체 구역':E(DZ_ZONES[_dzZone])}</div>`;
+  h+=sec('① 위험도 계산')+`<div style="font-size:12px;line-height:1.8;padding:7px 9px;background:#f8fafc;border-radius:8px;">
+    100 × 시기 <b>${x.cal}</b> (${x.cal>=1?'주 발생기':x.cal>=0.6?'발생 가능':'비발생기'}) × 기상 적합도 <b>${Math.round(x.fit*100)}%</b> = 날씨 위험도 <b>${x.raw}</b><br>
+    ${x.prot?`× 예방 살포 <b>${f}</b> (${x.prot.weak?'약한 예방 — 주기 최소까지 ×'+G.protMax:x.prot.ed<=x.prot.cmin?'주기 최소 이내 ×'+G.protMin:'주기 최대 이내 ×'+G.protMax}) `:'예방 살포 없음 '}→ 최종 <b style="color:${col};">${lv} ${x.score}</b>
+    ${x.why.filter(Boolean).length?`<div style="font-size:10.5px;color:#666;">기상: ${x.why.filter(Boolean).map(E).join(' · ')}</div>`:''}</div>`;
+  const rec=l=>P.all.find(a=>a.iso===l.iso&&a.name===l.name);
+  h+=sec('② 예방 살포 판정')+`<div style="font-size:10.5px;color:#666;margin-bottom:4px;">최근 ${G.lookback}일 · 이 병에 자료가 있는 약제만 · 효과 ${G.effMin}점 이상 = 예방 · ${G.effMin-1}~${G.effMin}점 미만 = 약한 예방(주기 최소까지 ×${G.protMax})</div>`;
+  h+=P.log.length?`<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:520px;"><tr>${['살포일','약제','판정 근거','효과','경과 / 주기','결과'].map(t=>`<th style="${th}">${t}</th>`).join('')}</tr>${P.log.map(l=>{ const r=rec(l);
+      const res=!l.j?'<span style="color:#999;">인정 안 됨</span>':!r||!r.active?'<span style="color:#999;">주기 지남</span>':l.weak?'<b style="color:#a35b00;">약한 예방</b>':'<b style="color:#2d7a1a;">예방</b>';
+      return `<tr><td style="${td}white-space:nowrap;">${dl(l.iso)}</td><td style="${td}"><b>${E(l.name)}</b><div style="font-size:10px;color:#888;">${E(l.area)}</div></td><td style="${td}">${E(l.basis)}${l.cb?'':r&&r.via?`<div style="font-size:10px;color:#888;">${E(r.via)}</div>`:''}</td><td style="${td}text-align:center;">${l.j?E(l.j.r[11]):'–'}</td><td style="${td}white-space:nowrap;">${r?`D+${r.days}${r.ed>r.days?` (실효 ${r.ed})`:''} / ${r.cmin}~${r.cmax}일`:'–'}</td><td style="${td}">${res}</td></tr>`; }).join('')}</table></div>`:'<div style="font-size:11.5px;color:#999;">최근 살포 중 이 병에 효과 자료가 있는 약제가 없습니다.</div>';
+  const seen=new Set(); P.log.filter(l=>l.cb&&!seen.has(l.name)&&seen.add(l.name)).forEach(l=>{ const cb=l.cb;
+    h+=sec(`③ 합제 성분별 — ${E(l.name)}`)+`<div style="font-size:11px;color:#555;margin-bottom:4px;">이 제품 ㎡당 <b>${_dzG(cb.cDose)}ml(g)</b> (${E(cb.cSrc)} 기준) · 지침서 「${E(dz.t)}」 등록: ${cb.reg?`<b style="color:#2d7a1a;">있음</b> → 최소 ${G.regEff}점 인정`:'없음'}</div>
+    <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;min-width:620px;"><tr>${['성분','함량','㎡당 성분','비교 단제','단제 ㎡당 성분','단제 대비','단제 효과','보정 효과','주기 · 이동성'].map(t=>`<th style="${th}">${t}</th>`).join('')}</tr>
+    ${cb.comps.map(c=>!c.s?`<tr><td style="${td}"><b>${E(c.ko)}</b></td><td style="${td}">${c.pct}%</td><td style="${td}">${_dzG(cb.cDose*c.pct/100)}g</td><td style="${td}color:#999;" colspan="6">종신 카탈로그에 이 병의 ${E(c.ko)} 단제 없음 — 이 병에는 효과 판단 안 함</td></tr>`:
+      `<tr><td style="${td}"><b>${E(c.ko)}</b></td><td style="${td}">${c.pct}%</td><td style="${td}"><b>${_dzG(c.ai)}g</b></td><td style="${td}">${E(c.s.name)} ${c.s.pct}%<div style="font-size:10px;color:#888;">㎡당 ${_dzG(c.s.dose)}ml(g) · ${E(c.s.src)}</div></td><td style="${td}">${_dzG(c.sai)}g</td>
+       <td style="${td}white-space:nowrap;">${c.ratio==null?'–':`<b style="color:${c.ratio>=G.cbHi?'#2d7a1a':c.ratio>=G.cbLo?'#a35b00':'#c0392b'};">${Math.round(c.ratio*100)}%</b>${c.ratio<1?`<div style="font-size:10px;color:#888;">${Math.round((1-c.ratio)*100)}% 적게</div>`:''}`}</td>
+       <td style="${td}text-align:center;">${E(c.s.eff)}</td><td style="${td}text-align:center;"><b>${c.adj<0?'–':c.adj}</b>${c.cut?`<div style="font-size:10px;color:#a35b00;">−${c.cut}</div>`:''}</td><td style="${td}">${E(c.s.cyc||'')}일<div style="font-size:10px;color:#888;">${E(_dzMobL(c.s.mob))}</div></td></tr>`).join('')}</table></div>
+    <div style="font-size:10.5px;color:#666;margin-top:4px;line-height:1.6;">· 단제 대비 = 이 제품 ㎡당 성분 ÷ 단제를 라벨대로 썼을 때 ㎡당 성분 (같은 병 지침서 사용량 우선, 없으면 종신 카탈로그 ㎡당)<br>
+    · 보정: ${Math.round(G.cbHi*100)}% 이상 감점 없음 · ${Math.round(G.cbLo*100)}~${Math.round(G.cbHi*100)}% −${G.cbCut1}점 · ${Math.round(G.cbLo*100)}% 미만 −${G.cbCut2}점 → 성분 중 <b>가장 높은 보정 효과</b>로 판정(점수를 더하지 않음)<br>
+    · 주기·비 영향은 그 판정 성분의 단제 기준 · ml≈g 근사 · 실제 살포 물량은 반영하지 않음</div>
+    ${cb.reg?`<div style="font-size:10.5px;color:#2d5016;margin-top:4px;">📗 지침서 ${E(cb.regYr)}: ${cb.regRows.map(r=>`${E(r['적용병해충'])} ${E(r['희석배수'])} ${E(r['사용방법'])}`).join(' · ')}</div>`:''}`; });
+  h+=`<div style="font-size:10px;color:#999;margin-top:10px;">기준값은 ⚙️ 설정 › 공통 기준에서 바꿀 수 있습니다 · 효과 점수·주기 = 종신 카탈로그 · 사용량 = 농약사용지침서</div>`;
+  document.getElementById('dz-judge-pop')?.remove(); const w=document.createElement('div'); w.id='dz-judge-pop';
+  w.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10060;display:flex;align-items:center;justify-content:center;padding:12px;';
+  w.onclick=ev=>{ if(ev.target===w) w.remove(); };
+  w.innerHTML=`<div style="background:#fff;border-radius:14px;max-width:760px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);padding:12px 14px;">
+    <div style="display:flex;align-items:center;gap:6px;"><b style="font-size:15px;">🧮 ${E(dz.t)} — 판단 근거</b><button onclick="document.getElementById('dz-judge-pop').remove()" style="margin-left:auto;border:none;background:#eee;border-radius:7px;padding:3px 10px;cursor:pointer;">✕</button></div>${h}</div>`;
   document.body.appendChild(w);
 }
 /* 예방 살포 팝업에서 약제를 누르면: 약제 정보 + 같은 날 같이 뿌린 비료·농약 */
