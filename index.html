@@ -8447,10 +8447,10 @@ function renderStats(){
         const planCell=()=>{
           if(d<_planToday) return`<td style="min-width:26px;max-width:32px;padding:1px;text-align:center;border:1px solid #e0e0e0;background:${isWk?C_WEEKEND:'#fafafa'};"></td>`;
           const pl=regPlanGet(name,d);
-          if(pl==='off') planOff++; else if(pl==='leave') planLeave++; else if(pl==='half') planLeave+=0.5;
+          if(pl==='off') planOff++; else if(pl==='halfoff') planOff+=0.5; else if(pl==='leave') planLeave++; else if(pl==='half') planLeave+=0.5;
           const c=pl==='leave'?C_LEAVE:pl==='half'?'#d35400':C_OFF;
-          return`<td title="${d} ${pl?(pl==='leave'?'연차 계획':pl==='half'?'반차 계획':'휴무 계획')+' · 클릭하여 변경':'클릭하면 휴무→연차→반차→없음 순으로 계획 표시'}" onclick="toggleRegPlan('${nameEscClick}','${d}')" style="cursor:pointer;min-width:26px;max-width:32px;padding:1px;text-align:center;border:1px solid #e0e0e0;background:${pl?(pl==='leave'?'#faf4fd':'#fff5f5'):(isWk?C_WEEKEND:'#fafafa')};">
-            ${pl?`<div style="width:14px;height:14px;border-radius:3px;border:1.5px dashed ${c};margin:auto;display:flex;align-items:center;justify-content:center;background:#fff;"><span style="font-size:8.5px;color:${c};font-weight:800;">${pl==='half'?'반':pl==='leave'?'연':'휴'}</span></div>`:''}
+          return`<td title="${d} ${pl?(pl==='leave'?'연차 계획':pl==='half'?'반차 계획(연차 0.5)':pl==='halfoff'?'반휴 계획(휴무 0.5)':'휴무 계획')+' · 클릭하여 변경':'클릭하면 휴무→연차→반차→반휴→없음 순으로 계획 표시'}" onclick="toggleRegPlan('${nameEscClick}','${d}')" style="cursor:pointer;min-width:26px;max-width:32px;padding:1px;text-align:center;border:1px solid #e0e0e0;background:${pl?(pl==='leave'?'#faf4fd':'#fff5f5'):(isWk?C_WEEKEND:'#fafafa')};">
+            ${pl?`<div style="width:14px;height:14px;border-radius:3px;border:1.5px dashed ${c};margin:auto;display:flex;align-items:center;justify-content:center;background:#fff;"><span style="font-size:${pl==='halfoff'?'7':'8.5'}px;color:${c};font-weight:800;letter-spacing:-.5px;">${pl==='half'?'반':pl==='leave'?'연':pl==='halfoff'?'반휴':'휴'}</span></div>`:''}
           </td>`;
         };
         if(!rec) return planCell();
@@ -11180,7 +11180,7 @@ function regPlanGet(name,d){ return getRegPlans()[name+'|'+d]||''; }
 function toggleRegPlan(name,d){
   if(!guardSectionEdit('workers')) return;
   const P=getRegPlans(), k=name+'|'+d, cur=P[k]||'';
-  const next=cur===''?'off':cur==='off'?'leave':cur==='leave'?'half':'';
+  const next=cur===''?'off':cur==='off'?'leave':cur==='leave'?'half':cur==='half'?'halfoff':'';
   if(next) P[k]=next; else delete P[k];
   /* 지난 날짜의 계획은 정리(기록 기준으로 바뀌므로 보관할 필요 없음) */
   const t=new Date(); t.setDate(t.getDate()-1); const cut=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
@@ -11188,15 +11188,17 @@ function toggleRegPlan(name,d){
   localStorage.setItem(REG_PLAN_KEY, JSON.stringify(P));
   if(typeof fbSaveSharedSettings==='function') setTimeout(fbSaveSharedSettings,300);
   if(typeof renderStats==='function') renderStats();
-  showToast(next?`${name} ${d.slice(5).replace('-','/')} ${next==='leave'?'연차':next==='half'?'반차':'휴무'} 계획 표시`:`${name} ${d.slice(5).replace('-','/')} 계획 해제`);
+  showToast(next?`${name} ${d.slice(5).replace('-','/')} ${next==='leave'?'연차':next==='half'?'반차':next==='halfoff'?'반휴(반일 휴무)':'휴무'} 계획 표시`:`${name} ${d.slice(5).replace('-','/')} 계획 해제`);
 }
 
 /* ── 휴무·연차 계획 일괄 입력 (엑셀 예상표 붙여넣기) ──
    엑셀에서 「성명 + 1일~말일」 칸을 복사해 붙여넣으면, 그 달의 계획으로 한꺼번에 등록(해당 직원의 그 달 기존 계획은 교체).
    칸 값: 「휴」=휴무, 「연」=연차, 빈칸=없음. 성명은 앱의 정규직 이름(예: 「조창호 과장」)과 앞부분이 같으면 자동으로 맞춤 */
 const REG_PLAN_PRESET_2026_11="이상기\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t휴\t\n김택진\t\t\t\t\t\t\t휴\t휴\t휴\t휴\t\t\t\t\t\t\t\t휴\t\t\t\t휴\t\t\t\t\t\t\t휴\t\n조창호\t휴\t\t\t\t\t\t휴\t휴\t연\t연\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t\t\n김완\t\t휴\t\t\t\t\t\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\n박진영\t휴\t\t\t\t\t\t휴\t휴\t휴\t연\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\n박형근\t\t\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t휴\t\t\t\t\t휴\t휴\t\t휴\t휴\t\t\t\t\t\t\n정진명\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\n허문희\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t\t\t\t\t휴\t휴\t휴\t휴\t\n정진호\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\n안지환\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t\t\n박진서\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\n손준규\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t";
-const REG_PLAN_PRESET_2026_12="이상기\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t휴\t\t휴\t\t\t휴\t\n김택진\t휴\t휴\t휴\t\t\t\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t휴\t휴\t\t\t\t\t\n조창호\t\t\t\t\t휴\t\t\t\t휴\t\t\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t휴\n김완\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t휴\t연\t연\n박진영\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\n박형근\t\t\t\t휴\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t연\t\t\t\t\n정진명\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\n허문희\t반\t\t\t\t\t\t휴\t휴\t휴\t\t\t\t휴\t\t\t\t\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t\t\n정진호\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\n안지환\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\n박진서\t휴\t휴\t\t\t\t\t\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t\t\t\t휴\t휴\t휴\t\t\t\t\t연\n손준규\t\t\t\t\t휴\t휴\t\t\t\t\t\t\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t\t\t휴\t휴\t\t\t\t";
-const REG_PLAN_PRESETS={'2026-11':REG_PLAN_PRESET_2026_11,'2026-12':REG_PLAN_PRESET_2026_12};   /* 받은 예상표 */
+const REG_PLAN_PRESET_2026_12="이상기						휴							휴	휴						휴				휴	휴	연	휴	연	연	연	연\n김택진	휴	휴	휴										휴			연				휴				연	휴	연	휴	연	연	연	연\n조창호					휴			반	휴	연	연	휴	휴						휴	휴				연	연	휴	연	연	연	연	연\n김완						휴		반	연	연		휴	휴			연				휴						연	휴	휴	휴	연	연\n박진영					휴	휴		반	연	휴		휴							휴					연	연		휴	휴	연	연	연\n박형근				휴	휴	휴			연	연			휴			연			휴	휴				연	연	휴	연	연	연	연	연\n정진명				휴						휴	휴						휴	휴						연	휴	휴			연	연	연\n허문희	반						휴	휴	휴				휴			휴		휴						휴	연	연	연	연	연	연	연\n정진호						휴			휴	연			휴						휴	휴						휴	휴	연	연	연	\n안지환				휴						휴	휴							휴	휴						휴	휴	연	연			연\n박진서	휴	휴			연			휴	연						휴	연								휴	휴	휴	연	연	연	연	연\n손준규						휴		반		반		휴	휴			연			휴	휴						휴	휴	연	연	연	연";   /* 12월 확정 휴무표(12/24 받음) */
+const REG_PLAN_PRESET_2027_01="이상기	휴	휴	휴		휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴\n김택진	휴	휴	휴		휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴\n조창호	휴	휴	휴		휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴\n김완	휴	휴	휴		휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	연	휴	연	연	연	연\n박진영	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	연	연	연	연\n박형근	휴	휴	휴		휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	연	연	연	연	연\n정진명	휴	휴	휴		휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	연	연\n허문희	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	연	연	연\n정진호	휴	휴	휴						휴	휴						휴	휴						휴	휴						연	연\n안지환	휴	휴	휴			휴				휴			휴				휴			휴				휴			연				연\n박진서	휴	휴	휴		휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	연	휴	휴	연	연	연	연	연\n손준규	휴	휴	휴		휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	휴	연	연	연	연	연	연	연	연";
+const REG_PLAN_PRESET_2027_02="이상기	휴	휴	휴	휴	휴	휴	휴	휴	휴					휴							휴							휴\n김택진	휴	휴	휴	휴	휴	휴	휴	휴	휴					휴	휴					휴								휴\n조창호	휴	휴	휴	휴	휴	휴	휴	휴	휴				휴							휴							휴	휴\n김완	연	연	연	연	연	연	연	연	연				휴	휴	휴				반휴	휴	휴	휴					휴	휴\n박진영	휴	휴	휴	연	연	연	연	연	연					휴						휴	휴						휴	휴\n박형근	휴	휴	휴	휴	연	연	연	연	연				연	휴					반휴	연	휴						휴	휴\n정진명	휴	연	연	연	연	연	연	연	연		휴	휴						휴	휴					반휴	휴	휴	휴	\n허문희	휴	휴	휴	휴	연	연	연	연	연					휴					휴					반휴	휴	휴		\n정진호					반휴	연	연	휴	휴				휴	휴						휴	휴						휴	휴\n안지환			휴			휴	휴		휴					휴	휴				휴							휴		\n박진서	휴	연	연	연	연	연	연	연	연							휴	휴	휴	휴	휴						휴	휴	\n손준규	휴	휴	연	연	연	연	연	연	연				휴	휴						휴	휴					반휴	휴	휴";
+const REG_PLAN_PRESETS={'2026-11':REG_PLAN_PRESET_2026_11,'2026-12':REG_PLAN_PRESET_2026_12,'2027-01':REG_PLAN_PRESET_2027_01,'2027-02':REG_PLAN_PRESET_2027_02};   /* 받은 예상표 */
 /* 12월 확정 휴무표 반영(1회): 박형근 대리 — 예상표(12·18일 휴) → 확정표(4·5·6·13·19·20·26일 휴, 27일 연).
    예전 예상표 그대로인 경우에만 바꿈(직접 고친 경우는 건드리지 않음). 클라우드 설정이 나중에 내려와도 다시 확인 */
 function _regFixPlan202612(){
@@ -11218,6 +11220,24 @@ function _regFixPlan202612(){
   }catch(e){}
 }
 [1500,6000,15000,40000].forEach(t=>setTimeout(_regFixPlan202612,t));
+/* 12월 확정 · 1월 · 2월 휴무표 자동 반영(1회) — 수정 권한이 있는 계정이 열 때 그 달 계획을 표 그대로 교체하고 클라우드에 저장.
+   이미 표와 같으면 건너뜀. 지난 날짜 계획은 표시·집계에 쓰이지 않음 */
+function _regPresetApply(ym){
+  const t=REG_PLAN_PRESETS[ym]; if(!t) return 0; const [y,m]=ym.split('-').map(Number), nd=new Date(y,m,0).getDate(), known=_regKnownNames(), P=getRegPlans(); let ch=0;
+  t.split('\n').forEach(line=>{ const c=line.split('\t'), nm=_regMatchName(c[0],known); if(!nm) return;
+    const want={}; for(let d=1;d<=nd;d++){ const v=String(c[d]||'').trim(); const k=v==='반휴'?'halfoff':v.startsWith('연')?'leave':v.startsWith('반')?'half':v.startsWith('휴')?'off':''; if(k) want[`${nm}|${ym}-${String(d).padStart(2,'0')}`]=k; }
+    const pre=nm+'|'+ym+'-', cur=Object.keys(P).filter(k=>k.startsWith(pre)), same=cur.length===Object.keys(want).length&&cur.every(k=>P[k]===want[k]);
+    if(same) return; cur.forEach(k=>delete P[k]); Object.assign(P,want); ch++; });
+  if(ch) localStorage.setItem(REG_PLAN_KEY,JSON.stringify(P)); return ch; }
+function _regPresetAuto(){ try{
+  if(localStorage.getItem('golf_regpreset_2612_2702c')==='1') return;
+  if(typeof _fbUser==='undefined'||!_fbUser||!(_fbRole==='admin'||_fbRole==='member'||(_fbRole==='partial'&&canEditSection('workers')))) return;
+  if(_regKnownNames().length<5) return;
+  const n=['2026-12','2027-01','2027-02'].reduce((a,ym)=>a+_regPresetApply(ym),0);
+  localStorage.setItem('golf_regpreset_2612_2702c','1');
+  if(n){ if(typeof fbSaveSharedSettings==='function') setTimeout(fbSaveSharedSettings,500); if(typeof renderStats==='function'&&document.getElementById('panel-stats')?.classList.contains('active')) renderStats(); showToast(`📋 12월(확정)·1월·2월 휴무표 반영 — ${n}명분 계획 교체`,4000); }
+}catch(e){} }
+[8000,20000,45000].forEach(t=>setTimeout(_regPresetAuto,t));
 function _regKnownNames(){
   const set=new Set(); gd().forEach(r=>(r.workers||[]).forEach(w=>{ if(w.type==='정규직'&&w.name) set.add(w.name); }));
   Object.keys(getRegPlans()).forEach(k=>set.add(k.split('|')[0])); return [...set];
@@ -11264,9 +11284,9 @@ function _regPlanParse(){
     if(!line.trim()) return;
     const cells=line.split('\t');
     let idx=-1, nm='';
-    for(let i=0;i<cells.length;i++){ const c=cells[i].trim(); if(!c||/^(휴|연|반|\d+(\.\d+)?)$/.test(c)) continue; const mt=_regMatchName(c,known); if(mt){ idx=i; nm=mt; break; } }
-    if(idx<0){ const c=(cells.find(x=>x.trim()&&!/^(휴|연|반|\d+(\.\d+)?)$/.test(x.trim()))||'').trim(); if(!c) return; idx=cells.indexOf(cells.find(x=>x.trim()===c)); nm=c; bad.push(c); }
-    const days={}; for(let d=1;d<=nd;d++){ const v=String(cells[idx+d]||'').trim(); if(v.startsWith('연')) days[d]='leave'; else if(v.startsWith('반')) days[d]='half'; else if(v.startsWith('휴')) days[d]='off'; }
+    for(let i=0;i<cells.length;i++){ const c=cells[i].trim(); if(!c||/^(휴|연|반|반휴|\d+(\.\d+)?)$/.test(c)) continue; const mt=_regMatchName(c,known); if(mt){ idx=i; nm=mt; break; } }
+    if(idx<0){ const c=(cells.find(x=>x.trim()&&!/^(휴|연|반|반휴|\d+(\.\d+)?)$/.test(x.trim()))||'').trim(); if(!c) return; idx=cells.indexOf(cells.find(x=>x.trim()===c)); nm=c; bad.push(c); }
+    const days={}; for(let d=1;d<=nd;d++){ const v=String(cells[idx+d]||'').trim(); if(v==='반휴') days[d]='halfoff'; else if(v.startsWith('연')) days[d]='leave'; else if(v.startsWith('반')) days[d]='half'; else if(v.startsWith('휴')) days[d]='off'; }
     rows.push({name:nm,days});
   });
   return {ym,rows,bad,nd};
@@ -11276,8 +11296,8 @@ function regPlanImportPreview(){
   const P=_regPlanParse();
   if(!P.rows.length){ el.innerHTML='<span style="color:#999;">붙여넣은 내용이 없습니다</span>'; return; }
   el.innerHTML=`<div style="font-weight:800;color:#234;margin-bottom:4px;">${P.ym.replace('-','년 ')}월 · ${P.rows.length}명</div>`+P.rows.map(r=>{
-    const off=Object.entries(r.days).filter(([,v])=>v==='off').map(([d])=>d), lv=Object.entries(r.days).filter(([,v])=>v==='leave').map(([d])=>d), hf=Object.entries(r.days).filter(([,v])=>v==='half').map(([d])=>d);
-    return `<div>· <b>${skEsc?skEsc(r.name):r.name}</b> — 휴 ${off.length}일${off.length?` (${off.join(',')})`:''}${lv.length?` · <span style="color:#8e44ad;">연 ${lv.length}일 (${lv.join(',')})</span>`:''}${hf.length?` · <span style="color:#d35400;">반 ${hf.length}회 (${hf.join(',')})</span>`:''}</div>`; }).join('')
+    const off=Object.entries(r.days).filter(([,v])=>v==='off').map(([d])=>d), lv=Object.entries(r.days).filter(([,v])=>v==='leave').map(([d])=>d), hf=Object.entries(r.days).filter(([,v])=>v==='half').map(([d])=>d), ho=Object.entries(r.days).filter(([,v])=>v==='halfoff').map(([d])=>d);
+    return `<div>· <b>${skEsc?skEsc(r.name):r.name}</b> — 휴 ${off.length}일${off.length?` (${off.join(',')})`:''}${lv.length?` · <span style="color:#8e44ad;">연 ${lv.length}일 (${lv.join(',')})</span>`:''}${hf.length?` · <span style="color:#d35400;">반차 ${hf.length}회 (${hf.join(',')})</span>`:''}${ho.length?` · <span style="color:#c0392b;">반휴 ${ho.length}회 (${ho.join(',')})</span>`:''}</div>`; }).join('')
     +(P.bad.length?`<div style="color:#c0392b;margin-top:4px;">⚠️ 앱 기록에 없는 이름: ${P.bad.join(', ')} — 이 이름 그대로 등록됩니다</div>`:'');
 }
 function applyRegPlanImport(){
@@ -12513,7 +12533,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-22',items:['병해 발생 위험 팝업 정리: 병해 하나 = 팝업 하나(🧮 판단 · 🦠 병해 정보 · 💊 방제 약제 · ⚙️ 기준 탭) — 카드 병해명·판단 근거·방제 약제 보기·위험도 추이 병해명·칸이 모두 같은 팝업으로 · 상단 한 줄 결론 · 판단 탭에 날짜 줄(14일)·예방 살포 판정(약제 → 같이 뿌린 자재, 합제 🧪 성분 펼치기)·이 병 실제 숫자로 계산 과정 · 예방 살포 내역/칸 정보/병해 기준 팝업 없앰','병해 발생 위험 — 합제 판정 개선: 성분마다 같은 병의 단제 효과를 보고 ㎡당 성분량이 단제보다 적으면 감점(80%↑ 그대로 · 50~80% −0.5 · 50%↓ −1), 지침서에 그 병 등록이면 인정 · 합제 점수가 「데이터 부족」이어도 성분별 판정(볼레로 → 피시움은 프로파모카브 기준) · 기준 바로 아래는 「약한 예방」','카드에 합제 성분 줄 + 「🧮 판단 근거」 알약 → 위험도 계산·예방 살포 판정·합제 성분별 단제 대비 성분량(%·몇 % 적게) 팝업','공통 기준에 합제 보정 값 5개 추가']},{date:'2026-12-21',items:['작성·희석계산의 🏷 라벨(지침서) 팝업 상단에 출처 알약(농식품부 · 종신 · 누보) — 누르면 원자료 팝업이 위에 겹쳐 열리고 닫으면 지침서 팝업으로 돌아옴','희석계산: 「🏷 라벨」 버튼 → 출처 알약(지침서 2026 · 농식품부 · 종신 · 누보) — 지침서 알약은 병해별 표에서 「넣기」 가능, 나머지는 원자료 팝업 · 대상 설명의 「등록 라벨」 → 「지침서 2026」','자료실 약 카드의 「🌿 우리 자재 정보」「＋ 우리 자재로 등록」: 탭을 바꾸지 않고 창만 띄움 — 닫으면 보던 검색 결과·카드 화면 그대로','약 카드 머리에 출처 알약(지침서 2026 · 농식품부 · 종신 · 누보) — 누르면 그 자료의 원래 내용을 팝업으로(지침서·농식품부 등록 표, 종신 카탈로그·적용 리스트, 누보 제품정보·라벨 사용법·국내 등록 목록)','약 카드 병해표: 표 위 출처 표시를 칸 이름으로 옮김 — 「㎡당 · 주기(종신)」「물 20L당(누보)」「효과(종신)」, 농식품부 대조·2026 목록에 없음은 첫 칸 이름 아래에','약 카드 병해표 칸 이름: 「등록 사용량」 → 「지침서 2026 (방법 · 배수 · ㎡당)」 (2026 지침서에 없는 약은 「농식품부」 또는 「지침서 2025」로 표시)','약 카드 병해표: 「적용표 ㎡당·주기」 → 「종신 ㎡당·주기」(출처 종신 카탈로그)로 표기, 중복되던 「주기 〔종신〕」 칸 삭제(효과 점수는 유지) · 자료실·병해별 방제의 〔적용표〕 표기도 〔종신 적용〕으로','등록 사용량 우선순위 변경: 2026 지침서 > 농식품부 API — API는 지침서에 없는 상표(2026 목록에서 빠진 약 등)만 채우고, 두 자료가 있으면 병해별로 대조해 「⚠️ 농식품부 자료와 다름」「농식품부 자료에 없음」「농식품부 자료에만 있음」 표시','내장 농약사용지침서를 2026년판(2026.12.07 기준, 잔디 614개 상표·1,212줄)으로 교체 — ㎡당은 희석배수×살포 물량(또는 면적당 약량)으로 계산, 작용기작 코드 포함(→ FRAC 변환), 등록일·용도 추가 · 2026 목록에 없는 2025 상표 125개는 「지침서 2025 · 2026 목록에 없음」으로 유지','약 카드 병해표: 등록 라벨이 있는 약에서 누보 목록에만 있는 병해는 「⚠️ 누보 목록에만 있음 · 등록 확인 안 됨」으로 표시하고 참고 묶음으로 내림','작용기작 같은 코드 중복 표시 정리(사1+사1 → 사1 한 번) · 등록 사용량: 같은 처리방법·배수는 한 줄로 묶고 ㎡당이 여러 값이면 범위와 살포 물량(물 L/㎡) 표시(예: 관주 2000배 · 0.05~0.5ml·g/㎡ (물 0.1~1L/㎡))']},
+  {date:'2026-12-24',items:['정규직 휴무·연차 계획: 12월 확정표 · 2027년 1월 · 2월 휴무표 반영(수정 권한 계정으로 열면 자동 1회, 「휴무·연차 계획 일괄 입력」에서 달을 고르면 표가 채워짐)','휴무표의 「반」은 반차(연차 0.5일), 「반휴」는 반일 휴무(휴무 0.5일)로 등록 — 엑셀 휴무표 집계와 같게 · 통계 칸 클릭 순서 휴무→연차→반차→반휴→없음']},{date:'2026-12-22',items:['병해 발생 위험 팝업 정리: 병해 하나 = 팝업 하나(🧮 판단 · 🦠 병해 정보 · 💊 방제 약제 · ⚙️ 기준 탭) — 카드 병해명·판단 근거·방제 약제 보기·위험도 추이 병해명·칸이 모두 같은 팝업으로 · 상단 한 줄 결론 · 판단 탭에 날짜 줄(14일)·예방 살포 판정(약제 → 같이 뿌린 자재, 합제 🧪 성분 펼치기)·이 병 실제 숫자로 계산 과정 · 예방 살포 내역/칸 정보/병해 기준 팝업 없앰','병해 발생 위험 — 합제 판정 개선: 성분마다 같은 병의 단제 효과를 보고 ㎡당 성분량이 단제보다 적으면 감점(80%↑ 그대로 · 50~80% −0.5 · 50%↓ −1), 지침서에 그 병 등록이면 인정 · 합제 점수가 「데이터 부족」이어도 성분별 판정(볼레로 → 피시움은 프로파모카브 기준) · 기준 바로 아래는 「약한 예방」','카드에 합제 성분 줄 + 「🧮 판단 근거」 알약 → 위험도 계산·예방 살포 판정·합제 성분별 단제 대비 성분량(%·몇 % 적게) 팝업','공통 기준에 합제 보정 값 5개 추가']},{date:'2026-12-21',items:['작성·희석계산의 🏷 라벨(지침서) 팝업 상단에 출처 알약(농식품부 · 종신 · 누보) — 누르면 원자료 팝업이 위에 겹쳐 열리고 닫으면 지침서 팝업으로 돌아옴','희석계산: 「🏷 라벨」 버튼 → 출처 알약(지침서 2026 · 농식품부 · 종신 · 누보) — 지침서 알약은 병해별 표에서 「넣기」 가능, 나머지는 원자료 팝업 · 대상 설명의 「등록 라벨」 → 「지침서 2026」','자료실 약 카드의 「🌿 우리 자재 정보」「＋ 우리 자재로 등록」: 탭을 바꾸지 않고 창만 띄움 — 닫으면 보던 검색 결과·카드 화면 그대로','약 카드 머리에 출처 알약(지침서 2026 · 농식품부 · 종신 · 누보) — 누르면 그 자료의 원래 내용을 팝업으로(지침서·농식품부 등록 표, 종신 카탈로그·적용 리스트, 누보 제품정보·라벨 사용법·국내 등록 목록)','약 카드 병해표: 표 위 출처 표시를 칸 이름으로 옮김 — 「㎡당 · 주기(종신)」「물 20L당(누보)」「효과(종신)」, 농식품부 대조·2026 목록에 없음은 첫 칸 이름 아래에','약 카드 병해표 칸 이름: 「등록 사용량」 → 「지침서 2026 (방법 · 배수 · ㎡당)」 (2026 지침서에 없는 약은 「농식품부」 또는 「지침서 2025」로 표시)','약 카드 병해표: 「적용표 ㎡당·주기」 → 「종신 ㎡당·주기」(출처 종신 카탈로그)로 표기, 중복되던 「주기 〔종신〕」 칸 삭제(효과 점수는 유지) · 자료실·병해별 방제의 〔적용표〕 표기도 〔종신 적용〕으로','등록 사용량 우선순위 변경: 2026 지침서 > 농식품부 API — API는 지침서에 없는 상표(2026 목록에서 빠진 약 등)만 채우고, 두 자료가 있으면 병해별로 대조해 「⚠️ 농식품부 자료와 다름」「농식품부 자료에 없음」「농식품부 자료에만 있음」 표시','내장 농약사용지침서를 2026년판(2026.12.07 기준, 잔디 614개 상표·1,212줄)으로 교체 — ㎡당은 희석배수×살포 물량(또는 면적당 약량)으로 계산, 작용기작 코드 포함(→ FRAC 변환), 등록일·용도 추가 · 2026 목록에 없는 2025 상표 125개는 「지침서 2025 · 2026 목록에 없음」으로 유지','약 카드 병해표: 등록 라벨이 있는 약에서 누보 목록에만 있는 병해는 「⚠️ 누보 목록에만 있음 · 등록 확인 안 됨」으로 표시하고 참고 묶음으로 내림','작용기작 같은 코드 중복 표시 정리(사1+사1 → 사1 한 번) · 등록 사용량: 같은 처리방법·배수는 한 줄로 묶고 ㎡당이 여러 값이면 범위와 살포 물량(물 L/㎡) 표시(예: 관주 2000배 · 0.05~0.5ml·g/㎡ (물 0.1~1L/㎡))']},
   {date:'2026-12-20',items:['작성 › 자재 사용 검색: 농약은 우리 자재 밖의 약제 사전(종신·누보·등록)·적용표 약도 찾아 「사전」으로 추가(종류·성분·제형·FRAC·㎡당 사용량 자동 입력)','약 카드 「사용 팁 · 기타 자료」를 처음부터 펼쳐서 표시','〔적용표〕 「잔디병에 따른 살균제 적용 리스트」 책자 자료 추가(병해 24종·약제 76종·542줄): 약 카드 「🦠 병해별 한눈에」에 「적용표 ㎡당·주기」 칸, 머리말 작용기작(FRAC·계통)·이동성 보완, 자료실 검색에 적용표 약제 포함(〔적용표〕 배지), 병해별 방제 탭에 「📘 적용표 약제」 목록','약 카드 통합: 머리말 한 번(성분·제형·회사·작용기작→FRAC·이행·독성·등록·우리 자재) + 「🦠 병해별 한눈에」 표(등록 사용량〔농식품부/지침서〕·20L당〔누보〕·효과·주기〔종신〕를 병해 이름 별칭으로 맞춰 한 줄로) + 주의 한 줄 + 사용 기록 + 접는 「사용 팁·기타」','자료실 검색: 우리 자재·등록 라벨·약제 사전 결과를 상표 하나로 묶은 목록 하나로(보유·등록·종신·누보 배지), 약이 하나만 맞으면 카드만 바로 표시']},
   {date:'2026-12-18',items:['라벨 자료 갱신: 농식품부 API는 첫 구간(0~999)만 동작하고 상표명 조건으로만 찾을 수 있어 「우리 농약」을 상표별로 받도록 변경 · 그 밖의 약은 🏷 라벨 팝업을 처음 열 때 그 상표만 받아 저장 · 워커가 잔디 줄만 걸러 보내도록(turf=1) — 받는 양 대폭 감소(워커 코드 교체 필요) · 서버가 한 번에 1,000건보다 적게 주는 경우 나머지를 건너뛰던 문제(잔디 상표 20개만 받아짐) — 실제 받은 건수만큼 이어 받고, 전체의 95% 미만이면 실패로 알림','라벨 팝업 구성: 위는 📋 등록 정보(농식품부 API, 갱신 전이면 〔지침서 2025〕 표시), 아래는 📚 앱 참고 자료 — 작용기작(API 코드→FRAC·IRAC 대응), 흡수이행(성분별), 효과 점수·주기, 비고, 누보 라벨을 〔종신〕〔누보〕 배지로 구분 · 값이 다르면 ⚠️ 자료 간 차이','라벨 표 위에 약 정보 전체 표시: 품목명·성분(영문)·주성분 함량·제형·용도·작용기작·인축독성·어독성·회사·구분(제조/수입)·등록번호·등록일 · 안전사용시기 값이 있으면 칸 추가(등록일·제조/수입·용도·안전사용시기는 「🔄 라벨 자료 갱신」 후 표시)','자재·자료실 검색에 「🏷 등록 라벨」 묶음: 우리 자재에 없는 약도 상표명·품목명·성분·적용병해로 찾아 🏷 라벨 팝업 확인, 「＋ 우리 자재로 등록」(품목명·제형·종류 자동 입력)','희석계산 임의 자재도 이름이 등록 라벨과 맞으면 「🏷 라벨」 버튼','🏷 라벨 자료 갱신: 농식품부 「병해충별 자재 정보」 API(siena-label 워커 경유, 키는 워커 비밀값)에서 전체를 받아 잔디 등록 줄만 저장 — 자재·자료실 상단 「🔄 라벨 자료 갱신」(기기마다 한 번)','라벨 표 출처에 「농식품부 병해충별 자재 정보 · 갱신일」 표시, 받은 상표는 내장 지침서 자료를 대신함']},
   {date:'2026-12-16',items:['작성 › 자재 사용: 행의 🔍로 상품을 바꾸면 ㎡당 사용량도 새 상품 기본값(실사용량›권장량)으로 바뀜(직접 고친 값도 바뀜, 같은 상품을 다시 고르면 유지)','희석계산: 상표명 옆에 성분명 표시 · 「생조제」를 「생장조정제」와 같은 종류로 보아 ⚠️ 다름 표시 안 함','작성 › 자재 사용 표: 농약 권장사용량 옆 「🏷」 버튼 — 병해별 라벨 사용량 팝업','희석계산: 줄 아래 라벨 칩(📋)과 물량 안내(ℹ️)를 없앰 — 병해별 사용량은 「🏷 라벨」 팝업에서 확인·넣기','희석계산: 표의 「20L당」 칸 삭제(처리할 제품량과 헷갈림) — 물 20L에 섞을 양은 「희석액 ⇄ 처리면적」에서 확인, 희석액 기본값 20L','희석계산 「🏷 라벨」 버튼: 그 약의 병해별 라벨 사용량 표를 팝업으로 보고, 줄마다 「넣기」로 해당 병해 사용량 입력 · ㎡당이 빈 라벨 줄은 물량(1ℓ/㎡)이나 같은 배수 줄로 ≈㎡당 계산 · 무인항공 줄은 「항공용」으로 넣기·칩에서 제외','희석계산 라벨 칩: 희석배수·㎡당이 함께 있는 라벨은 ㎡당 사용량으로 넣음(라벨은 대부분 물 1L/㎡ 관주 기준이라 배수만 넣으면 0.2L/㎡ 살포 시 약량이 1/5로 줄던 문제) · 살포량이 라벨과 다르면 맞는 희석배수 안내','🏷 라벨 사용량: 우리 자재 상세·약제 사전에 병해별로 묶은 라벨 사용량 표(처리방법·희석배수·㎡당·20L당·사용적기·횟수) 추가 — 같은 병해라도 관주·경엽 등 방법별로 줄을 나눔','라벨 연결 보강: 이름 공백·괄호(예: 매끄니(수화제), 몬카트(입상수), 카디스 ) 차이와 한 상표에 제형이 여러 개인 라벨은 우리 제형 기준으로 골라 연결','희석계산 라벨 칩: 같은 사용량끼리 묶고 해당 병해를 함께 표시','희석계산: 자재 아래 「종류·대상」을 등록 라벨 기준으로 표시(우리 자재 정보와 다르면 ⚠️ 표시), 희석배수 없이 ㎡당 사용량만 있는 라벨도 📋 칩으로 선택 가능']},
@@ -13532,6 +13552,7 @@ function applyRegPlansToWorkers(){
     if(!plans.length){ if(done.length){ renderWorkers(); showToast('📅 '+done.join(', '),3000); } return; }
     _regPlanMarks={iso,names:Object.fromEntries(plans.map(x=>[x.name,x.kind]))};
     plans.forEach(({name,kind})=>{
+      if(kind==='halfoff'){ done.push(`${name} 반휴 계획(휴무 0.5 — 출근으로 둠)`); return; }
       if(kind==='half'){ let w=curWorkers.find(x=>x.type==='정규직'&&x.name===name);
         if(!w){ w={name,type:'정규직',task:'',sub:'',days:'1',off:false,leave:false,half:true}; curWorkers.push(w); done.push(`${name} 반차(추가)`); return; }
         if(!w.half||w.off){ w.half=true; w.off=false; w.leave=false; done.push(`${name} 반차`); } return; }
