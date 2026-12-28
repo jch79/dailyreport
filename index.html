@@ -12552,7 +12552,7 @@ function checkBackupReminder(){
    · 관리자 공지: Firestore shared/notices 문서의 items 배열(모든 기기 실시간 공유). 관리자만 작성·수정·삭제. 항상 맨 위 고정
    · 앱 업데이트 내역: 아래 APP_CHANGELOG에 수정 사항을 간단히 메모 (새 기능을 넣을 때마다 맨 위에 추가) */
 const APP_CHANGELOG=[
-  {date:'2026-12-24',items:['작성 › 작업 내용(PC): 작업내용·장비/자재 칸은 가장 긴 내용 폭에, 작업자 칸은 이름 칩 폭에 맞춤 — 남는 폭은 비고 칸으로, 「삭제」가 작업자 바로 옆에','정규직 근무 상태에 「반휴」(출근 + 휴무 0.5일) 추가 — 작성 탭 체크박스·통계 칸 수정 창·근무 현황 표(반휴 칸, 휴무 사용 0.5일)·전월 잔여 계산 · 반휴 계획이 있는 날은 작성 탭에서 반휴로 자동 체크','작성 › 작업자: 정규직 칸을 넓혀(일용 칸이 오른쪽으로) 정규직 목록 안쪽 가로 스크롤 없앰','작성 › 작업자 정규직 줄 정렬: 한 줄 체크박스(휴 · 연차 · 반차 · 반휴), 칸 너비를 고정해 이름 길이와 상관없이 세로 줄 맞춤 · 셋 중 하나만 체크 · 취소선 대신 회색 + 줄 배경색 · 이달 OT는 맨 끝 · 좁은 화면은 목록 전체가 함께 가로 스크롤','정규직 휴무·연차 계획: 12월 확정표 · 2027년 1월 · 2월 휴무표 반영(수정 권한 계정으로 열면 자동 1회, 「휴무·연차 계획 일괄 입력」에서 달을 고르면 표가 채워짐)','휴무표의 「반」은 반차(연차 0.5일), 「반휴」는 반일 휴무(휴무 0.5일)로 등록 — 엑셀 휴무표 집계와 같게 · 통계 칸 클릭 순서 휴무→연차→반차→반휴→없음']},{date:'2026-12-22',items:['병해 발생 위험 팝업 정리: 병해 하나 = 팝업 하나(🧮 판단 · 🦠 병해 정보 · 💊 방제 약제 · ⚙️ 기준 탭) — 카드 병해명·판단 근거·방제 약제 보기·위험도 추이 병해명·칸이 모두 같은 팝업으로 · 상단 한 줄 결론 · 판단 탭에 날짜 줄(14일)·예방 살포 판정(약제 → 같이 뿌린 자재, 합제 🧪 성분 펼치기)·이 병 실제 숫자로 계산 과정 · 예방 살포 내역/칸 정보/병해 기준 팝업 없앰','병해 발생 위험 — 합제 판정 개선: 성분마다 같은 병의 단제 효과를 보고 ㎡당 성분량이 단제보다 적으면 감점(80%↑ 그대로 · 50~80% −0.5 · 50%↓ −1), 지침서에 그 병 등록이면 인정 · 합제 점수가 「데이터 부족」이어도 성분별 판정(볼레로 → 피시움은 프로파모카브 기준) · 기준 바로 아래는 「약한 예방」','카드에 합제 성분 줄 + 「🧮 판단 근거」 알약 → 위험도 계산·예방 살포 판정·합제 성분별 단제 대비 성분량(%·몇 % 적게) 팝업','공통 기준에 합제 보정 값 5개 추가']},{date:'2026-12-21',items:['작성·희석계산의 🏷 라벨(지침서) 팝업 상단에 출처 알약(농식품부 · 종신 · 누보) — 누르면 원자료 팝업이 위에 겹쳐 열리고 닫으면 지침서 팝업으로 돌아옴','희석계산: 「🏷 라벨」 버튼 → 출처 알약(지침서 2026 · 농식품부 · 종신 · 누보) — 지침서 알약은 병해별 표에서 「넣기」 가능, 나머지는 원자료 팝업 · 대상 설명의 「등록 라벨」 → 「지침서 2026」','자료실 약 카드의 「🌿 우리 자재 정보」「＋ 우리 자재로 등록」: 탭을 바꾸지 않고 창만 띄움 — 닫으면 보던 검색 결과·카드 화면 그대로','약 카드 머리에 출처 알약(지침서 2026 · 농식품부 · 종신 · 누보) — 누르면 그 자료의 원래 내용을 팝업으로(지침서·농식품부 등록 표, 종신 카탈로그·적용 리스트, 누보 제품정보·라벨 사용법·국내 등록 목록)','약 카드 병해표: 표 위 출처 표시를 칸 이름으로 옮김 — 「㎡당 · 주기(종신)」「물 20L당(누보)」「효과(종신)」, 농식품부 대조·2026 목록에 없음은 첫 칸 이름 아래에','약 카드 병해표 칸 이름: 「등록 사용량」 → 「지침서 2026 (방법 · 배수 · ㎡당)」 (2026 지침서에 없는 약은 「농식품부」 또는 「지침서 2025」로 표시)','약 카드 병해표: 「적용표 ㎡당·주기」 → 「종신 ㎡당·주기」(출처 종신 카탈로그)로 표기, 중복되던 「주기 〔종신〕」 칸 삭제(효과 점수는 유지) · 자료실·병해별 방제의 〔적용표〕 표기도 〔종신 적용〕으로','등록 사용량 우선순위 변경: 2026 지침서 > 농식품부 API — API는 지침서에 없는 상표(2026 목록에서 빠진 약 등)만 채우고, 두 자료가 있으면 병해별로 대조해 「⚠️ 농식품부 자료와 다름」「농식품부 자료에 없음」「농식품부 자료에만 있음」 표시','내장 농약사용지침서를 2026년판(2026.12.07 기준, 잔디 614개 상표·1,212줄)으로 교체 — ㎡당은 희석배수×살포 물량(또는 면적당 약량)으로 계산, 작용기작 코드 포함(→ FRAC 변환), 등록일·용도 추가 · 2026 목록에 없는 2025 상표 125개는 「지침서 2025 · 2026 목록에 없음」으로 유지','약 카드 병해표: 등록 라벨이 있는 약에서 누보 목록에만 있는 병해는 「⚠️ 누보 목록에만 있음 · 등록 확인 안 됨」으로 표시하고 참고 묶음으로 내림','작용기작 같은 코드 중복 표시 정리(사1+사1 → 사1 한 번) · 등록 사용량: 같은 처리방법·배수는 한 줄로 묶고 ㎡당이 여러 값이면 범위와 살포 물량(물 L/㎡) 표시(예: 관주 2000배 · 0.05~0.5ml·g/㎡ (물 0.1~1L/㎡))']},
+  {date:'2026-12-28',items:['S/K자재 「자산」 표시: 엑셀 가져오기 때 관리대장 비고가 「자산」인 품목을 자산으로(지우고 가져오면 해제 · 관리대장 비고는 더 이상 납품업체로 읽지 않음) · 재고현황·품목 목록에 「자산」 배지, 필터 자산/소모성, 재고금액 칸에 자산·소모성 금액 · 품목 편집에 자산 체크 · 엑셀 내보내기 때 관리대장 비고에 「자산」, 재고금액 합계 칸에 「자산: ○○ / 소모성: ○○」']},{date:'2026-12-24',items:['작성 › 작업 내용(PC): 작업내용·장비/자재 칸은 가장 긴 내용 폭에, 작업자 칸은 이름 칩 폭에 맞춤 — 남는 폭은 비고 칸으로, 「삭제」가 작업자 바로 옆에','정규직 근무 상태에 「반휴」(출근 + 휴무 0.5일) 추가 — 작성 탭 체크박스·통계 칸 수정 창·근무 현황 표(반휴 칸, 휴무 사용 0.5일)·전월 잔여 계산 · 반휴 계획이 있는 날은 작성 탭에서 반휴로 자동 체크','작성 › 작업자: 정규직 칸을 넓혀(일용 칸이 오른쪽으로) 정규직 목록 안쪽 가로 스크롤 없앰','작성 › 작업자 정규직 줄 정렬: 한 줄 체크박스(휴 · 연차 · 반차 · 반휴), 칸 너비를 고정해 이름 길이와 상관없이 세로 줄 맞춤 · 셋 중 하나만 체크 · 취소선 대신 회색 + 줄 배경색 · 이달 OT는 맨 끝 · 좁은 화면은 목록 전체가 함께 가로 스크롤','정규직 휴무·연차 계획: 12월 확정표 · 2027년 1월 · 2월 휴무표 반영(수정 권한 계정으로 열면 자동 1회, 「휴무·연차 계획 일괄 입력」에서 달을 고르면 표가 채워짐)','휴무표의 「반」은 반차(연차 0.5일), 「반휴」는 반일 휴무(휴무 0.5일)로 등록 — 엑셀 휴무표 집계와 같게 · 통계 칸 클릭 순서 휴무→연차→반차→반휴→없음']},{date:'2026-12-22',items:['병해 발생 위험 팝업 정리: 병해 하나 = 팝업 하나(🧮 판단 · 🦠 병해 정보 · 💊 방제 약제 · ⚙️ 기준 탭) — 카드 병해명·판단 근거·방제 약제 보기·위험도 추이 병해명·칸이 모두 같은 팝업으로 · 상단 한 줄 결론 · 판단 탭에 날짜 줄(14일)·예방 살포 판정(약제 → 같이 뿌린 자재, 합제 🧪 성분 펼치기)·이 병 실제 숫자로 계산 과정 · 예방 살포 내역/칸 정보/병해 기준 팝업 없앰','병해 발생 위험 — 합제 판정 개선: 성분마다 같은 병의 단제 효과를 보고 ㎡당 성분량이 단제보다 적으면 감점(80%↑ 그대로 · 50~80% −0.5 · 50%↓ −1), 지침서에 그 병 등록이면 인정 · 합제 점수가 「데이터 부족」이어도 성분별 판정(볼레로 → 피시움은 프로파모카브 기준) · 기준 바로 아래는 「약한 예방」','카드에 합제 성분 줄 + 「🧮 판단 근거」 알약 → 위험도 계산·예방 살포 판정·합제 성분별 단제 대비 성분량(%·몇 % 적게) 팝업','공통 기준에 합제 보정 값 5개 추가']},{date:'2026-12-21',items:['작성·희석계산의 🏷 라벨(지침서) 팝업 상단에 출처 알약(농식품부 · 종신 · 누보) — 누르면 원자료 팝업이 위에 겹쳐 열리고 닫으면 지침서 팝업으로 돌아옴','희석계산: 「🏷 라벨」 버튼 → 출처 알약(지침서 2026 · 농식품부 · 종신 · 누보) — 지침서 알약은 병해별 표에서 「넣기」 가능, 나머지는 원자료 팝업 · 대상 설명의 「등록 라벨」 → 「지침서 2026」','자료실 약 카드의 「🌿 우리 자재 정보」「＋ 우리 자재로 등록」: 탭을 바꾸지 않고 창만 띄움 — 닫으면 보던 검색 결과·카드 화면 그대로','약 카드 머리에 출처 알약(지침서 2026 · 농식품부 · 종신 · 누보) — 누르면 그 자료의 원래 내용을 팝업으로(지침서·농식품부 등록 표, 종신 카탈로그·적용 리스트, 누보 제품정보·라벨 사용법·국내 등록 목록)','약 카드 병해표: 표 위 출처 표시를 칸 이름으로 옮김 — 「㎡당 · 주기(종신)」「물 20L당(누보)」「효과(종신)」, 농식품부 대조·2026 목록에 없음은 첫 칸 이름 아래에','약 카드 병해표 칸 이름: 「등록 사용량」 → 「지침서 2026 (방법 · 배수 · ㎡당)」 (2026 지침서에 없는 약은 「농식품부」 또는 「지침서 2025」로 표시)','약 카드 병해표: 「적용표 ㎡당·주기」 → 「종신 ㎡당·주기」(출처 종신 카탈로그)로 표기, 중복되던 「주기 〔종신〕」 칸 삭제(효과 점수는 유지) · 자료실·병해별 방제의 〔적용표〕 표기도 〔종신 적용〕으로','등록 사용량 우선순위 변경: 2026 지침서 > 농식품부 API — API는 지침서에 없는 상표(2026 목록에서 빠진 약 등)만 채우고, 두 자료가 있으면 병해별로 대조해 「⚠️ 농식품부 자료와 다름」「농식품부 자료에 없음」「농식품부 자료에만 있음」 표시','내장 농약사용지침서를 2026년판(2026.12.07 기준, 잔디 614개 상표·1,212줄)으로 교체 — ㎡당은 희석배수×살포 물량(또는 면적당 약량)으로 계산, 작용기작 코드 포함(→ FRAC 변환), 등록일·용도 추가 · 2026 목록에 없는 2025 상표 125개는 「지침서 2025 · 2026 목록에 없음」으로 유지','약 카드 병해표: 등록 라벨이 있는 약에서 누보 목록에만 있는 병해는 「⚠️ 누보 목록에만 있음 · 등록 확인 안 됨」으로 표시하고 참고 묶음으로 내림','작용기작 같은 코드 중복 표시 정리(사1+사1 → 사1 한 번) · 등록 사용량: 같은 처리방법·배수는 한 줄로 묶고 ㎡당이 여러 값이면 범위와 살포 물량(물 L/㎡) 표시(예: 관주 2000배 · 0.05~0.5ml·g/㎡ (물 0.1~1L/㎡))']},
   {date:'2026-12-20',items:['작성 › 자재 사용 검색: 농약은 우리 자재 밖의 약제 사전(종신·누보·등록)·적용표 약도 찾아 「사전」으로 추가(종류·성분·제형·FRAC·㎡당 사용량 자동 입력)','약 카드 「사용 팁 · 기타 자료」를 처음부터 펼쳐서 표시','〔적용표〕 「잔디병에 따른 살균제 적용 리스트」 책자 자료 추가(병해 24종·약제 76종·542줄): 약 카드 「🦠 병해별 한눈에」에 「적용표 ㎡당·주기」 칸, 머리말 작용기작(FRAC·계통)·이동성 보완, 자료실 검색에 적용표 약제 포함(〔적용표〕 배지), 병해별 방제 탭에 「📘 적용표 약제」 목록','약 카드 통합: 머리말 한 번(성분·제형·회사·작용기작→FRAC·이행·독성·등록·우리 자재) + 「🦠 병해별 한눈에」 표(등록 사용량〔농식품부/지침서〕·20L당〔누보〕·효과·주기〔종신〕를 병해 이름 별칭으로 맞춰 한 줄로) + 주의 한 줄 + 사용 기록 + 접는 「사용 팁·기타」','자료실 검색: 우리 자재·등록 라벨·약제 사전 결과를 상표 하나로 묶은 목록 하나로(보유·등록·종신·누보 배지), 약이 하나만 맞으면 카드만 바로 표시']},
   {date:'2026-12-18',items:['라벨 자료 갱신: 농식품부 API는 첫 구간(0~999)만 동작하고 상표명 조건으로만 찾을 수 있어 「우리 농약」을 상표별로 받도록 변경 · 그 밖의 약은 🏷 라벨 팝업을 처음 열 때 그 상표만 받아 저장 · 워커가 잔디 줄만 걸러 보내도록(turf=1) — 받는 양 대폭 감소(워커 코드 교체 필요) · 서버가 한 번에 1,000건보다 적게 주는 경우 나머지를 건너뛰던 문제(잔디 상표 20개만 받아짐) — 실제 받은 건수만큼 이어 받고, 전체의 95% 미만이면 실패로 알림','라벨 팝업 구성: 위는 📋 등록 정보(농식품부 API, 갱신 전이면 〔지침서 2025〕 표시), 아래는 📚 앱 참고 자료 — 작용기작(API 코드→FRAC·IRAC 대응), 흡수이행(성분별), 효과 점수·주기, 비고, 누보 라벨을 〔종신〕〔누보〕 배지로 구분 · 값이 다르면 ⚠️ 자료 간 차이','라벨 표 위에 약 정보 전체 표시: 품목명·성분(영문)·주성분 함량·제형·용도·작용기작·인축독성·어독성·회사·구분(제조/수입)·등록번호·등록일 · 안전사용시기 값이 있으면 칸 추가(등록일·제조/수입·용도·안전사용시기는 「🔄 라벨 자료 갱신」 후 표시)','자재·자료실 검색에 「🏷 등록 라벨」 묶음: 우리 자재에 없는 약도 상표명·품목명·성분·적용병해로 찾아 🏷 라벨 팝업 확인, 「＋ 우리 자재로 등록」(품목명·제형·종류 자동 입력)','희석계산 임의 자재도 이름이 등록 라벨과 맞으면 「🏷 라벨」 버튼','🏷 라벨 자료 갱신: 농식품부 「병해충별 자재 정보」 API(siena-label 워커 경유, 키는 워커 비밀값)에서 전체를 받아 잔디 등록 줄만 저장 — 자재·자료실 상단 「🔄 라벨 자료 갱신」(기기마다 한 번)','라벨 표 출처에 「농식품부 병해충별 자재 정보 · 갱신일」 표시, 받은 상표는 내장 지침서 자료를 대신함']},
   {date:'2026-12-16',items:['작성 › 자재 사용: 행의 🔍로 상품을 바꾸면 ㎡당 사용량도 새 상품 기본값(실사용량›권장량)으로 바뀜(직접 고친 값도 바뀜, 같은 상품을 다시 고르면 유지)','희석계산: 상표명 옆에 성분명 표시 · 「생조제」를 「생장조정제」와 같은 종류로 보아 ⚠️ 다름 표시 안 함','작성 › 자재 사용 표: 농약 권장사용량 옆 「🏷」 버튼 — 병해별 라벨 사용량 팝업','희석계산: 줄 아래 라벨 칩(📋)과 물량 안내(ℹ️)를 없앰 — 병해별 사용량은 「🏷 라벨」 팝업에서 확인·넣기','희석계산: 표의 「20L당」 칸 삭제(처리할 제품량과 헷갈림) — 물 20L에 섞을 양은 「희석액 ⇄ 처리면적」에서 확인, 희석액 기본값 20L','희석계산 「🏷 라벨」 버튼: 그 약의 병해별 라벨 사용량 표를 팝업으로 보고, 줄마다 「넣기」로 해당 병해 사용량 입력 · ㎡당이 빈 라벨 줄은 물량(1ℓ/㎡)이나 같은 배수 줄로 ≈㎡당 계산 · 무인항공 줄은 「항공용」으로 넣기·칩에서 제외','희석계산 라벨 칩: 희석배수·㎡당이 함께 있는 라벨은 ㎡당 사용량으로 넣음(라벨은 대부분 물 1L/㎡ 관주 기준이라 배수만 넣으면 0.2L/㎡ 살포 시 약량이 1/5로 줄던 문제) · 살포량이 라벨과 다르면 맞는 희석배수 안내','🏷 라벨 사용량: 우리 자재 상세·약제 사전에 병해별로 묶은 라벨 사용량 표(처리방법·희석배수·㎡당·20L당·사용적기·횟수) 추가 — 같은 병해라도 관주·경엽 등 방법별로 줄을 나눔','라벨 연결 보강: 이름 공백·괄호(예: 매끄니(수화제), 몬카트(입상수), 카디스 ) 차이와 한 상표에 제형이 여러 개인 라벨은 우리 제형 기준으로 골라 연결','희석계산 라벨 칩: 같은 사용량끼리 묶고 해당 병해를 함께 표시','희석계산: 자재 아래 「종류·대상」을 등록 라벨 기준으로 표시(우리 자재 정보와 다르면 ⚠️ 표시), 희석배수 없이 ㎡당 사용량만 있는 라벨도 📋 칩으로 선택 가능']},
@@ -19552,7 +19552,7 @@ function showPdfGuide(ri){
       <div class="sk-tools">
         <input id="sk-q" placeholder="🔍 품목·규격·용도 검색" oninput="skRenderStock()" style="flex:1 1 180px;">
         <select id="sk-filter" onchange="skRenderStock()">
-          <option value="all">전체</option><option value="has">재고 있음</option><option value="zero">재고 없음</option><option value="moved">올해 입출고 있음</option><option value="multi">단가 여러 개</option>
+          <option value="all">전체</option><option value="has">재고 있음</option><option value="zero">재고 없음</option><option value="moved">올해 입출고 있음</option><option value="multi">단가 여러 개</option><option value="asset">자산</option><option value="consum">소모성</option>
         </select>
         <select id="sk-sort" onchange="skRenderStock()">
           <option value="stock">현재고 많은순</option><option value="amt">재고금액 많은순</option><option value="inAmt">입고금액 많은순</option><option value="outAmt">출고금액 많은순</option><option value="name">이름순</option><option value="recent">최근 입출고순</option>
@@ -19760,6 +19760,9 @@ function skPestTh(){ return _skLedger==='pest'?'<th class="sk-pc">품목명</th>
 function skPestTd(it){ const p=skPestInfo(it); if(!p) return ''; return `<td class="l sk-pc" style="font-size:11px;">${skEsc(p.product)}</td><td class="sk-pc" style="font-size:11px;white-space:nowrap;">${skEsc(p.content)}</td>`; }
 function skPestSub(it,always){ const p=skPestInfo(it); if(!p||!(p.product||p.content)) return ''; return `<div class="${always?'':'sk-mb'}" style="font-size:10.5px;color:#7a6a99;font-weight:500;line-height:1.35;">${skEsc([p.product,p.content].filter(Boolean).join(' · '))}</div>`; }
 function skPestCols(){ return _skLedger==='pest'?2:0; }
+/* 자산 표시(S/K) — 엑셀 관리대장 비고 「자산」에서 가져옴 · 없으면 소모성 */
+function skAssetTag(it){ return it&&it.asset?' <span title="자산 (관리대장 비고 「자산」)" style="font-size:10px;font-weight:800;color:#fff;background:#6b4fa0;border-radius:4px;padding:0 5px;vertical-align:1px;">자산</span>':''; }
+function skAssetSplit(){ let a=0,c=0; _skItems.forEach(it=>{ const v=skStockAmt(it.id); if(it.asset) a+=v; else c+=v; }); return {a,c}; }
 /* ── 재고현황 ── */
 function skRenderStock(){
   const st=skStats();
@@ -19771,6 +19774,7 @@ function skRenderStock(){
   if(f==='zero') list=list.filter(it=>st[it.id].stock<=0);
   if(f==='moved') list=list.filter(it=>st[it.id].in||st[it.id].out);
   if(f==='multi') list=list.filter(it=>skStockByPrice(it.id).length>1);   /* 남은 재고에 단가가 2가지 이상 */
+  if(f==='asset') list=list.filter(it=>it.asset); if(f==='consum') list=list.filter(it=>!it.asset);
   /* 품목별 금액: 재고금액 = 현재고×단가, 입고/출고금액 = 입출고 내역의 수량×단가 합계 */
   const am={}; _skItems.forEach(it=>am[it.id]={amt:skStockAmt(it.id),inAmt:0,outAmt:0});   /* 재고금액·출고금액 = 선입선출 */
   _skTx.forEach(t=>{ const r=am[t.itemId]; if(r) r[t.io==='입고'?'inAmt':'outAmt']+=skTxCost(t); });
@@ -19783,7 +19787,7 @@ function skRenderStock(){
   _skItems.forEach(it=>amt+=skStockAmt(it.id));
   const rows=list.map(it=>{const s=st[it.id];
     return `<tr class="click" onclick="skShowItem('${it.id}')">
-      <td class="l"><b>${skEsc(it.name)}</b><div style="font-size:10.5px;color:#889;">${skEsc(it.use||'')}</div>${skPestSub(it)}</td>
+      <td class="l"><b>${skEsc(it.name)}</b>${skAssetTag(it)}<div style="font-size:10.5px;color:#889;">${skEsc(it.use||'')}</div>${skPestSub(it)}</td>
       ${skPestTd(it)}<td>${skEsc(it.spec||'')}</td><td>${skEsc(it.unit||'')}</td><td style="white-space:nowrap;">${skStockUnitHtml(it.id,it)}</td>
       <td class="sk-stock ${s.stock<=0?'sk-low':''}">${skFmt(s.stock)}</td>
       ${amtCol?`<td style="font-weight:700;color:#185FA5;white-space:nowrap;">${skFmt(Math.round(am[it.id][so]))}</td>`:''}
@@ -20110,7 +20114,7 @@ function skRenderItems(){
       return k || a.name.localeCompare(b.name,'ko'); });
   const sumAmt=list.reduce((t,it)=>t+amtOf(it),0);
   document.getElementById('sk-items-tbl').innerHTML=`<caption style="caption-side:top;text-align:left;font-size:11.5px;color:#556;padding:2px 2px 6px;">${list.length}개 품목${list.length!==_skItems.length?` (전체 ${_skItems.length}개 중)`:''} · 재고금액 <b style="color:#185FA5;">${skFmt(Math.round(sumAmt))}원</b></caption><thead><tr><th>제품명</th>${skPestTh()}<th>규격</th><th>단위</th><th>단가</th><th>용도</th><th>납품업체</th><th>이월재고</th><th>현재고</th><th></th></tr></thead><tbody>
-    ${list.map(it=>`<tr><td class="l"><b>${skEsc(it.name)}</b>${skPestSub(it)}</td>${skPestTd(it)}<td>${skEsc(it.spec||'')}</td><td>${skEsc(it.unit||'')}</td><td>${skNum(it.price)?skFmt(skNum(it.price)):''}</td>
+    ${list.map(it=>`<tr><td class="l"><b>${skEsc(it.name)}</b>${skAssetTag(it)}${skPestSub(it)}</td>${skPestTd(it)}<td>${skEsc(it.spec||'')}</td><td>${skEsc(it.unit||'')}</td><td>${skNum(it.price)?skFmt(skNum(it.price)):''}</td>
       <td class="l" style="font-size:11px;">${skEsc(it.use||'')}</td><td style="font-size:11px;">${skEsc(it.vendor||'')}</td><td>${skFmt(skNum(it.carry))}</td><td class="sk-stock">${skFmt(st[it.id].stock)}</td>
       <td><button class="sk-btn" style="padding:3px 8px;font-size:11px;" onclick="skEditItem('${it.id}')">편집</button></td></tr>`).join('')||`<tr><td colspan="${9+skPestCols()}" style="padding:20px;color:#999;">품목이 없습니다</td></tr>`}</tbody>`;
 }
@@ -20308,7 +20312,8 @@ function skEditItem(id){
       <div id="sk-pick-note" style="font-size:11px;color:#2d6a1e;margin-top:5px;"></div>
     </div>`:''}
     <div class="sk-form">${f('name',nameLbl)}${f('spec','규격')}${f('unit','단위')}${f('price','단가(원)','number')}${f('carry','전년도 이월재고','number')}${f('carryPrice','이월재고 단가(원) · 비우면 단가','number')}${f('vendor','납품업체')}
-    <label class="full">용도<input id="sk-i-use" value="${skEsc(it.use||'')}"></label></div>
+    <label class="full">용도<input id="sk-i-use" value="${skEsc(it.use||'')}"></label>
+    ${_skLedger==='sk'?`<label class="full" style="flex-direction:row;align-items:center;gap:6px;font-weight:700;color:#6b4fa0;"><input type="checkbox" id="sk-i-asset" ${it.asset?'checked':''} style="width:auto;"> 자산 <span style="font-weight:500;color:#889;font-size:11px;">(체크 안 하면 소모성 · 다음 엑셀 가져오기 때 관리대장 비고 「자산」 기준으로 다시 맞춰짐)</span></label>`:''}</div>
     <div style="display:flex;gap:6px;justify-content:space-between;margin-top:12px;">
       <div>${id?`<button class="sk-btn" style="color:#c0392b;border-color:#e6b0aa;" ${used?'disabled title="입출고 내역이 있어 삭제할 수 없습니다"':''} onclick="skDelItem('${id}')">삭제</button>`:''}</div>
       <div style="display:flex;gap:6px;"><button class="sk-btn" onclick="skCloseModal()">취소</button><button class="sk-btn pri" onclick="skSaveItem(${id?`'${id}'`:'null'})">저장</button></div></div>`;
@@ -20317,7 +20322,7 @@ function skEditItem(id){
 }
 async function skSaveItem(id){
   const g=k=>document.getElementById('sk-i-'+k).value.trim();
-  const data={name:g('name'),spec:g('spec'),unit:g('unit'),price:skNum(g('price')),carry:skNum(g('carry')),carryPrice:g('carryPrice')===''?'':skNum(g('carryPrice')),vendor:g('vendor'),use:g('use'),ledger:_skLedger,
+  const data={name:g('name'),spec:g('spec'),unit:g('unit'),price:skNum(g('price')),carry:skNum(g('carry')),carryPrice:g('carryPrice')===''?'':skNum(g('carryPrice')),vendor:g('vendor'),use:g('use'),ledger:_skLedger,...(document.getElementById('sk-i-asset')?{asset:document.getElementById('sk-i-asset').checked}:{}),
     ...(!id?{x:(()=>{ const x={...(_skPickedX||{})}; /* 화면에서 고친 값이 엑셀 품목 시트에도 반영되도록 */ if(Object.keys(x).length){ const nk=_skLedger==='sand'?'구분':'상표명'; x[nk]=g('name'); if(g('spec'))x['규격']=g('spec'); if(skNum(g('price')))x['단가']=skNum(g('price')); } return x; })()}:{}),
     updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   if(!data.name){showToast('제품명을 입력해 주세요');return;}
@@ -20420,7 +20425,7 @@ function skRenderMoney(){
   el.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:8px;">
       ${tile('입고금액',ti,_skMoneyOpen==='입고',"skToggleMoney('입고')",_skMoneyOpen==='입고'?'▲ 월별 접기':'▼ 월별 보기')}
       ${tile('출고금액',to,_skMoneyOpen==='출고',"skToggleMoney('출고')",_skMoneyOpen==='출고'?'▲ 월별 접기':'▼ 월별 보기')}
-      ${tile('재고금액',stockAmt,false,'skShowStockValue()','세부 내역 보기')}
+      ${tile('재고금액',stockAmt,false,'skShowStockValue()',(()=>{ if(!_skItems.some(it=>it.asset)) return '세부 내역 보기'; const z=skAssetSplit(); return `자산 ${skFmt(Math.round(z.a))} · 소모성 ${skFmt(Math.round(z.c))}`; })())}
     </div>${detail}`;
 }
 /* 재고금액 세부 내역: 품목별 현재고 × 단가 */
@@ -20726,19 +20731,21 @@ async function skFillTemplate(buf,items,tx,XLSXlib,JSZipLib){
     return Object.keys(fv).length?fv:null; };
   if(T_LED){
     const g=geo(T_LED), H=T_LED.heads, sn=T_LED.sheet.name, ni=nameIdxOf(T_LED), ci=H.findIndex(h=>hk(h).startsWith('전년도'));
+    const ri=H.findIndex(h=>hk(h).replace(/\s/g,'').startsWith('비고'));   /* 비고: 자산이면 「자산」, 아니면 보관한 비고(장기보유재고 등) */
+    const rv=(it,tv)=>it.asset?'자산':(it.lnote!=null?it.lnote:(String(tv||'').trim()==='자산'?'':tv));
     const used=new Set(), data=[], def={};
     const usedIds=new Set(tx.map(t=>t.itemId));
     for(let r=g.r0+1;r<=g.end;r++){
       H.forEach((h,i)=>{ if(i!==ni&&i!==ci&&def[h]===undefined){ const v=cellV(sn,r,g.c0+i); if(v!=='') def[h]=v; } });
       const nm=cellV(sn,r,g.c0+ni); const it=byKey[key(nm)];
       if(!nm||!it||used.has(it.id)) continue; used.add(it.id);
-      const o={}; H.forEach((h,i)=>{ if(i===ni) o[h]=it.name; else if(i===ci){ const tv=cellV(sn,r,g.c0+ci); o[h]=(tv===''||tv==null)&&!num(it.carry)?'':num(it.carry); } else o[h]=cellV(sn,r,g.c0+i); });
+      const o={}; H.forEach((h,i)=>{ if(i===ni) o[h]=it.name; else if(i===ci){ const tv=cellV(sn,r,g.c0+ci); o[h]=(tv===''||tv==null)&&!num(it.carry)?'':num(it.carry); } else if(i===ri) o[h]=rv(it,cellV(sn,r,g.c0+i)); else o[h]=cellV(sn,r,g.c0+i); });
       { const fv=ledFv(H,it); if(fv) o.__fv=fv; }
       data.push(o);
     }
     /* 새 품목(이월재고나 입출고가 있는 것만) — 구분·세목처럼 반복되는 입력값은 양식 첫 값으로 채움 */
     const defKeys=H.filter((h,i)=>i!==ni&&i!==ci&&/^(구분|세목)/.test(hk(h)));
-    items.filter(it=>!used.has(it.id)&&(num(it.carry)||usedIds.has(it.id))).forEach(it=>{ const o={}; defKeys.forEach(h=>o[h]=def[h]||''); o[H[ni]]=it.name; if(ci>=0)o[H[ci]]=num(it.carry); { const fv=ledFv(H,it); if(fv) o.__fv=fv; } data.push(o); });
+    items.filter(it=>!used.has(it.id)&&(num(it.carry)||usedIds.has(it.id))).forEach(it=>{ const o={}; defKeys.forEach(h=>o[h]=def[h]||''); o[H[ni]]=it.name; if(ci>=0)o[H[ci]]=num(it.carry); if(ri>=0)o[H[ri]]=rv(it,''); { const fv=ledFv(H,it); if(fv) o.__fv=fv; } data.push(o); });
     results.push({T:T_LED,data,minTail:0});
   }
   /* 3) 일일수불 표: 일자순 앱 내역 전체 — 사용량/㎡ 같은 그 밖의 입력 칸은 가져올 때 보관한 값 */
@@ -20767,6 +20774,19 @@ async function skFillTemplate(buf,items,tx,XLSXlib,JSZipLib){
     wbXml=_tplRetargetSheetRefs(wbXml,x.T.sheet.name,x.oldEnd,x.newEnd);
     sheets.forEach(sh=>{ if(sh.xml) sh.xml=_tplRetargetSheetRefs(sh.xml,x.T.sheet.name,x.oldEnd,x.newEnd); });
   }
+  /* 관리대장 위 재고금액 합계 칸(SUM 함수)을 「자산: ○○ / 소모성: ○○」로 — S/K 장부에 자산 품목이 있을 때 */
+  if(T_LED&&items.some(it=>it.asset)){ try{
+    const tn=_tplAttr(T_LED.xml.match(/<table\b[^>]*>/)[0],'displayName')||_tplAttr(T_LED.xml.match(/<table\b[^>]*>/)[0],'name');
+    const raw=[...T_LED.xml.matchAll(/<tableColumn\b[^>]*\sname="([^"]*)"/g)].map(m=>_tplUnesc(m[1]));
+    const ai=raw.findIndex(h=>/재고금액|현재고금액/.test(h.replace(/\s/g,''))), bi=raw.findIndex(h=>h.replace(/[\s()]/g,'').startsWith('비고'));
+    if(tn&&ai>=0&&bi>=0){ const g=geo(T_LED), col=_tplColStr(g.c0+ai), addr=col+(g.r0-1);
+      const sr=h=>tn+'['+h.replace(/(['\[\]#])/g,"'$1")+']';
+      const fA=`SUMIFS(${sr(raw[ai])},${sr(raw[bi])},"자산")`;
+      const fx=`"자산: "&TEXT(${fA},"#,##0")&"  /  소모성: "&TEXT(SUM(${sr(raw[ai])})-${fA},"#,##0")`;
+      const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const re=new RegExp('<c r="'+addr+'"([^>]*?)(?:/>|>([\\s\\S]*?)</c>)');
+      T_LED.sheet.xml=T_LED.sheet.xml.replace(re,(m,a,inner)=>{ if(inner&&!/<f>[^<]*SUM|자산/.test(inner)) return m; return `<c r="${addr}"${a.replace(/\st="[^"]*"/,'')} t="str"><f>${esc(fx)}</f></c>`; });
+    } }catch(e){ console.warn('[S/K] 자산 합계 칸',e); } }
   wbXml=/<calcPr\b/.test(wbXml)?wbXml.replace(/<calcPr\b([^>]*?)\s*\/>/,(m,a)=>`<calcPr${a.replace(/\sfullCalcOnLoad="[^"]*"/,'')} fullCalcOnLoad="1"/>`):wbXml.replace('</workbook>','<calcPr fullCalcOnLoad="1"/></workbook>');
   if(zip.file('xl/calcChain.xml')){
     zip.remove('xl/calcChain.xml');
@@ -20841,6 +20861,8 @@ async function skImportFile(inp){
           const vend=hs.findIndex(h=>/납품|업체/.test(h)&&!/제조/.test(h));
           if(role==='daily'){ hasDaily=true; col={date:idx('일자'),name:ni,spec:idx('규격'),place:idx('사용처'),io:idx('입출고'),unit:idx('단위'),qty:idx('수량'),note:hs.findIndex(h=>h==='비고'),price:idx('단가'),vendor:vend}; }
           else col={name:ni>=0?ni:0,spec:idx('규격'),unit:idx('단위'),price:idx('단가'),use:idx('용도','종류','분류'),vendor:vend,carry:idx('전년도')};
+          /* 관리대장 비고 칸: 「자산」 표시(S/K) · 그 밖의 글(장기보유재고 등)은 비고로 보관 — 납품업체로 읽지 않음 */
+          if(role==='ledger'){ col.lnote=hs.findIndex(h=>String(h).replace(/\s/g,'').startsWith('비고')); if(col.lnote>=0&&col.lnote===col.vendor) col.vendor=-1; }
           return;
         }
         if(!mode||mode==='skip') return;
@@ -20859,6 +20881,7 @@ async function skImportFile(inp){
           put('spec',String(v(col.spec)).trim()); put('unit',String(v(col.unit)).trim()); put('use',String(v(col.use)).trim());
           put('vendor',String(v(col.vendor)).trim()); put('price',skNum(v(col.price)));
           if(mode==='ledger') o.carry=(o.carry||0)+skNum(v(col.carry));
+          if(mode==='ledger'&&col.lnote>=0){ const nt=String(v(col.lnote)).trim(); o._led=1; o.asset=o.asset||nt==='자산'; if(nt!=='자산') o.lnote=nt; }
         } else if(mode==='daily'){
           const name=String(v(col.name)).trim(); const q=skNum(v(col.qty)); if(!name||!q) return;
           let d=v(col.date); if(d instanceof Date) d=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -20925,12 +20948,13 @@ async function skImportFile(inp){
       if(ex){
         /* 엑셀 기준: 엑셀에서 비어 있는 칸(단가·납품업체 등)은 앱에서도 비움 — 예전 값이 남아 재고금액이 달라지던 문제 수정 */
         const patch={name:o.name,spec:o.spec||'',unit:o.unit||'',use:o.use||'',vendor:o.vendor||'',price:o.price||0,x:o.x||{},ledger:_skLedger,updatedAt:TS};
+        if(roleDone.ledger){ patch.asset=!!o.asset; patch.lnote=o.lnote||''; }   /* 엑셀 기준: 관리대장 비고가 「자산」이면 자산, 지우면 해제 */
         if(o.carry!=null) patch.carry=o.carry;
         Object.assign(ex,patch,{updatedAt:ex.updatedAt});
         op(b=>b.set(_fbDb.collection(SK_COL_ITEMS).doc(ex.id),patch,{merge:true}));
       } else {
         const ref=_fbDb.collection(SK_COL_ITEMS).doc();
-        const d={name:o.name,spec:o.spec,unit:o.unit,use:o.use,vendor:o.vendor,price:o.price,carry:o.carry||0,x:o.x||{},ledger:_skLedger};
+        const d={name:o.name,spec:o.spec,unit:o.unit,use:o.use,vendor:o.vendor,price:o.price,carry:o.carry||0,x:o.x||{},ledger:_skLedger,asset:!!o.asset,lnote:o.lnote||''};
         exist[k]={id:ref.id,...d}; op(b=>b.set(ref,{...d,updatedAt:TS}));
       }
     });
@@ -20966,7 +20990,7 @@ async function skExportXlsx(){
     /* 금액은 선입선출(화면과 같은 계산): 입고금액=입고 수량×입고단가 합, 출고금액=선입선출 원가 합, 재고금액=남은 재고의 입고단가 합, 단가=남은 재고 중 가장 최근 입고 단가(평균 대신 실제 단가) */
     const ff=skFifo(), inA={}, outA={}; _skTx.forEach(t=>{ const m=t.io==='입고'?inA:outA; m[t.itemId]=(m[t.itemId]||0)+skTxCost(t); });
     const led=[[`${SK_LEDGERS[_skLedger].label} 관리 대장(${yr}년도)`],['구 분','제  품  명','규 격','용   도','단 위','현재수량','입고수량','출고수량','최종입고','최종출고','전년도  이월재고','단 가','입고금액','출고금액','재고금액','비  고  (납품업체)']];
-    items.forEach(it=>{const s=st[it.id],r=ff.items[it.id]||{},p=skStockShowPrice(it.id,it);led.push(['구매자재',it.name,it.spec||'',it.use||'',it.unit||'',s.stock,s.in,s.out,s.lastIn,s.lastOut,skNum(it.carry),p,Math.round(inA[it.id]||0),Math.round(outA[it.id]||0),Math.round(r.amt||0),it.vendor||'']);});
+    items.forEach(it=>{const s=st[it.id],r=ff.items[it.id]||{},p=skStockShowPrice(it.id,it);led.push(['구매자재',it.name,it.spec||'',it.use||'',it.unit||'',s.stock,s.in,s.out,s.lastIn,s.lastOut,skNum(it.carry),p,Math.round(inA[it.id]||0),Math.round(outA[it.id]||0),Math.round(r.amt||0),it.asset?'자산':(it.vendor||'')]);});
     const tx=[..._skTx].sort((a,b)=>(a.date||'').localeCompare(b.date||'')||(a.ts||0)-(b.ts||0));
     const run={}; _skItems.forEach(it=>run[it.id]=skNum(it.carry));
     const daily=[[`${SK_LEDGERS[_skLedger].label} 일일수불대장(${yr}년도)`],['일자','제  품  명','규격','사 용 처','입출고','단 위','수량','비 고','현재고','단가','금액','입력자']];
